@@ -2,7 +2,7 @@
 
 A plugin is a separate service that you run next to Wardrowbe, in any language. Wardrowbe calls it over HTTP to ask for outfit rules and to report events. The plugin and the app can be changed and updated independently of each other.
 
-Without `PLUGINS_FILE`, Wardrowbe calls nothing and behaves as if plugins did not exist. Plugins cannot be installed from inside the app; only whoever runs the server can add one.
+Without `PLUGINS_FILE`, Wardrowbe calls nothing and behaves as if plugins did not exist. Plugins cannot be installed from inside the app; only whoever runs the server can add one. Everyone sees the plugins that apply to them under Settings > Plugins, and can switch them off there.
 
 ## Try the example
 
@@ -26,6 +26,8 @@ With `docker-compose.prod.yml`, keep the networks that file already gives `backe
 | Field | Meaning |
 | --- | --- |
 | `name` | Lowercase letters, digits and dashes. Used in the logs |
+| `title` | Optional name shown in the settings, up to 60 characters. Without it `name` is shown |
+| `description` | Optional sentence shown below the title, up to 200 characters |
 | `url` | Where Wardrowbe sends every request. Redirects are not followed |
 | `secret` | `whsec_` and at least 24 base64-encoded bytes, used to sign requests |
 | `hooks` | `outfit.prepare`, `outfit.check`, or both |
@@ -47,6 +49,21 @@ Every request is a `POST` with this body:
 Requests are signed as described by [Standard Webhooks](https://www.standardwebhooks.com/), in the headers `webhook-id`, `webhook-timestamp` and `webhook-signature`. Check the signature and refuse timestamps older than five minutes. Libraries exist for most languages, and the example does it in a few lines.
 
 Answer with a 2xx status and JSON of at most 256 KB, within 3 seconds.
+
+### `ping`
+
+Sent with empty `data` when someone opens or refreshes the overview in the settings, to see whether the plugin is up. Answer it, and any other type you don't know, with a 2xx status. Any other status is shown as an error.
+
+## Settings overview
+
+The overview lists each plugin with its state, what it may do and what it gets to see. This is worked out from `hooks`, `events` and the permissions of the API keys assigned to the plugin, so assign the keys (see below).
+
+The switch applies to one account only. While a plugin is switched off for an account:
+
+- it is not asked for rules, gets no events and no `ping` on behalf of that account
+- API keys of that account that are assigned to it are refused with 401
+
+The plugin itself keeps running and still works for the other accounts. A key that is not assigned to the plugin is not affected.
 
 ## Outfit rules
 
@@ -111,7 +128,7 @@ Events are sent by the worker, in the same queue as AI tagging, so they can arri
 
 ## Calling the API from a plugin
 
-Create a key under Settings > API keys and give it only the permissions the plugin needs. Send it as `Authorization: Bearer wrb_…` to `http://backend:8000`.
+Create a key under Settings > API keys and give it only the permissions the plugin needs. Choose the plugin under "Belongs to plugin", so that the overview shows these permissions and the key pauses together with the plugin; existing keys can be assigned later. Send the key as `Authorization: Bearer wrb_…` to `http://backend:8000`.
 
 | Permission | Allows |
 | --- | --- |

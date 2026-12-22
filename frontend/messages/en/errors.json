@@ -152,5 +152,6 @@
   "API_KEY_NOT_FOUND": "This API key no longer exists.",
   "API_KEY_ACTIVE": "Revoke this API key before deleting it.",
   "ITEM_CHANGED": "This item changed in the meantime. Reload it and try again.",
-  "OUTFIT_REJECTED_BY_PLUGINS": "None of the suggested outfits met the rules of your plugins. Please try again."
+  "OUTFIT_REJECTED_BY_PLUGINS": "None of the suggested outfits met the rules of your plugins. Please try again.",
+  "PLUGIN_NOT_FOUND": "This plugin no longer exists."
 }

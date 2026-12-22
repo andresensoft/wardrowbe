@@ -114,7 +114,11 @@ class OutfitRules:
     ) -> "OutfitRules":
         reported = weather.to_dict()
         return cls(
-            plugins=[p for p in get_plugins() if p.hooks and p.applies_to(user.id, user.email)],
+            plugins=[
+                p
+                for p in get_plugins()
+                if p.hooks and p.applies_to(user.id, user.email, user.disabled_plugins)
+            ],
             context={
                 "user_id": str(user.id),
                 "occasion": occasion,

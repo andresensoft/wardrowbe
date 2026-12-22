@@ -39,6 +39,7 @@ import { DEFAULT_STYLE_PROFILE } from '@/lib/preferences';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { ApiKeysCard } from '@/components/settings/api-keys-card';
+import { PluginsCard } from '@/components/settings/plugins-card';
 
 // Kept out of the catalogs because model names are example input, identical in every locale.
 const EXAMPLE_VISION_MODEL = 'moondream';
@@ -656,7 +657,7 @@ export default function SettingsPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button
                 variant="outline"
                 onClick={handleGetCurrentLocation}
@@ -1255,6 +1256,7 @@ export default function SettingsPage() {
           </Card>
         )}
 
+        <PluginsCard />
         <ApiKeysCard />
       </div>
     </div>

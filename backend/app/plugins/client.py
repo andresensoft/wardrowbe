@@ -10,6 +10,7 @@ from uuid import uuid4
 import httpx
 
 from app.plugins.config import PluginConfig, signing_key
+from app.plugins.health import PluginStatus, record_call
 
 API_VERSION = 1
 TIMEOUT_SECONDS = 3.0
@@ -62,11 +63,20 @@ async def call_plugin(
         "content-type": "application/json",
         **signature_headers(plugin, message_id, body),
     }
+    status: PluginStatus
     try:
         # httpx limits each read, not the whole call, so a plugin that trickles its answer
         # would otherwise hold the request open.
-        return await asyncio.wait_for(_post(plugin, headers, body), TIMEOUT_SECONDS)
+        answer = await asyncio.wait_for(_post(plugin, headers, body), TIMEOUT_SECONDS)
     except TimeoutError:
-        raise PluginError(f"no answer within {TIMEOUT_SECONDS:g} seconds") from None
+        status, error = "unreachable", PluginError(f"no answer within {TIMEOUT_SECONDS:g} seconds")
     except (httpx.HTTPError, httpx.InvalidURL) as e:
-        raise PluginError(type(e).__name__) from None
+        status, error = "unreachable", PluginError(type(e).__name__)
+    except PluginError as e:
+        status, error = "error", e
+    else:
+        status, error = "ok", None
+    await record_call(plugin.name, status, data.get("user_id"))
+    if error is not None:
+        raise error
+    return answer

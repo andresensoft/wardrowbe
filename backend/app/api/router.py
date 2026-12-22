@@ -13,6 +13,7 @@ from app.api.learning import router as learning_router
 from app.api.notifications import router as notifications_router
 from app.api.outfits import router as outfits_router
 from app.api.pairings import router as pairings_router
+from app.api.plugins import router as plugins_router
 from app.api.preferences import router as preferences_router
 from app.api.split import router as split_router
 from app.api.users import router as users_router
@@ -24,6 +25,7 @@ api_router = APIRouter()
 api_router.include_router(health_router, tags=["health"])
 api_router.include_router(auth_router)
 api_router.include_router(api_keys_router)
+api_router.include_router(plugins_router)
 api_router.include_router(users_router)
 api_router.include_router(items_router)
 api_router.include_router(split_router)

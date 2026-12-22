@@ -1,6 +1,7 @@
 import base64
 import binascii
 import logging
+from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
@@ -27,6 +28,9 @@ class PluginConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
 
     name: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,49}$")
+    # What people read in their settings instead of the name.
+    title: str | None = Field(default=None, min_length=1, max_length=60)
+    description: str | None = Field(default=None, min_length=1, max_length=200)
     url: str
     secret: SecretStr
     hooks: frozenset[HookName] = frozenset()
@@ -66,7 +70,10 @@ class PluginConfig(BaseModel):
     def _lowercase_users(cls, value: frozenset[str] | None) -> frozenset[str] | None:
         return None if value is None else frozenset(user.strip().lower() for user in value)
 
-    def applies_to(self, user_id: object, email: str | None) -> bool:
+    def applies_to(self, user_id: object, email: str | None, disabled: Iterable[str]) -> bool:
+        return self.name not in disabled and self.available_to(user_id, email)
+
+    def available_to(self, user_id: object, email: str | None) -> bool:
         if self.users is None:
             return True
         return str(user_id).lower() in self.users or (email or "").lower() in self.users

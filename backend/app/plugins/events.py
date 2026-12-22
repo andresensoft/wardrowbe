@@ -4,7 +4,6 @@ from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from arq import Retry, create_pool
-from sqlalchemy import select
 
 from app.models.user import User
 from app.plugins.client import PluginError, call_plugin
@@ -56,20 +55,19 @@ async def emit_event(event: EventName, user_id: UUID, payloads: Iterable[dict[st
 async def deliver_plugin_event(
     ctx: dict, plugin_name: str, event: EventName, message_id: str, data: dict[str, str]
 ) -> str:
-    # Looked up again, because the operator may have removed the plugin or its subscription
-    # while the job waited.
+    # Everything is looked up again, because the operator may have removed the plugin or its
+    # subscription, or the user may have switched it off, while the job waited.
     plugin = next((p for p in get_plugins() if p.name == plugin_name), None)
     if plugin is None or event not in plugin.events:
         return "unsubscribed"
 
-    if plugin.users is not None:
-        db = get_db_session(ctx)
-        try:
-            email = await db.scalar(select(User.email).where(User.id == UUID(data["user_id"])))
-        finally:
-            await db.close()
-        if not plugin.applies_to(data["user_id"], email):
-            return "skipped"
+    db = get_db_session(ctx)
+    try:
+        user = await db.get(User, UUID(data["user_id"]))
+    finally:
+        await db.close()
+    if user is None or not plugin.applies_to(user.id, user.email, user.disabled_plugins):
+        return "skipped"
 
     try:
         await call_plugin(plugin, event, data, message_id)

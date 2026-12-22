@@ -36,6 +36,7 @@ class ApiKeyService:
             name=request.name,
             token_hash=hash_api_key(token),
             scopes=list(request.scopes),
+            plugin=request.plugin,
             expires_at=request.expires_at,
         )
         self.db.add(api_key)
@@ -48,6 +49,16 @@ class ApiKeyService:
             select(ApiKey).where(ApiKey.user_id == user_id).order_by(ApiKey.created_at.desc())
         )
         return list(result.scalars().all())
+
+    async def set_plugin(self, user_id: UUID, key_id: UUID, plugin: str | None) -> ApiKey | None:
+        result = await self.db.execute(
+            select(ApiKey).where(ApiKey.id == key_id, ApiKey.user_id == user_id)
+        )
+        api_key = result.scalar_one_or_none()
+        if api_key is not None:
+            api_key.plugin = plugin
+            await self.db.flush()
+        return api_key
 
     async def revoke(self, user_id: UUID, key_id: UUID) -> ApiKey | None:
         result = await self.db.execute(
@@ -101,6 +112,9 @@ class ApiKeyService:
 
         user = await self.db.get(User, api_key.user_id)
         if not user or not user.is_active:
+            return None
+
+        if api_key.plugin is not None and api_key.plugin in user.disabled_plugins:
             return None
 
         usage_time = datetime.now(UTC)

@@ -2,6 +2,8 @@
   "plugins": [
     {
       "name": "layer-rules",
+      "title": "Layer rules",
+      "description": "Keeps outfits warm enough and puts a top under every sweater",
       "url": "http://layer-rules:8080/",
       "secret": "whsec_REPLACE_ME",
       "hooks": ["outfit.prepare", "outfit.check"],
