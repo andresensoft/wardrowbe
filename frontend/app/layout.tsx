@@ -1,14 +1,28 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Lora, Manrope, Playfair_Display } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
+import { cookies } from 'next/headers';
 import { getLocale, getMessages } from 'next-intl/server';
 import './globals.css';
+import './themes.css';
 import { Providers } from './providers';
+import { APPEARANCE_COOKIE, appearanceAttributes, parseAppearance } from '@/lib/themes';
 import { LOCALE_METADATA, type SupportedLocale } from '@/lib/i18n/locales';
 
 export const dynamic = 'force-dynamic';
 
 const inter = Inter({ subsets: ['latin', 'latin-ext'], variable: '--font-inter', display: 'swap' });
+// Heading fonts of the optional themes: not preloaded, so only a page that uses one downloads it.
+const lora = Lora({ subsets: ['latin', 'latin-ext'], variable: '--font-lora', display: 'swap', preload: false });
+const manrope = Manrope({ subsets: ['latin', 'latin-ext'], variable: '--font-manrope', display: 'swap', preload: false });
+const playfair = Playfair_Display({
+  subsets: ['latin', 'latin-ext'],
+  variable: '--font-playfair',
+  display: 'swap',
+  preload: false,
+});
+// On <html> because themes.css resolves the fonts there.
+const fontVariables = [inter, lora, manrope, playfair].map((font) => font.variable).join(' ');
 
 export const metadata: Metadata = {
   title: 'Wardrowbe',
@@ -41,10 +55,19 @@ export default async function RootLayout({
 }) {
   const locale = await getLocale();
   const messages = await getMessages();
+  // Rendered by the server so that the page does not flash the default theme first.
+  const appearance = appearanceAttributes(parseAppearance(cookies().get(APPEARANCE_COOKIE)?.value));
 
   return (
-    <html lang={locale} dir={LOCALE_METADATA[locale as SupportedLocale]?.dir ?? 'ltr'} suppressHydrationWarning>
-      <body className={`${inter.variable} font-sans`}>
+    <html
+      lang={locale}
+      dir={LOCALE_METADATA[locale as SupportedLocale]?.dir ?? 'ltr'}
+      className={fontVariables}
+      {...appearance.attributes}
+      style={appearance.style}
+      suppressHydrationWarning
+    >
+      <body className="font-sans">
         <NextIntlClientProvider messages={messages} locale={locale}>
           <Providers>{children}</Providers>
         </NextIntlClientProvider>

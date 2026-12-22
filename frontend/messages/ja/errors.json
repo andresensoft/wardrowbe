@@ -135,6 +135,7 @@
   "STUDIO_UNAVAILABLE": "スタジオは一時的にご利用いただけません。AI機能は引き続きお使いいただけます。",
   "UNSUPPORTED_IMAGE_TYPE": "この画像形式には対応していません。JPEG、PNG、WebPの写真を使ってください。",
   "UNSUPPORTED_LOCALE": "その言語には対応していません。",
+  "UNSUPPORTED_THEME": "そのテーマには対応していません。",
   "UNVERIFIED_EMAIL_IN_USE": "このメールアドレスは別のアカウントで既に使われています。アドレスを確認するプロバイダーでサインインしてください。",
   "UPLOAD_KEYS_MISMATCH": "アップロードの準備中に問題が発生しました。もう一度お試しください。",
   "URL_REQUIRED": "テストするURLを入力してください。",

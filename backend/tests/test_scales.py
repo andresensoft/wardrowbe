@@ -34,6 +34,7 @@ from app.utils.scales import (
     rating_to_signed,
     rating_to_unit,
 )
+from app.utils.theme import DEFAULT_THEME, SUPPORTED_THEMES
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "app" / "data"
 
@@ -44,6 +45,14 @@ def test_locales_come_from_the_shared_file():
     assert SUPPORTED_LOCALES == tuple(data["supported"])
     assert DEFAULT_LOCALE == data["default"]
     assert DEFAULT_LOCALE in SUPPORTED_LOCALES
+
+
+def test_themes_come_from_the_shared_file():
+    data = json.loads((DATA_DIR / "themes.json").read_text())
+
+    assert SUPPORTED_THEMES == tuple(data["supported"])
+    assert DEFAULT_THEME == data["default"]
+    assert DEFAULT_THEME in SUPPORTED_THEMES
 
 
 def test_scale_ranges_are_ordered():

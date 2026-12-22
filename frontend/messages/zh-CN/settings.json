@@ -72,6 +72,36 @@
     "tokenCreated": "API 密钥已创建",
     "tokenWarning": "请立即复制此令牌。出于安全原因，之后将不会再次显示。"
   },
+  "appearance": {
+    "accent": "强调色",
+    "accentCustom": "自定义颜色",
+    "accentDefault": "主题默认颜色",
+    "accentHint": "必要时会调整亮度，确保文字和按钮清晰可读。",
+    "accents": {
+      "berry": "莓果色",
+      "fir": "冷杉绿",
+      "lavender": "薰衣草紫",
+      "mustard": "芥末黄",
+      "petrol": "蓝绿色",
+      "terracotta": "陶土色"
+    },
+    "description": "保存到你的账户并立即生效",
+    "mode": "模式",
+    "modeHint": "模式仅保存在此设备上。",
+    "modes": {
+      "dark": "深色",
+      "light": "浅色",
+      "system": "自动"
+    },
+    "theme": "主题",
+    "themes": {
+      "bordeaux": "波尔多红",
+      "midnight": "午夜蓝",
+      "original": "原版",
+      "sage": "鼠尾草绿"
+    },
+    "title": "外观"
+  },
   "body": {
     "bodyLabel": "身体",
     "description": "帮助 AI 推荐更合身的穿搭",

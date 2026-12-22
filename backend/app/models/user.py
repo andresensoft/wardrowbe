@@ -12,6 +12,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 from app.models.family import FamilyRole
 from app.utils.locale import DEFAULT_LOCALE
+from app.utils.theme import DEFAULT_THEME
 
 if TYPE_CHECKING:
     from app.models.family import Family
@@ -47,6 +48,11 @@ class User(Base):
     locale: Mapped[str] = mapped_column(
         String(10), default=DEFAULT_LOCALE, server_default=DEFAULT_LOCALE, nullable=False
     )
+    color_theme: Mapped[str] = mapped_column(
+        String(30), default=DEFAULT_THEME, server_default=DEFAULT_THEME, nullable=False
+    )
+    # NULL means the theme's own accent.
+    accent_color: Mapped[str | None] = mapped_column(String(7))
 
     # Location for weather
     location_lat: Mapped[Decimal | None] = mapped_column(Numeric(10, 8))

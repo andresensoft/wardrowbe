@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LOCALE, LOCALE_METADATA, SUPPORTED_LOCALES } from '@/lib/i18n/locales';
 import { PREFERENCE_DEFAULTS } from '@/lib/generated/preference-defaults';
+import { DEFAULT_THEME, SUPPORTED_THEMES } from '@/lib/generated/themes';
 import {
   AVOID_REPEAT_DAYS,
   RATING_MAX,
@@ -29,6 +30,14 @@ describe('locale codes', () => {
     const dirs = readdirSync(MESSAGES_DIR).filter((d) => statSync(join(MESSAGES_DIR, d)).isDirectory());
     expect(Object.keys(LOCALE_METADATA).sort()).toEqual([...SUPPORTED_LOCALES].sort());
     expect(dirs.sort()).toEqual([...SUPPORTED_LOCALES].sort());
+  });
+});
+
+describe('colour themes', () => {
+  it('come from the backend themes file in gallery order', () => {
+    const themes = readData('themes.json') as { default: string; supported: string[] };
+    expect([...SUPPORTED_THEMES]).toEqual(themes.supported);
+    expect(DEFAULT_THEME).toBe(themes.default);
   });
 });
 

@@ -1,0 +1,4 @@
+{
+  "default": "original",
+  "supported": ["original", "bordeaux", "sage", "midnight"]
+}

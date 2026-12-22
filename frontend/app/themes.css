@@ -1,0 +1,169 @@
+/*
+ * Colour themes. Each one sets the same variables as globals.css, once for light and once for dark.
+ *
+ * To add a theme: add its id to backend/app/data/themes.json, run `npm run vocab:gen`, add its two
+ * blocks here and its name under settings.appearance.themes in every locale. The tests fail on a
+ * missing variable or on text that is too faint to read.
+ *
+ * The attribute also works on any element inside the page, which is how the gallery previews a
+ * theme that is not the active one.
+ */
+
+[data-color-theme='bordeaux'] {
+  --background: 36 45% 96%;
+  --foreground: 340 18% 13%;
+  --card: 0 0% 100%;
+  --card-foreground: 340 18% 13%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 340 18% 13%;
+  --primary: 345 62% 29%;
+  --primary-foreground: 36 45% 97%;
+  --secondary: 30 35% 91%;
+  --secondary-foreground: 345 62% 25%;
+  --muted: 30 30% 92%;
+  --muted-foreground: 345 8% 36%;
+  --accent: 348 45% 93%;
+  --accent-foreground: 345 62% 25%;
+  --border: 30 22% 85%;
+  --input: 30 22% 82%;
+  --ring: 345 62% 29%;
+  --heading: 345 62% 25%;
+  --radius: 0.75rem;
+  --font-heading: var(--font-playfair);
+}
+
+.dark[data-color-theme='bordeaux'],
+.dark [data-color-theme='bordeaux'] {
+  --background: 340 15% 8%;
+  --foreground: 36 30% 94%;
+  --card: 340 14% 11%;
+  --card-foreground: 36 30% 94%;
+  --popover: 340 14% 11%;
+  --popover-foreground: 36 30% 94%;
+  --primary: 348 55% 62%;
+  --primary-foreground: 340 20% 10%;
+  --secondary: 340 12% 17%;
+  --secondary-foreground: 36 30% 94%;
+  --muted: 340 12% 17%;
+  --muted-foreground: 30 12% 68%;
+  --accent: 345 25% 20%;
+  --accent-foreground: 36 30% 94%;
+  --border: 340 12% 20%;
+  --input: 340 12% 22%;
+  --ring: 348 55% 62%;
+  --heading: 348 60% 75%;
+}
+
+[data-color-theme='sage'] {
+  --background: 90 20% 96%;
+  --foreground: 150 20% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 150 20% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 150 20% 12%;
+  --primary: 150 28% 28%;
+  --primary-foreground: 90 30% 97%;
+  --secondary: 100 18% 90%;
+  --secondary-foreground: 150 30% 20%;
+  --muted: 100 16% 91%;
+  --muted-foreground: 140 8% 35%;
+  --accent: 130 26% 89%;
+  --accent-foreground: 150 32% 20%;
+  --border: 100 13% 83%;
+  --input: 100 13% 79%;
+  --ring: 150 28% 28%;
+  --heading: 150 30% 22%;
+  --radius: 1rem;
+  --font-heading: var(--font-lora);
+}
+
+.dark[data-color-theme='sage'],
+.dark [data-color-theme='sage'] {
+  --background: 150 14% 8%;
+  --foreground: 90 18% 93%;
+  --card: 150 13% 11%;
+  --card-foreground: 90 18% 93%;
+  --popover: 150 13% 11%;
+  --popover-foreground: 90 18% 93%;
+  --primary: 135 28% 62%;
+  --primary-foreground: 150 25% 9%;
+  --secondary: 150 11% 17%;
+  --secondary-foreground: 90 18% 93%;
+  --muted: 150 11% 17%;
+  --muted-foreground: 110 9% 67%;
+  --accent: 145 18% 20%;
+  --accent-foreground: 90 18% 93%;
+  --border: 150 11% 20%;
+  --input: 150 11% 22%;
+  --ring: 135 28% 62%;
+  --heading: 130 30% 76%;
+}
+
+[data-color-theme='midnight'] {
+  --background: 215 40% 98%;
+  --foreground: 222 45% 13%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 45% 13%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 45% 13%;
+  --primary: 222 62% 34%;
+  --primary-foreground: 215 60% 98%;
+  --secondary: 216 36% 92%;
+  --secondary-foreground: 222 55% 24%;
+  --muted: 216 32% 93%;
+  --muted-foreground: 220 14% 38%;
+  --accent: 216 65% 92%;
+  --accent-foreground: 222 60% 26%;
+  --border: 216 25% 86%;
+  --input: 216 25% 82%;
+  --ring: 222 62% 34%;
+  --heading: 222 58% 24%;
+  --radius: 0.625rem;
+  --font-heading: var(--font-manrope);
+}
+
+.dark[data-color-theme='midnight'],
+.dark [data-color-theme='midnight'] {
+  --background: 223 42% 9%;
+  --foreground: 215 35% 95%;
+  --card: 223 36% 13%;
+  --card-foreground: 215 35% 95%;
+  --popover: 223 36% 13%;
+  --popover-foreground: 215 35% 95%;
+  --primary: 212 80% 70%;
+  --primary-foreground: 223 50% 10%;
+  --secondary: 222 28% 19%;
+  --secondary-foreground: 215 35% 95%;
+  --muted: 222 28% 19%;
+  --muted-foreground: 216 18% 70%;
+  --accent: 219 38% 24%;
+  --accent-foreground: 215 35% 95%;
+  --border: 222 26% 23%;
+  --input: 222 26% 26%;
+  --ring: 212 80% 70%;
+  --heading: 212 75% 82%;
+}
+
+/*
+ * The user's own accent, on <html> only, so that gallery previews keep their own colours. The
+ * --custom-* values are computed in lib/themes.ts.
+ */
+html[data-accent] {
+  --primary: var(--custom-light-primary);
+  --primary-foreground: var(--custom-light-primary-foreground);
+  --accent: var(--custom-light-accent);
+  --accent-foreground: var(--custom-light-accent-foreground);
+  --heading: var(--custom-light-heading);
+  --ring: var(--custom-light-primary);
+  --secondary-foreground: var(--foreground);
+}
+
+html.dark[data-accent] {
+  --primary: var(--custom-dark-primary);
+  --primary-foreground: var(--custom-dark-primary-foreground);
+  --accent: var(--custom-dark-accent);
+  --accent-foreground: var(--custom-dark-accent-foreground);
+  --heading: var(--custom-dark-heading);
+  --ring: var(--custom-dark-primary);
+  --secondary-foreground: var(--foreground);
+}

@@ -72,6 +72,36 @@
     "tokenCreated": "API-Schlüssel erstellt",
     "tokenWarning": "Kopiere diesen Token jetzt. Aus Sicherheitsgründen wird er nicht erneut angezeigt."
   },
+  "appearance": {
+    "accent": "Akzentfarbe",
+    "accentCustom": "Eigene Farbe",
+    "accentDefault": "Standard des Themes",
+    "accentHint": "Die Helligkeit wird bei Bedarf angepasst, damit Text und Buttons lesbar bleiben.",
+    "accents": {
+      "berry": "Beere",
+      "fir": "Tannengrün",
+      "lavender": "Lavendel",
+      "mustard": "Senf",
+      "petrol": "Petrol",
+      "terracotta": "Terrakotta"
+    },
+    "description": "Wird in deinem Konto gespeichert und sofort angewendet",
+    "mode": "Modus",
+    "modeHint": "Der Modus wird nur auf diesem Gerät gemerkt.",
+    "modes": {
+      "dark": "Dunkel",
+      "light": "Hell",
+      "system": "Automatisch"
+    },
+    "theme": "Theme",
+    "themes": {
+      "bordeaux": "Bordeaux",
+      "midnight": "Nachtblau",
+      "original": "Original",
+      "sage": "Salbei"
+    },
+    "title": "Design"
+  },
   "body": {
     "bodyLabel": "Körper",
     "description": "Hilf der KI, besser passende Outfits zu empfehlen",

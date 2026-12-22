@@ -4,6 +4,7 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User
+from app.utils.theme import DEFAULT_THEME, SUPPORTED_THEMES
 
 
 class TestUserMe:
@@ -269,6 +270,70 @@ class TestUserLocale:
     async def test_update_locale_unauthorized(self, client: AsyncClient):
         response = await client.patch("/api/v1/users/me", json={"locale": "fr"})
         assert response.status_code == 401
+
+
+class TestUserAppearance:
+    @pytest.mark.asyncio
+    async def test_defaults_to_the_original_theme(self, client: AsyncClient, auth_headers):
+        data = (await client.get("/api/v1/users/me", headers=auth_headers)).json()
+
+        assert data["color_theme"] == DEFAULT_THEME
+        assert data["accent_color"] is None
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("theme", SUPPORTED_THEMES)
+    async def test_every_supported_theme_is_stored(
+        self, client: AsyncClient, auth_headers, theme: str
+    ):
+        response = await client.patch(
+            "/api/v1/users/me", json={"color_theme": theme}, headers=auth_headers
+        )
+        assert response.status_code == 200
+
+        data = (await client.get("/api/v1/users/me", headers=auth_headers)).json()
+        assert data["color_theme"] == theme
+
+    @pytest.mark.asyncio
+    async def test_accent_is_stored_and_null_clears_it(self, client: AsyncClient, auth_headers):
+        for accent in ("#d9a514", None):
+            response = await client.patch(
+                "/api/v1/users/me", json={"accent_color": accent}, headers=auth_headers
+            )
+            assert response.status_code == 200
+            assert response.json()["accent_color"] == accent
+
+    @pytest.mark.asyncio
+    async def test_other_updates_leave_the_appearance_alone(
+        self, client: AsyncClient, auth_headers
+    ):
+        appearance = {"color_theme": "sage", "accent_color": "#1f7f8c"}
+        await client.patch("/api/v1/users/me", json=appearance, headers=auth_headers)
+
+        response = await client.patch(
+            "/api/v1/users/me", json={"display_name": "Still Sage"}, headers=auth_headers
+        )
+        assert appearance.items() <= response.json().items()
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "update",
+        [
+            {"color_theme": "neon"},
+            {"color_theme": "Sage"},
+            {"color_theme": None},
+            {"accent_color": "red"},
+            {"accent_color": "#fff"},
+            {"accent_color": "#12345g"},
+            {"accent_color": "#123456;"},
+            {"accent_color": "#123456\n"},
+        ],
+    )
+    async def test_invalid_appearance_is_rejected(self, client: AsyncClient, auth_headers, update):
+        response = await client.patch("/api/v1/users/me", json=update, headers=auth_headers)
+        assert response.status_code == 422
+
+        data = (await client.get("/api/v1/users/me", headers=auth_headers)).json()
+        assert (data["color_theme"], data["accent_color"]) == (DEFAULT_THEME, None)
 
 
 class TestOnboarding:

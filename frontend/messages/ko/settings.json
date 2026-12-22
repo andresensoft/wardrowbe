@@ -72,6 +72,36 @@
     "tokenCreated": "API 키가 생성되었습니다",
     "tokenWarning": "지금 이 토큰을 복사하세요. 보안을 위해 다시 표시되지 않습니다."
   },
+  "appearance": {
+    "accent": "강조 색상",
+    "accentCustom": "사용자 지정 색상",
+    "accentDefault": "테마 기본 색상",
+    "accentHint": "글자와 버튼이 잘 보이도록 필요하면 밝기를 조정해요.",
+    "accents": {
+      "berry": "베리",
+      "fir": "전나무 초록",
+      "lavender": "라벤더",
+      "mustard": "머스터드",
+      "petrol": "청록",
+      "terracotta": "테라코타"
+    },
+    "description": "계정에 저장되고 바로 적용돼요",
+    "mode": "모드",
+    "modeHint": "모드는 이 기기에만 저장돼요.",
+    "modes": {
+      "dark": "다크",
+      "light": "라이트",
+      "system": "자동"
+    },
+    "theme": "테마",
+    "themes": {
+      "bordeaux": "보르도",
+      "midnight": "미드나이트 블루",
+      "original": "오리지널",
+      "sage": "세이지"
+    },
+    "title": "화면 스타일"
+  },
   "body": {
     "bodyLabel": "신체",
     "description": "더 잘 맞는 코디를 추천할 수 있도록 AI를 도와주세요",

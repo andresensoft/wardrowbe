@@ -72,6 +72,36 @@
     "tokenCreated": "APIキーを作成しました",
     "tokenWarning": "このトークンを今すぐコピーしてください。セキュリティ上、再表示されません。"
   },
+  "appearance": {
+    "accent": "アクセントカラー",
+    "accentCustom": "カスタムカラー",
+    "accentDefault": "テーマの標準色",
+    "accentHint": "文字やボタンが読みやすいように、必要に応じて明るさを調整します。",
+    "accents": {
+      "berry": "ベリー",
+      "fir": "モミグリーン",
+      "lavender": "ラベンダー",
+      "mustard": "マスタード",
+      "petrol": "ティール",
+      "terracotta": "テラコッタ"
+    },
+    "description": "アカウントに保存され、すぐに反映されます",
+    "mode": "モード",
+    "modeHint": "モードはこの端末にのみ保存されます。",
+    "modes": {
+      "dark": "ダーク",
+      "light": "ライト",
+      "system": "自動"
+    },
+    "theme": "テーマ",
+    "themes": {
+      "bordeaux": "ボルドー",
+      "midnight": "ミッドナイトブルー",
+      "original": "オリジナル",
+      "sage": "セージ"
+    },
+    "title": "外観"
+  },
   "body": {
     "bodyLabel": "ボディ",
     "description": "AIが体型に合ったコーデを提案できるようになります",

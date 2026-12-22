@@ -72,6 +72,36 @@
     "tokenCreated": "Chiave API creata",
     "tokenWarning": "Copia ora questo token. Per sicurezza, non verrà mostrato di nuovo."
   },
+  "appearance": {
+    "accent": "Colore di accento",
+    "accentCustom": "Colore personalizzato",
+    "accentDefault": "Colore del tema",
+    "accentHint": "La luminosità viene regolata se necessario, così testo e pulsanti restano leggibili.",
+    "accents": {
+      "berry": "Frutti di bosco",
+      "fir": "Verde abete",
+      "lavender": "Lavanda",
+      "mustard": "Senape",
+      "petrol": "Petrolio",
+      "terracotta": "Terracotta"
+    },
+    "description": "Salvato nel tuo account e applicato subito",
+    "mode": "Modalità",
+    "modeHint": "La modalità viene ricordata solo su questo dispositivo.",
+    "modes": {
+      "dark": "Scuro",
+      "light": "Chiaro",
+      "system": "Automatico"
+    },
+    "theme": "Tema",
+    "themes": {
+      "bordeaux": "Bordeaux",
+      "midnight": "Blu notte",
+      "original": "Originale",
+      "sage": "Salvia"
+    },
+    "title": "Aspetto"
+  },
   "body": {
     "bodyLabel": "Corpo",
     "description": "Aiuta l'IA a consigliare outfit con una vestibilità migliore",

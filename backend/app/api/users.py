@@ -11,6 +11,7 @@ from app.utils.auth import get_current_user
 from app.utils.errors import CodedHTTPException
 from app.utils.locale import SUPPORTED_LOCALES, is_supported_locale
 from app.utils.numbers import is_finite_number
+from app.utils.theme import ACCENT_COLOR_PATTERN, SUPPORTED_THEMES, is_supported_theme
 from app.utils.timezone import is_valid_timezone
 
 router = APIRouter(prefix="/users/me", tags=["Users"])
@@ -27,6 +28,8 @@ class UserProfileResponse(BaseModel):
     avatar_url: str | None = None
     timezone: str
     locale: str
+    color_theme: str
+    accent_color: str | None = None
     location_lat: float | None = None
     location_lon: float | None = None
     location_name: str | None = None
@@ -46,6 +49,8 @@ class UserProfileUpdate(BaseModel):
     display_name: DisplayName | None = None
     timezone: str | None = None
     locale: str | None = None
+    color_theme: str | None = None
+    accent_color: str | None = Field(default=None, pattern=ACCENT_COLOR_PATTERN)
     location_lat: Latitude | None = None
     location_lon: Longitude | None = None
     location_name: PlaceName | None = None
@@ -87,6 +92,13 @@ async def update_profile(
             status.HTTP_422_UNPROCESSABLE_ENTITY,
             "UNSUPPORTED_LOCALE",
             f"locale must be one of: {', '.join(SUPPORTED_LOCALES)}",
+        )
+
+    if "color_theme" in update_data and not is_supported_theme(update_data["color_theme"]):
+        raise CodedHTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "UNSUPPORTED_THEME",
+            f"color_theme must be one of: {', '.join(SUPPORTED_THEMES)}",
         )
 
     # The settings page resends the stored timezone with every location save, so a
@@ -131,6 +143,8 @@ def _user_response(user: User) -> UserProfileResponse:
         avatar_url=user.avatar_url,
         timezone=user.timezone,
         locale=user.locale,
+        color_theme=user.color_theme,
+        accent_color=user.accent_color,
         location_lat=float(user.location_lat) if user.location_lat is not None else None,
         location_lon=float(user.location_lon) if user.location_lon is not None else None,
         location_name=user.location_name,

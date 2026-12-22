@@ -1,3 +1,34 @@
+// The web fonts carry no CJK glyphs, so zh/ja/ko fall through to fonts shipped with the OS.
+// Bundling Noto CJK instead would add megabytes and make the Docker build depend on
+// reaching Google Fonts, which a self-hosted build cannot assume.
+const SYSTEM_FONTS = [
+  'ui-sans-serif',
+  'system-ui',
+  '-apple-system',
+  'Segoe UI',
+  'Roboto',
+  'PingFang SC',
+  'Hiragino Sans GB',
+  'Microsoft YaHei',
+  'Noto Sans CJK SC',
+  'Noto Sans SC',
+  'PingFang TC',
+  'Microsoft JhengHei',
+  'Noto Sans CJK TC',
+  'Hiragino Kaku Gothic ProN',
+  'Yu Gothic',
+  'Meiryo',
+  'Noto Sans CJK JP',
+  'Apple SD Gothic Neo',
+  'Malgun Gothic',
+  'Noto Sans CJK KR',
+  'Helvetica Neue',
+  'Arial',
+  'sans-serif',
+  'Apple Color Emoji',
+  'Segoe UI Emoji',
+];
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ['class'],
@@ -17,39 +48,11 @@ module.exports = {
     },
     extend: {
       fontFamily: {
-        // Inter carries no CJK glyphs, so zh/ja/ko fall through to fonts shipped with the OS.
-        // Bundling Noto CJK instead would add megabytes and make the Docker build depend on
-        // reaching Google Fonts, which a self-hosted build cannot assume.
-        sans: [
-          'var(--font-inter)',
-          'ui-sans-serif',
-          'system-ui',
-          '-apple-system',
-          'Segoe UI',
-          'Roboto',
-          'PingFang SC',
-          'Hiragino Sans GB',
-          'Microsoft YaHei',
-          'Noto Sans CJK SC',
-          'Noto Sans SC',
-          'PingFang TC',
-          'Microsoft JhengHei',
-          'Noto Sans CJK TC',
-          'Hiragino Kaku Gothic ProN',
-          'Yu Gothic',
-          'Meiryo',
-          'Noto Sans CJK JP',
-          'Apple SD Gothic Neo',
-          'Malgun Gothic',
-          'Noto Sans CJK KR',
-          'Helvetica Neue',
-          'Arial',
-          'sans-serif',
-          'Apple Color Emoji',
-          'Segoe UI Emoji',
-        ],
+        sans: ['var(--font-inter)', ...SYSTEM_FONTS],
+        heading: ['var(--font-heading)', ...SYSTEM_FONTS],
       },
       colors: {
+        heading: 'hsl(var(--heading))',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

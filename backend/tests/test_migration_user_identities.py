@@ -1,6 +1,6 @@
 from uuid import UUID, uuid4
 
-from sqlalchemy import select, text
+from sqlalchemy import column, insert, select, table, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import User, UserIdentity
@@ -18,6 +18,26 @@ def _user(external_id: str | None) -> User:
         display_name="Migration",
         email_verified=True,
     )
+
+
+# Inserted by column rather than through the model, because at PREVIOUS the table lacks the
+# columns that later migrations add.
+async def _insert_users(db_session: AsyncSession, users: list[User]) -> None:
+    rows = [
+        {
+            "id": user.id,
+            "external_id": user.external_id,
+            "email": user.email,
+            "email_verified": user.email_verified,
+            "display_name": user.display_name,
+            "role": "member",
+            "timezone": "UTC",
+            "is_active": True,
+            "onboarding_completed": False,
+        }
+        for user in users
+    ]
+    await db_session.execute(insert(table("users", *map(column, rows[0]))), rows)
 
 
 async def _users(db_session: AsyncSession, ids: list[UUID]) -> dict[UUID, tuple]:
@@ -54,7 +74,7 @@ async def test_backfills_every_user_as_a_legacy_identity(db_session: AsyncSessio
     run = uuid4().hex
     users = [_user(f"backfill-{run}-{n}") for n in range(3)]
     async with migration_downgrade(db_session, PREVIOUS):
-        db_session.add_all(users)
+        await _insert_users(db_session, users)
         await db_session.commit()
 
     ids = [user.id for user in users]
