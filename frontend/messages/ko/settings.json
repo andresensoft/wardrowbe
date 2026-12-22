@@ -64,7 +64,8 @@
       "imagesProcess": "사진 배경 제거",
       "imagesRead": "이미지 읽기",
       "itemsRead": "항목 읽기",
-      "itemsWrite": "항목 업데이트"
+      "itemsWrite": "항목 업데이트",
+      "outfitsRead": "코디 읽기"
     },
     "scopesLabel": "권한",
     "title": "API 키",

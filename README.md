@@ -417,6 +417,10 @@ If browser geolocation is denied or unavailable, an optional fallback can approx
 
 </details>
 
+### Plugins
+
+A plugin is a separate service you run next to Wardrowbe. It can apply your own rules to outfit suggestions and react to events such as a new item. Set `PLUGINS_FILE` to a JSON file that lists your plugins; see [docs/plugins.md](docs/plugins.md) for the setup, the API and a working example.
+
 ### Background Removal
 
 Works out of the box: the backend image ships rembg with the default `u2net` model already downloaded.

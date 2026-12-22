@@ -3,7 +3,7 @@ from datetime import date, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -31,6 +31,7 @@ from app.models.outfit import (
     UserFeedback,
 )
 from app.models.user import User
+from app.plugins.events import emit_event
 from app.schemas.outfit import (
     MAX_AUTHORING_TEXT_LENGTH,
     Occasion,
@@ -63,7 +64,7 @@ from app.services.studio_service import (
 )
 from app.services.suggestion_cache import clear_suggestions
 from app.services.weather_service import WeatherData
-from app.utils.auth import get_current_user
+from app.utils.auth import can_include_signed_image_urls, get_current_user, uses_api_key
 from app.utils.errors import CodedHTTPException, http_error
 from app.utils.rate_limit import rate_limit_by_user
 from app.utils.scales import RATING_MAX, RATING_MIN
@@ -602,6 +603,7 @@ async def create_external_suggestion(
         ) from None
 
     await db.commit()
+    await emit_event("outfit.created", current_user.id, [{"outfit_id": str(outfit.id)}])
     # No learning pass here, unlike the studio path: that one synthesizes accepted feedback, while
     # an authored suggestion lands pending and unrated, so process_feedback would return early.
     # Learning fires when the user actually accepts or rates it.
@@ -778,6 +780,7 @@ async def bulk_delete_outfits(
 @router.get("/{outfit_id}", response_model=OutfitResponse)
 async def get_outfit(
     outfit_id: UUID,
+    request: Request,
     db: DbSession,
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> OutfitResponse:
@@ -797,9 +800,21 @@ async def get_outfit(
     if not outfit:
         raise CodedHTTPException(status.HTTP_404_NOT_FOUND, "OUTFIT_NOT_FOUND", "Outfit not found")
 
-    return outfit_to_response(
+    response = outfit_to_response(
         outfit, await fetch_wore_instead_items_map(db, [outfit], user_id=current_user.id)
     )
+    return _for_api_key(response, request) if uses_api_key(request) else response
+
+
+def _for_api_key(response: OutfitResponse, request: Request) -> OutfitResponse:
+    # Ratings name other family members, who never agreed to this account's keys.
+    response.family_ratings = None
+    if not can_include_signed_image_urls(request):
+        for item in response.items:
+            item.image_path = item.thumbnail_path = None
+        for item in (response.feedback and response.feedback.wore_instead_items) or []:
+            item.thumbnail_path = None
+    return response
 
 
 async def get_outfit_awaiting_response(db: AsyncSession, outfit_id: UUID, user_id: UUID) -> Outfit:
@@ -838,6 +853,7 @@ async def accept_outfit(
     outfit.status = OutfitStatus.accepted
     outfit.responded_at = datetime.utcnow()
     await db.commit()
+    await emit_event("outfit.accepted", current_user.id, [{"outfit_id": str(outfit.id)}])
 
     return outfit_to_response(
         outfit, await fetch_wore_instead_items_map(db, [outfit], user_id=current_user.id)
@@ -984,6 +1000,8 @@ async def submit_feedback(
 
     await db.commit()
     await db.refresh(feedback)
+    if request.accepted and awaiting_response:
+        await emit_event("outfit.accepted", current_user.id, [{"outfit_id": str(outfit_id)}])
 
     await _run_learning_safely(db, outfit_id, current_user.id)
     if replacement is not None:

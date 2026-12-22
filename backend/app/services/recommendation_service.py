@@ -23,6 +23,8 @@ from app.models.outfit import (
 )
 from app.models.preference import UserPreference
 from app.models.user import User
+from app.plugins.events import emit_event
+from app.plugins.outfit_rules import OutfitRules
 from app.services.ai_service import AIResponseTruncatedError, AIService, require_internal_ai
 from app.services.item_scorer import (
     rain_likely,
@@ -65,6 +67,7 @@ logger = logging.getLogger(__name__)
 # reading, is regenerated rather than served.
 CACHED_SUGGESTION_TEMP_TOLERANCE = 3.0
 INCOMPLETE_OUTFIT_ERROR = "AI suggested an outfit that cannot be completed from your wardrobe"
+PLUGINS_REJECTED_ERROR = "No suggested outfit met the rules of your plugins"
 
 SINGLE_OUTFIT_FORMAT = (
     "Respond with valid JSON:\n"
@@ -749,6 +752,7 @@ class RecommendationService:
 
         await self.db.commit()
         await self.db.refresh(outfit)
+        await emit_event("outfit.created", user.id, [{"outfit_id": str(outfit.id)}])
 
         result = await self.db.execute(
             select(Outfit)
@@ -881,6 +885,21 @@ class RecommendationService:
                 "Please add more items or adjust filters."
             )
 
+        user_today = get_user_today(user)
+        current_season = season_for_user(user, scheduled_date or user_today)
+        rules = OutfitRules.for_user(
+            user,
+            occasion=occasion,
+            time_of_day=time_of_day.value,
+            day=(scheduled_date or user_today).isoformat(),
+            season=current_season,
+            weather=weather,
+            required=set(include_items),
+        )
+        candidates, plugin_notes = await rules.prepare(candidates)
+        if rules.plugins:
+            context["plugin_notes"] = plugin_notes
+
         mandatory_ids = set(include_items) if include_items else None
         item_type_map = {item.id: (item.type or "").lower() for item in candidates}
         if include_items:
@@ -924,6 +943,11 @@ class RecommendationService:
                 ):
                     logger.info("Cached suggestion is empty or incomplete now, skipping")
                     continue
+                [checked_ids] = await rules.check([item_ids], candidates)
+                if checked_ids is None:
+                    logger.info("Cached suggestion was turned down by a plugin, skipping")
+                    continue
+                item_ids = checked_ids
                 logger.info(f"Using cached suggestion for user {user.id}, occasion: {occasion}")
                 outfit = await self._save_outfit(
                     cached, item_ids, item_type_map, user, weather, occasion, source, scheduled_date
@@ -940,8 +964,6 @@ class RecommendationService:
             )
 
         # Score items (replaces old filter approach)
-        user_today = get_user_today(user)
-        current_season = season_for_user(user, scheduled_date or user_today)
         scored = score_items(
             items=candidates,
             weather=weather,
@@ -973,6 +995,9 @@ class RecommendationService:
             occasion=occasion,
             body_measurements=getattr(user, "body_measurements", None),
         )
+
+        if plugin_notes:
+            preferences_text += f"\nADDITIONAL RULES:\n{plugin_notes}"
 
         prompt = RECOMMENDATION_PROMPT.format(
             occasion=occasion,
@@ -1035,6 +1060,12 @@ class RecommendationService:
                             INCOMPLETE_OUTFIT_ERROR, code="OUTFIT_INCOMPLETE"
                         )
                     outfit_data, item_ids = completed
+                [checked_ids] = await rules.check([item_ids], candidates)
+                if checked_ids is None:
+                    raise AIRecommendationError(
+                        PLUGINS_REJECTED_ERROR, code="OUTFIT_REJECTED_BY_PLUGINS"
+                    )
+                item_ids = checked_ids
                 outfit = await self._save_outfit(
                     outfit_data,
                     item_ids,
@@ -1067,6 +1098,14 @@ class RecommendationService:
                 else:
                     complete.append((od, item_ids))
 
+            checked = await rules.check([item_ids for _, item_ids in complete], candidates)
+            turned_down = checked.count(None)
+            complete = [
+                (od, item_ids)
+                for (od, _), item_ids in zip(complete, checked, strict=True)
+                if item_ids is not None
+            ]
+
             chosen = complete[:count]
             # Filling in a piece the AI did not choose is a last resort, because the AI's
             # own complete options are better matched than anything added here.
@@ -1075,9 +1114,19 @@ class RecommendationService:
                     candidates, weather, occasion, current_season, preferences, learned_prefs
                 )
                 completed = fill_best_partial(partials, ranking, item_type_map)
-                if completed is None:
+                if completed is not None:
+                    outfit_data, item_ids = completed
+                    [checked_ids] = await rules.check([item_ids], candidates)
+                    if checked_ids is None:
+                        turned_down += 1
+                    else:
+                        chosen = [(outfit_data, checked_ids)]
+                elif not turned_down:
                     raise AIRecommendationError(INCOMPLETE_OUTFIT_ERROR, code="OUTFIT_INCOMPLETE")
-                chosen = [completed]
+            if not chosen and turned_down:
+                raise AIRecommendationError(
+                    PLUGINS_REJECTED_ERROR, code="OUTFIT_REJECTED_BY_PLUGINS"
+                )
             if not chosen:
                 raise AIRecommendationError(
                     "AI did not select any valid items", code="RECOMMENDATION_EMPTY"

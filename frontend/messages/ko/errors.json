@@ -150,5 +150,6 @@
   "WORN_DATE_IN_FUTURE": "착용 날짜는 오늘 이후일 수 없습니다.",
   "API_KEY_NOT_FOUND": "이 API 키는 더 이상 존재하지 않습니다.",
   "API_KEY_ACTIVE": "삭제하기 전에 이 API 키를 취소하세요.",
-  "ITEM_CHANGED": "그 사이에 이 아이템이 변경되었습니다. 새로고침한 후 다시 시도하세요."
+  "ITEM_CHANGED": "그 사이에 이 아이템이 변경되었습니다. 새로고침한 후 다시 시도하세요.",
+  "OUTFIT_REJECTED_BY_PLUGINS": "제안된 코디 중 플러그인 규칙을 충족하는 것이 없습니다. 다시 시도해 주세요."
 }

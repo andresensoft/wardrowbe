@@ -13,6 +13,7 @@ from app.config import get_settings
 from app.models.item import TAG_COLUMNS, ClothingItem, ItemStatus, TaggedBy, TaggingStatus
 from app.models.preference import UserPreference
 from app.models.user import User
+from app.plugins.events import emit_event
 from app.services.ai_service import (
     AIDisabledError,
     AIService,
@@ -435,6 +436,7 @@ async def tag_item_image(
 
             await db.commit()
             logger.info(f"Updated item {item_id} with AI tags (status=ready)")
+            await emit_event("item.analyzed", item.user_id, [{"item_id": item_id}])
 
             return {
                 "status": "success",

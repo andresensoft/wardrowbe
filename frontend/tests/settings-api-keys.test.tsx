@@ -24,7 +24,7 @@ vi.mock('@/lib/hooks/use-user', () => {
 vi.mock('@/components/ui/slider', () => ({ Slider: () => <div /> }))
 vi.mock('@/lib/hooks/use-translated-constants', () => ({
   useClothingColors: () => [],
-  useOccasions: () => [],
+  useOccasionOptions: () => [],
 }))
 
 describe('Settings API keys', () => {

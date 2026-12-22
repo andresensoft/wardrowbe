@@ -64,7 +64,8 @@
       "imagesProcess": "Fotos freistellen",
       "imagesRead": "Bilder lesen",
       "itemsRead": "Artikel lesen",
-      "itemsWrite": "Artikel aktualisieren"
+      "itemsWrite": "Artikel aktualisieren",
+      "outfitsRead": "Outfits lesen"
     },
     "scopesLabel": "Berechtigungen",
     "title": "API-Schlüssel",

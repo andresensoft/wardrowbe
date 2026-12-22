@@ -13,6 +13,7 @@ from app.database import DbSession
 from app.models.item import ClothingItem, ItemStatus
 from app.models.preference import UserPreference
 from app.models.user import User
+from app.plugins.events import emit_event
 from app.schemas.item import ItemCreate
 from app.services.ai_service import AIDisabledError, AIService, require_internal_ai
 from app.services.image_service import ImageService
@@ -203,6 +204,7 @@ async def split_item(
         raise
 
     await _start_tagging(db, item_service, image_service, created)
+    await emit_event("item.created", current_user.id, [{"item_id": str(i.id)} for i in created])
     return SplitResponse(source_id=source.id, item_ids=[i.id for i in created])
 
 

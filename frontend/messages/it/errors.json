@@ -150,5 +150,6 @@
   "WORN_DATE_IN_FUTURE": "Un utilizzo non può avere una data successiva a oggi.",
   "API_KEY_NOT_FOUND": "Questa chiave API non esiste più.",
   "API_KEY_ACTIVE": "Revoca questa chiave API prima di eliminarla.",
-  "ITEM_CHANGED": "Questo capo è stato modificato nel frattempo. Ricaricalo e riprova."
+  "ITEM_CHANGED": "Questo capo è stato modificato nel frattempo. Ricaricalo e riprova.",
+  "OUTFIT_REJECTED_BY_PLUGINS": "Nessuno degli outfit proposti rispetta le regole dei tuoi plugin. Riprova."
 }

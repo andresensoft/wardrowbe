@@ -65,3 +65,6 @@ testing/
 .playwright-mcp
 *.review.yml
 *-test.yml
+
+# Plugin configuration, holds secrets
+/plugins.json

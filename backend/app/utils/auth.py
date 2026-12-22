@@ -24,13 +24,15 @@ settings = get_settings()
 bearer_scheme = HTTPBearer(auto_error=False)
 BEARER_CHALLENGE = {"WWW-Authenticate": "Bearer"}
 
-_ITEM_PATH = r"/api/v1/items/[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
+_UUID = r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
+_ITEM_PATH = r"/api/v1/items/" + _UUID
 
 # Every route an API key can reach. A key is refused everywhere else, so a new endpoint stays
 # closed to keys until it is listed here.
 API_KEY_ROUTES: tuple[tuple[str, re.Pattern[str], str], ...] = (
     ("GET", re.compile(r"/api/v1/items(?:/.*)?"), "items:read"),
     ("GET", re.compile(r"/api/v1/images/.+"), "images:read"),
+    ("GET", re.compile(r"/api/v1/outfits/" + _UUID), "outfits:read"),
     ("PATCH", re.compile(_ITEM_PATH), "items:write"),
     ("POST", re.compile(_ITEM_PATH + r"/remove-background"), "images:process"),
 )
@@ -80,6 +82,10 @@ async def _user_for_credentials(request: Request, token: str, db: DbSession) -> 
     user, api_key = authenticated
     request.state.api_key_scopes = frozenset(api_key.scopes)
     return user
+
+
+def uses_api_key(request: Request) -> bool:
+    return getattr(request.state, "api_key_scopes", None) is not None
 
 
 # A signed image URL needs no login, so handing one to a key without images:read would give it

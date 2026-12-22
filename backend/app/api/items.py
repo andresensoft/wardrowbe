@@ -39,6 +39,7 @@ from app.models.item import (
 )
 from app.models.outfit import Outfit, OutfitItem
 from app.models.user import User
+from app.plugins.events import emit_event
 from app.schemas.item import (
     USER_TAG_KEYS,
     AnalysisCompletion,
@@ -321,7 +322,9 @@ async def create_item(
             logger.error(f"Failed to queue AI tagging job: {e}")
     else:
         item = await item_service.mark_pending(item, set_ready=True)
+        await db.commit()
 
+    await emit_event("item.created", current_user.id, [{"item_id": str(item.id)}])
     return ItemResponse.model_validate(item)
 
 
@@ -551,6 +554,13 @@ async def bulk_create_items(
     finally:
         if redis:
             await redis.aclose()
+
+    await db.commit()
+    await emit_event(
+        "item.created",
+        user_id,
+        [{"item_id": str(r.item.id)} for r in results if r.success and r.item and not r.duplicate],
+    )
 
     return BulkUploadResponse(
         total=len(images),

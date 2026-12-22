@@ -64,7 +64,8 @@
       "imagesProcess": "Remove photo backgrounds",
       "imagesRead": "Read images",
       "itemsRead": "Read items",
-      "itemsWrite": "Update items"
+      "itemsWrite": "Update items",
+      "outfitsRead": "Read outfits"
     },
     "scopesLabel": "Permissions",
     "title": "API Keys",

@@ -1,0 +1,102 @@
+import base64
+import binascii
+import logging
+from functools import lru_cache
+from pathlib import Path
+from typing import Annotated, Literal
+from urllib.parse import urlsplit
+
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, field_validator
+
+from app.config import get_settings
+
+logger = logging.getLogger(__name__)
+
+SECRET_PREFIX = "whsec_"
+MIN_SECRET_BYTES = 24
+
+HookName = Literal["outfit.prepare", "outfit.check"]
+EventName = Literal["item.created", "item.analyzed", "outfit.created", "outfit.accepted"]
+
+
+def signing_key(secret: str) -> bytes:
+    return base64.b64decode(secret.removeprefix(SECRET_PREFIX), validate=True)
+
+
+class PluginConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
+
+    name: str = Field(pattern=r"^[a-z0-9][a-z0-9-]{0,49}$")
+    url: str
+    secret: SecretStr
+    hooks: frozenset[HookName] = frozenset()
+    events: frozenset[EventName] = frozenset()
+    # Account ids or email addresses; None applies the plugin to every account.
+    users: Annotated[frozenset[str], Field(min_length=1)] | None = None
+
+    @field_validator("url")
+    @classmethod
+    def _plain_http_url(cls, value: str) -> str:
+        parts = urlsplit(value)
+        if parts.scheme not in ("http", "https") or not parts.hostname:
+            raise ValueError("url must be an http or https address")
+        if parts.username or parts.password:
+            raise ValueError("url must not contain a user name or password")
+        return value
+
+    @field_validator("secret")
+    @classmethod
+    def _strong_secret(cls, value: SecretStr) -> SecretStr:
+        secret = value.get_secret_value()
+        try:
+            usable = (
+                secret.startswith(SECRET_PREFIX) and len(signing_key(secret)) >= MIN_SECRET_BYTES
+            )
+        except (binascii.Error, ValueError):
+            usable = False
+        if not usable:
+            raise ValueError(
+                f"secret must be {SECRET_PREFIX} followed by at least {MIN_SECRET_BYTES} "
+                "base64-encoded bytes"
+            )
+        return value
+
+    @field_validator("users")
+    @classmethod
+    def _lowercase_users(cls, value: frozenset[str] | None) -> frozenset[str] | None:
+        return None if value is None else frozenset(user.strip().lower() for user in value)
+
+    def applies_to(self, user_id: object, email: str | None) -> bool:
+        if self.users is None:
+            return True
+        return str(user_id).lower() in self.users or (email or "").lower() in self.users
+
+
+class PluginsFile(BaseModel):
+    model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
+
+    plugins: list[PluginConfig] = []
+
+    @field_validator("plugins")
+    @classmethod
+    def _unique_names(cls, value: list[PluginConfig]) -> list[PluginConfig]:
+        names = [plugin.name for plugin in value]
+        if len(names) != len(set(names)):
+            raise ValueError("every plugin needs its own name")
+        return value
+
+
+# A broken file stops the app at startup rather than silently dropping the operator's rules.
+@lru_cache
+def get_plugins() -> tuple[PluginConfig, ...]:
+    path = get_settings().plugins_file
+    if not path:
+        return ()
+    try:
+        parsed = PluginsFile.model_validate_json(Path(path).read_bytes())
+    except OSError as e:
+        raise RuntimeError(f"PLUGINS_FILE could not be read: {e}") from None
+    except ValidationError as e:
+        raise RuntimeError(f"PLUGINS_FILE is invalid: {e}") from None
+    logger.info("Plugins: %s", ", ".join(p.name for p in parsed.plugins) or "none")
+    return tuple(parsed.plugins)

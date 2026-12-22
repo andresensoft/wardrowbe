@@ -64,7 +64,8 @@
       "imagesProcess": "移除照片背景",
       "imagesRead": "讀取圖片",
       "itemsRead": "讀取項目",
-      "itemsWrite": "更新項目"
+      "itemsWrite": "更新項目",
+      "outfitsRead": "讀取穿搭"
     },
     "scopesLabel": "權限",
     "title": "API 金鑰",

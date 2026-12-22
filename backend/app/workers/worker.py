@@ -8,6 +8,8 @@ from sqlalchemy import and_, or_, select, update
 from app.config import get_settings
 from app.logging_config import configure_logging
 from app.models.item import ClothingItem, ItemStatus
+from app.plugins.config import get_plugins
+from app.plugins.events import deliver_plugin_event
 from app.services.ai_service import AIService
 from app.workers.db import close_db, get_db_session, init_db
 from app.workers.notifications import (
@@ -123,6 +125,7 @@ async def recover_stale_processing_items(ctx: dict) -> None:
 async def startup(ctx: dict) -> None:
     configure_logging(get_settings())
     logger.info("Worker starting up...")
+    get_plugins()
     await init_db(ctx)
     if get_settings().ai_enabled:
         ctx["ai_service"] = AIService()
@@ -147,6 +150,7 @@ class WorkerSettings:
         process_scheduled_notification,
         check_wash_reminders,
         update_learning_profiles,
+        deliver_plugin_event,
     ]
 
     cron_jobs = [

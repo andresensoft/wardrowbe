@@ -150,5 +150,6 @@
   "WORN_DATE_IN_FUTURE": "穿著日期不能晚於今天。",
   "API_KEY_NOT_FOUND": "此 API 金鑰已不存在。",
   "API_KEY_ACTIVE": "請先撤銷此 API 金鑰，然後再刪除。",
-  "ITEM_CHANGED": "此單品已被變更。請重新載入後再試一次。"
+  "ITEM_CHANGED": "此單品已被變更。請重新載入後再試一次。",
+  "OUTFIT_REJECTED_BY_PLUGINS": "沒有推薦的穿搭符合您外掛程式的規則。請再試一次。"
 }

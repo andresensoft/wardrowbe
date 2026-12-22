@@ -1154,5 +1154,6 @@ class TestWorkerFunctionRegistry:
             "check_scheduled_notifications",
             "check_wash_reminders",
             "update_learning_profiles",
+            "deliver_plugin_event",
         }
         assert func_names == expected

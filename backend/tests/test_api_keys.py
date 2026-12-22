@@ -384,3 +384,31 @@ async def test_a_key_cannot_manage_keys(client: AsyncClient, auth_headers: dict[
         "/api/v1/auth/api-keys", json={"name": "X", "scopes": ["items:read"]}, headers=headers
     )
     assert created.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_outfits_scope_reads_one_outfit_without_photos(
+    client: AsyncClient, auth_headers: dict[str, str], test_user, db_session: AsyncSession
+):
+    item = ClothingItem(
+        user_id=test_user.id,
+        image_path=f"{test_user.id}/a.jpg",
+        type="shirt",
+        status=ItemStatus.ready,
+    )
+    outfit = Outfit(user_id=test_user.id, occasion="casual")
+    db_session.add_all([item, outfit])
+    await db_session.flush()
+    db_session.add(OutfitItem(outfit_id=outfit.id, item_id=item.id, position=0))
+    await db_session.commit()
+
+    async def read(scopes):
+        key = await _create_key(client, auth_headers, scopes)
+        headers = {"Authorization": f"Bearer {key['token']}"}
+        assert (await client.get("/api/v1/outfits", headers=headers)).status_code == 401
+        response = await client.get(f"/api/v1/outfits/{outfit.id}", headers=headers)
+        assert response.status_code == 200
+        return response.json()["items"][0]
+
+    assert (await read(["outfits:read"]))["image_url"] is None
+    assert "sig=" in (await read(["outfits:read", "images:read"]))["image_url"]

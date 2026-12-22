@@ -1,0 +1,11 @@
+{
+  "plugins": [
+    {
+      "name": "layer-rules",
+      "url": "http://layer-rules:8080/",
+      "secret": "whsec_REPLACE_ME",
+      "hooks": ["outfit.prepare", "outfit.check"],
+      "events": ["item.created", "item.analyzed", "outfit.created", "outfit.accepted"]
+    }
+  ]
+}

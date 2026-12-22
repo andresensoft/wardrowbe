@@ -64,7 +64,8 @@
       "imagesProcess": "Supprimer l’arrière-plan des photos",
       "imagesRead": "Lire les images",
       "itemsRead": "Lire les articles",
-      "itemsWrite": "Modifier les articles"
+      "itemsWrite": "Modifier les articles",
+      "outfitsRead": "Lire les tenues"
     },
     "scopesLabel": "Autorisations",
     "title": "Clés API",

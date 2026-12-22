@@ -1,0 +1,38 @@
+# Adds the example plugin to the default setup. From the repository root:
+#   docker compose -f docker-compose.yml -f examples/plugins/docker-compose.plugins.yml up -d
+# Paths are relative to the first compose file. docs/plugins.md explains each part.
+
+services:
+  backend:
+    environment:
+      PLUGINS_FILE: /etc/wardrowbe/plugins.json
+    volumes:
+      - ./plugins.json:/etc/wardrowbe/plugins.json:ro
+    networks: [default, plugins]
+
+  worker:
+    environment:
+      PLUGINS_FILE: /etc/wardrowbe/plugins.json
+    volumes:
+      - ./plugins.json:/etc/wardrowbe/plugins.json:ro
+    networks: [default, plugins]
+
+  layer-rules:
+    image: python:3.13-alpine
+    command: python /plugin/plugin.py
+    environment:
+      PLUGIN_SECRET: ${LAYER_RULES_SECRET:?set it to the secret from plugins.json}
+    volumes:
+      - ./examples/plugins/layer-rules:/plugin:ro
+    # Only this network: no database, no Redis and, because it is internal, no internet.
+    networks: [plugins]
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    restart: unless-stopped
+
+networks:
+  plugins:
+    internal: true

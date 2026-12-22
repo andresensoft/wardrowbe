@@ -174,6 +174,9 @@ class Settings(BaseSettings):
     bg_removal_url: str | None = Field(default=None)  # URL for http provider (e.g. withoutbg)
     bg_removal_api_key: str | None = Field(default=None)  # API key for http provider
 
+    # JSON file that lists the plugins to call, see docs/plugins.md. Unset runs without plugins.
+    plugins_file: str | None = Field(default=None)
+
     @property
     def effective_ai_vision_enabled(self) -> bool:
         """Whether internal vision (auto-tagging) is active.

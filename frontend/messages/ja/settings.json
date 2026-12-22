@@ -64,7 +64,8 @@
       "imagesProcess": "写真の背景を削除",
       "imagesRead": "画像を読み取る",
       "itemsRead": "アイテムを読み取る",
-      "itemsWrite": "アイテムを更新する"
+      "itemsWrite": "アイテムを更新する",
+      "outfitsRead": "コーディネートを読み取る"
     },
     "scopesLabel": "権限",
     "title": "APIキー",

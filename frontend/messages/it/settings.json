@@ -64,7 +64,8 @@
       "imagesProcess": "Rimuovere lo sfondo delle foto",
       "imagesRead": "Leggi immagini",
       "itemsRead": "Leggi elementi",
-      "itemsWrite": "Aggiorna elementi"
+      "itemsWrite": "Aggiorna elementi",
+      "outfitsRead": "Leggere gli outfit"
     },
     "scopesLabel": "Autorizzazioni",
     "title": "Chiavi API",

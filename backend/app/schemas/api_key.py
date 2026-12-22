@@ -6,7 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-ApiKeyScope = Literal["items:read", "items:write", "images:read", "images:process"]
+ApiKeyScope = Literal["items:read", "items:write", "images:read", "images:process", "outfits:read"]
 
 
 class ApiKeyCreateRequest(BaseModel):
