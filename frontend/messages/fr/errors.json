@@ -152,5 +152,6 @@
   "API_KEY_NOT_FOUND": "Cette clé API n’existe plus.",
   "API_KEY_ACTIVE": "Révoquez cette clé API avant de la supprimer.",
   "ITEM_CHANGED": "Cet article a été modifié entre-temps. Rechargez-le et réessayez.",
-  "OUTFIT_REJECTED_BY_PLUGINS": "Aucune des tenues proposées ne respecte les règles de vos plugins. Veuillez réessayer."
+  "OUTFIT_REJECTED_BY_PLUGINS": "Aucune des tenues proposées ne respecte les règles de vos plugins. Veuillez réessayer.",
+  "PLUGIN_NOT_FOUND": "Ce plugin n’existe plus."
 }

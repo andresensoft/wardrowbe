@@ -87,6 +87,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._answer(200, prepare(data))
         if kind == "outfit.check":
             return self._answer(200, check(data))
+        if kind == "ping":  # the settings page asking whether this plugin is up
+            return self._answer(200, {})
         return self._answer(200, handle_event(kind, data))
 
     def _answer(self, status: int, payload: dict) -> None:

@@ -19,6 +19,8 @@ class ApiKey(Base):
     )
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     token_hash: Mapped[str] = mapped_column(String(64), nullable=False, unique=True, index=True)
+    # The plugin that uses the key. The key pauses while its owner has that plugin switched off.
+    plugin: Mapped[str | None] = mapped_column(String(50))
     scopes: Mapped[list[str]] = mapped_column(JSONB, nullable=False)
     expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

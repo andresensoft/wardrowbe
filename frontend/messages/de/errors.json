@@ -152,5 +152,6 @@
   "API_KEY_NOT_FOUND": "Diesen API-Schlüssel gibt es nicht mehr.",
   "API_KEY_ACTIVE": "Widerrufe diesen API-Schlüssel, bevor du ihn löschst.",
   "ITEM_CHANGED": "Dieses Kleidungsstück wurde inzwischen geändert. Lade es neu und versuche es erneut.",
-  "OUTFIT_REJECTED_BY_PLUGINS": "Keiner der Vorschläge hat die Regeln deiner Plugins erfüllt. Bitte versuche es erneut."
+  "OUTFIT_REJECTED_BY_PLUGINS": "Keiner der Vorschläge hat die Regeln deiner Plugins erfüllt. Bitte versuche es erneut.",
+  "PLUGIN_NOT_FOUND": "Dieses Plugin gibt es nicht mehr."
 }

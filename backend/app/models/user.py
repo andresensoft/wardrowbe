@@ -53,6 +53,10 @@ class User(Base):
     )
     # NULL means the theme's own accent.
     accent_color: Mapped[str | None] = mapped_column(String(7))
+    # Names of the plugins this user switched off.
+    disabled_plugins: Mapped[list[str]] = mapped_column(
+        JSONB, default=list, server_default="[]", nullable=False
+    )
 
     # Location for weather
     location_lat: Mapped[Decimal | None] = mapped_column(Numeric(10, 8))

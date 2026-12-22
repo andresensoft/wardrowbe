@@ -152,5 +152,6 @@
   "API_KEY_NOT_FOUND": "此 API 密钥已不存在。",
   "API_KEY_ACTIVE": "请先撤销此 API 密钥，然后再删除。",
   "ITEM_CHANGED": "此单品已被更改。请重新加载后重试。",
-  "OUTFIT_REJECTED_BY_PLUGINS": "没有推荐的穿搭符合您插件的规则。请重试。"
+  "OUTFIT_REJECTED_BY_PLUGINS": "没有推荐的穿搭符合您插件的规则。请重试。",
+  "PLUGIN_NOT_FOUND": "此插件已不存在。"
 }

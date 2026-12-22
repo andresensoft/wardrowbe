@@ -8,12 +8,20 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/hooks/query-keys';
+import { usePlugins, type Plugin } from '@/lib/hooks/use-plugins';
 import { applySessionToken } from '@/lib/hooks/use-session-token';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 type ApiKeyScope =
   | 'items:read'
@@ -26,6 +34,7 @@ interface ApiKeyRecord {
   id: string;
   name: string;
   scopes: ApiKeyScope[];
+  plugin: string | null;
   expires_at: string | null;
   revoked_at: string | null;
   last_used_at: string | null;
@@ -44,6 +53,48 @@ const SCOPE_OPTIONS: Array<{ value: ApiKeyScope; messageKey: string }> = [
   { value: 'outfits:read', messageKey: 'outfitsRead' },
 ];
 
+// The select cannot hold an empty value, and no plugin can have this name.
+const NO_PLUGIN = '_none';
+
+function PluginSelect({
+  id,
+  value,
+  plugins,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  value: string | null;
+  plugins: Plugin[];
+  disabled?: boolean;
+  onChange: (plugin: string | null) => void;
+}) {
+  const t = useTranslations('settings');
+  const isRemoved = value !== null && !plugins.some((plugin) => plugin.name === value);
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>{t('apiKeys.plugin')}</Label>
+      <Select
+        value={value ?? NO_PLUGIN}
+        disabled={disabled}
+        onValueChange={(next) => onChange(next === NO_PLUGIN ? null : next)}
+      >
+        <SelectTrigger id={id}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={NO_PLUGIN}>{t('apiKeys.noPlugin')}</SelectItem>
+          {plugins.map((plugin) => (
+            <SelectItem key={plugin.name} value={plugin.name}>{plugin.title}</SelectItem>
+          ))}
+          {isRemoved && <SelectItem value={value}>{value}</SelectItem>}
+        </SelectContent>
+      </Select>
+      <p className="text-xs text-muted-foreground">{t('apiKeys.pluginHint')}</p>
+    </div>
+  );
+}
+
 export function ApiKeysCard() {
   const t = useTranslations('settings');
   const { data: session, status } = useSession();
@@ -52,7 +103,15 @@ export function ApiKeysCard() {
   const [name, setName] = useState('');
   const [scopes, setScopes] = useState<ApiKeyScope[]>(['items:read']);
   const [expiresAt, setExpiresAt] = useState('');
+  const [pluginName, setPluginName] = useState<string | null>(null);
   const [createdToken, setCreatedToken] = useState<ApiKeyCreated | null>(null);
+
+  const { data: plugins = [] } = usePlugins();
+  const refreshKeys = () => {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.apiKeys });
+    // The plugin overview lists what each plugin's keys allow.
+    void queryClient.invalidateQueries({ queryKey: queryKeys.plugins });
+  };
 
   const keysQuery = useQuery({
     queryKey: queryKeys.apiKeys,
@@ -69,6 +128,7 @@ export function ApiKeysCard() {
       return api.post<ApiKeyCreated>('/auth/api-keys', {
         name: name.trim(),
         scopes,
+        plugin: pluginName,
         expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
       });
     },
@@ -78,7 +138,8 @@ export function ApiKeysCard() {
       setName('');
       setScopes(['items:read']);
       setExpiresAt('');
-      void queryClient.invalidateQueries({ queryKey: queryKeys.apiKeys });
+      setPluginName(null);
+      refreshKeys();
     },
   });
 
@@ -87,11 +148,20 @@ export function ApiKeysCard() {
       applySessionToken(session);
       return api.post<ApiKeyRecord>(`/auth/api-keys/${keyId}/revoke`);
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.apiKeys });
-    },
+    onSuccess: refreshKeys,
     onError: () => {
       toast.error(t('apiKeys.revokeError'));
+    },
+  });
+
+  const assignKey = useMutation({
+    mutationFn: ({ keyId, plugin }: { keyId: string; plugin: string | null }) => {
+      applySessionToken(session);
+      return api.patch<ApiKeyRecord>(`/auth/api-keys/${keyId}`, { plugin });
+    },
+    onSuccess: refreshKeys,
+    onError: () => {
+      toast.error(t('apiKeys.pluginError'));
     },
   });
 
@@ -100,9 +170,7 @@ export function ApiKeysCard() {
       applySessionToken(session);
       return api.delete<void>(`/auth/api-keys/${keyId}`);
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.apiKeys });
-    },
+    onSuccess: refreshKeys,
     onError: () => {
       toast.error(t('apiKeys.deleteError'));
     },
@@ -127,7 +195,7 @@ export function ApiKeysCard() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
           <div className="space-y-1.5">
             <CardTitle className="flex items-center gap-2">
               <KeyRound className="h-5 w-5" />
@@ -196,6 +264,14 @@ export function ApiKeysCard() {
               />
               <p className="text-xs text-muted-foreground">{t('apiKeys.expiresOptional')}</p>
             </div>
+            {plugins.length > 0 && (
+              <PluginSelect
+                id="api-key-plugin"
+                value={pluginName}
+                plugins={plugins}
+                onChange={setPluginName}
+              />
+            )}
             {createKey.isError && <p className="text-sm text-destructive">{t('apiKeys.createError')}</p>}
             <div className="flex gap-2">
               <Button
@@ -223,14 +299,15 @@ export function ApiKeysCard() {
             {keysQuery.data?.map((key) => {
               const expired = Boolean(key.expires_at && new Date(key.expires_at) <= new Date());
               const inactive = Boolean(key.revoked_at) || expired;
+              const paused = plugins.some((plugin) => plugin.name === key.plugin && !plugin.enabled);
               return (
                 <div key={key.id} className="rounded-lg border p-4 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
                         <p className="font-medium">{key.name}</p>
-                        <Badge variant={inactive ? 'secondary' : 'default'}>
-                          {key.revoked_at ? t('apiKeys.revoked') : expired ? t('apiKeys.expired') : t('apiKeys.active')}
+                        <Badge variant={inactive || paused ? 'secondary' : 'default'}>
+                          {key.revoked_at ? t('apiKeys.revoked') : expired ? t('apiKeys.expired') : paused ? t('apiKeys.paused') : t('apiKeys.active')}
                         </Badge>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">
@@ -280,6 +357,15 @@ export function ApiKeysCard() {
                   <div className="flex flex-wrap gap-1">
                     {key.scopes.map((scope) => <Badge key={scope} variant="outline">{scope}</Badge>)}
                   </div>
+                  {!inactive && (plugins.length > 0 || key.plugin !== null) && (
+                    <PluginSelect
+                      id={`api-key-plugin-${key.id}`}
+                      value={key.plugin}
+                      plugins={plugins}
+                      disabled={assignKey.isPending}
+                      onChange={(plugin) => assignKey.mutate({ keyId: key.id, plugin })}
+                    />
+                  )}
                 </div>
               );
             })}

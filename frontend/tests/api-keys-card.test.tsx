@@ -3,10 +3,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import React from 'react'
 import { toast } from 'sonner'
+import { queryKeys } from '@/lib/hooks/query-keys'
+import type { Plugin } from '@/lib/hooks/use-plugins'
 import { ApiKeysCard } from '@/components/settings/api-keys-card'
 
-function wrapper() {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+function wrapper(plugins: Partial<Plugin>[] = []) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+  })
+  client.setQueryData(queryKeys.plugins, plugins)
   return ({ children }: { children: React.ReactNode }) => (
     <QueryClientProvider client={client}>{children}</QueryClientProvider>
   )
@@ -20,6 +25,7 @@ const activeKey = {
   id: '11111111-1111-4111-8111-111111111111',
   name: 'Automation',
   scopes: ['items:read'],
+  plugin: null,
   expires_at: null,
   revoked_at: null,
   last_used_at: null,
@@ -53,8 +59,18 @@ describe('ApiKeysCard', () => {
     expect(JSON.parse(String(createCall?.[1]?.body))).toEqual({
       name: 'Automation',
       scopes: ['items:read', 'images:read'],
+      plugin: null,
       expires_at: null,
     })
+  })
+
+  it('shows a key as paused while its plugin is switched off', async () => {
+    vi.mocked(global.fetch).mockResolvedValueOnce(response([{ ...activeKey, plugin: 'photos' }]))
+    render(<ApiKeysCard />, {
+      wrapper: wrapper([{ name: 'photos', title: 'Photos', enabled: false }]),
+    })
+    expect(await screen.findByText('apiKeys.paused')).toBeInTheDocument()
+    expect(screen.queryByText('apiKeys.active')).not.toBeInTheDocument()
   })
 
   it('revokes an active API key', async () => {

@@ -45,7 +45,7 @@ def _item(kind: str, **fields) -> ClothingItem:
 
 
 def _rules(*plugins: PluginConfig, required=(), user=None) -> OutfitRules:
-    user = user or SimpleNamespace(id=uuid4(), email="someone@example.com")
+    user = user or SimpleNamespace(id=uuid4(), email="someone@example.com", disabled_plugins=[])
     with patch("app.plugins.outfit_rules.get_plugins", return_value=plugins):
         return OutfitRules.for_user(
             user,
@@ -158,9 +158,10 @@ class TestConfig:
     def test_users_limit_a_plugin_by_email_or_id(self):
         user_id = uuid4()
         plugin = _plugin(users=["Someone@Example.com", str(user_id)])
-        assert plugin.applies_to(uuid4(), "someone@example.com")
-        assert plugin.applies_to(user_id, None)
-        assert not plugin.applies_to(uuid4(), "other@example.com")
+        assert plugin.applies_to(uuid4(), "someone@example.com", [])
+        assert plugin.applies_to(user_id, None, [])
+        assert not plugin.applies_to(uuid4(), "other@example.com", [])
+        assert not plugin.applies_to(user_id, None, [plugin.name])
 
 
 class TestClient:
@@ -207,6 +208,7 @@ class TestPrepare:
             display_name="Private Name",
             location_name="Private Town",
             body_measurements={"height": 171},
+            disabled_plugins=[],
         )
         items = [_item("t-shirt", notes="private note", brand="b"), _item("jeans")]
         with _answers({}) as call:
@@ -464,15 +466,21 @@ class TestEvents:
             )
 
     @pytest.mark.asyncio
-    async def test_a_failed_delivery_is_retried_with_the_same_id_then_given_up(self):
+    async def test_a_failed_delivery_is_retried_with_the_same_id_then_given_up(
+        self, session_maker, test_user
+    ):
+        ctx = {"db_session_factory": session_maker}
+        data = {"user_id": str(test_user.id)}
         plugin = _plugin(events=["item.created"])
         assert len(RETRY_DELAYS_SECONDS) == WORKER_MAX_TRIES - 1
         for attempt in range(1, WORKER_MAX_TRIES):
             with pytest.raises(Retry):
-                await self._deliver(plugin, {"job_try": attempt}, side_effect=PluginError("down"))
+                await self._deliver(
+                    plugin, {**ctx, "job_try": attempt}, data, side_effect=PluginError("down")
+                )
             assert self.call.await_args.args[3] == "msg-1"
-        last = {"job_try": WORKER_MAX_TRIES}
-        assert await self._deliver(plugin, last, side_effect=PluginError("down")) == "failed"
+        last = {**ctx, "job_try": WORKER_MAX_TRIES}
+        assert await self._deliver(plugin, last, data, side_effect=PluginError("down")) == "failed"
 
     @pytest.mark.asyncio
     async def test_an_unsubscribed_plugin_gets_nothing(self):
@@ -488,6 +496,20 @@ class TestEvents:
         other = _plugin(events=["item.created"], users=["other@example.com"])
         assert await self._deliver(mine, ctx, data) == "delivered"
         assert await self._deliver(other, ctx, data) == "skipped"
+
+    @pytest.mark.asyncio
+    async def test_a_plugin_switched_off_while_the_event_waited_gets_nothing(
+        self, db_session, session_maker, test_user
+    ):
+        test_user.disabled_plugins = ["rules"]
+        await db_session.commit()
+        outcome = await self._deliver(
+            _plugin(events=["item.created"]),
+            {"db_session_factory": session_maker},
+            {"user_id": str(test_user.id)},
+        )
+        assert outcome == "skipped"
+        self.call.assert_not_awaited()
 
     @pytest.mark.asyncio
     async def test_accepting_an_outfit_emits_once(
