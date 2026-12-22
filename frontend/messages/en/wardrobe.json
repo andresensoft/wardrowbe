@@ -354,6 +354,7 @@
   "neverSuggested": "Never suggested",
   "pageSize": "{count} per page",
   "search": "Search items...",
+  "selectItem": "Select {name}",
   "sort": {
     "leastRecentlyWorn": "Least recently worn",
     "leastWorn": "Least worn",

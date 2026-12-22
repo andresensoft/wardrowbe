@@ -354,6 +354,7 @@
   "neverSuggested": "提案しない",
   "pageSize": "{count} 件/ページ",
   "search": "アイテムを検索...",
+  "selectItem": "{name}を選択",
   "sort": {
     "leastRecentlyWorn": "最も久しく着ていない",
     "leastWorn": "着用回数が少ない",

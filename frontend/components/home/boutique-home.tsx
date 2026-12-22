@@ -33,7 +33,7 @@ export function BoutiqueHome({ looks }: { looks: HomeLooks }) {
   const standing = current.items.filter((item) => !hangs(item));
 
   return (
-    <div className="-mx-4 -mt-6 bg-gradient-to-b from-foreground/[0.07] to-transparent pt-6 sm:mx-0 sm:mt-0 sm:rounded-lg">
+    <div className="-mx-4 -mt-6 bg-gradient-to-b from-foreground/[0.03] to-transparent pt-6 sm:mx-0 sm:mt-0 sm:rounded-lg">
       <div className="px-4 text-center">
         <h1 className={cn(HOME_TITLE, 'text-3xl font-normal')}>{nameOf(current)}</h1>
         <WeatherLine today={today} className="mt-1" />
@@ -49,7 +49,7 @@ export function BoutiqueHome({ looks }: { looks: HomeLooks }) {
                 <div key={item.id} className="w-[46%]">
                   <Hanger className="relative mx-auto block w-14 text-foreground/70" />
                   <div className="hung-photo relative -mt-1 h-40 sm:h-52">
-                    <ItemImage item={item} large className="photo-blend" />
+                    <ItemImage item={item} large />
                   </div>
                 </div>
               ))}
@@ -60,7 +60,7 @@ export function BoutiqueHome({ looks }: { looks: HomeLooks }) {
           <div className="flex justify-center gap-2 px-4">
             {standing.map((item) => (
               <div key={item.id} className="hung-photo relative h-24 min-w-0 max-w-28 flex-1">
-                <ItemImage item={item} className="photo-blend object-bottom" />
+                <ItemImage item={item} className="object-bottom" />
               </div>
             ))}
           </div>

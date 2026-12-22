@@ -1,9 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { Check, Sparkles } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { GarmentImage } from '@/components/closet/garment-image';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { inGroupOrder } from '@/lib/garment-groups';
@@ -37,7 +37,7 @@ export function ItemImage({ item, className, large }: { item: OutfitItem; classN
       </span>
     );
   }
-  return <Image src={url} alt={name} fill sizes="50vw" draggable={false} className={cn('object-contain', className)} />;
+  return <GarmentImage src={url} alt={name} sizes="50vw" draggable={false} className={className} />;
 }
 
 /** Every piece of a look on one board, the outermost first. */

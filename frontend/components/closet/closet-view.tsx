@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { ItemCard, ItemPhoto, type ItemViewProps } from '@/components/closet/item-card';
 import { Hanger } from '@/components/closet/hanger';
+import { Checkbox } from '@/components/ui/checkbox';
 import { GARMENT_GROUPS, garmentGroup } from '@/lib/garment-groups';
 import { useSubtypeLabel, useTypeLabel } from '@/lib/hooks/use-translated-constants';
 import type { Layout } from '@/lib/themes';
@@ -55,8 +56,8 @@ function LargeView({ items }: ViewProps) {
             <ItemPhoto
               {...props}
               large
-              className={cn('bg-card dark:bg-white', isWide && 'aspect-[4/3] md:aspect-square')}
-              imageClassName="photo-blend p-3"
+              className={isWide ? 'aspect-[4/3] md:aspect-square' : undefined}
+              imageClassName="p-3"
               sizes={isWide ? '(max-width: 768px) 100vw, 33vw' : '(max-width: 768px) 50vw, 33vw'}
             />
             <NameButton className="w-full px-3 py-2.5 text-sm">{nameOf(props)}</NameButton>
@@ -95,7 +96,6 @@ function RailView({ items }: ViewProps) {
                       {...props}
                       small
                       className={cn('hung-photo -mt-1 h-36 w-32 aspect-auto', props.selected && SELECTED)}
-                      imageClassName="photo-blend"
                       sizes="128px"
                     />
                     <NameButton className="w-full px-1 py-1.5 text-center text-xs text-muted-foreground">
@@ -126,8 +126,8 @@ function GridView({ items }: ViewProps) {
           <ItemPhoto
             {...props}
             small
-            className="aspect-[3/4] bg-card dark:bg-white"
-            imageClassName="photo-blend p-1.5"
+            className="aspect-[3/4]"
+            imageClassName="p-1.5"
             sizes="(max-width: 640px) 33vw, 17vw"
           />
           <NameButton className="sr-only">{nameOf(props)}</NameButton>
@@ -159,9 +159,17 @@ function ListView({ items }: ViewProps) {
               props.selected && 'bg-accent'
             )}
           >
+            <span className="-m-2 flex p-2" onClick={(event) => event.stopPropagation()}>
+              <Checkbox
+                checked={props.selected}
+                onCheckedChange={(checked) => props.onSelect(item.id, checked === true)}
+                aria-label={t('selectItem', { name: nameOf(props) })}
+              />
+            </span>
             <ItemPhoto
               {...props}
               small
+              selectable={false}
               className={cn('shrink-0 overflow-hidden rounded-md', needsRoom ? 'w-32' : 'w-14')}
               sizes="128px"
             />

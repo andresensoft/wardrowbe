@@ -354,6 +354,7 @@
   "neverSuggested": "不推薦",
   "pageSize": "每頁 {count} 件",
   "search": "搜尋單品...",
+  "selectItem": "選取{name}",
   "sort": {
     "leastRecentlyWorn": "最久沒穿",
     "leastWorn": "最少穿著",

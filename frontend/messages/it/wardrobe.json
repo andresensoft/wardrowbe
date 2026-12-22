@@ -354,6 +354,7 @@
   "neverSuggested": "Mai suggerito",
   "pageSize": "{count} per pagina",
   "search": "Cerca capi...",
+  "selectItem": "Seleziona {name}",
   "sort": {
     "leastRecentlyWorn": "Meno recenti indossati",
     "leastWorn": "Meno indossati",

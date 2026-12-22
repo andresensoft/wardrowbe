@@ -354,6 +354,7 @@
   "neverSuggested": "Wird nie vorgeschlagen",
   "pageSize": "{count} pro Seite",
   "search": "Stücke suchen...",
+  "selectItem": "{name} auswählen",
   "sort": {
     "leastRecentlyWorn": "Am längsten nicht getragen",
     "leastWorn": "Am seltensten getragen",

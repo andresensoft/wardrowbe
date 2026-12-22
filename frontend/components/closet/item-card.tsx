@@ -1,6 +1,6 @@
-import Image from 'next/image';
 import { AlertCircle, Droplets, EyeOff, Heart, Loader2, RefreshCw, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { GarmentImage } from '@/components/closet/garment-image';
 import { AnalysisFailureReason } from '@/components/analysis-failure-reason';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -43,6 +43,7 @@ export function ItemPhoto({
   sizes,
   small = false,
   large = false,
+  selectable = true,
 }: ItemViewProps & {
   className?: string;
   imageClassName?: string;
@@ -51,6 +52,8 @@ export function ItemPhoto({
   small?: boolean;
   /** Loads the medium rendition, for a photo wider than a thumbnail. */
   large?: boolean;
+  /** False where the view has its own checkbox next to the photo. */
+  selectable?: boolean;
 }) {
   const typeLabel = useTypeLabel();
   const t = useTranslations('wardrobe');
@@ -71,31 +74,27 @@ export function ItemPhoto({
   return (
     <div className={cn('group relative aspect-square bg-white', className)}>
       {photoUrl ? (
-        <Image
-          src={photoUrl}
-          alt={item.name || typeLabel(item.type)}
-          fill
-          className={cn('object-contain', imageClassName)}
-          sizes={sizes}
-        />
+        <GarmentImage src={photoUrl} alt={item.name || typeLabel(item.type)} className={imageClassName} sizes={sizes} />
       ) : (
         <div className="w-full h-full flex items-center justify-center bg-muted text-muted-foreground text-sm">
           {typeLabel(item.type)}
         </div>
       )}
       {/* Checkbox in top-left */}
-      <div
-        className={`absolute top-2 left-2 z-10 transition-opacity ${
-          selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-        }`}
-        onClick={handleCheckboxClick}
-      >
-        <Checkbox
-          checked={selected}
-          onCheckedChange={(checked) => onSelect(item.id, checked === true)}
-          className="bg-background/80 backdrop-blur-sm"
-        />
-      </div>
+      {selectable && (
+        <div
+          className={`absolute top-2 left-2 z-10 transition-opacity ${
+            selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+          }`}
+          onClick={handleCheckboxClick}
+        >
+          <Checkbox
+            checked={selected}
+            onCheckedChange={(checked) => onSelect(item.id, checked === true)}
+            className="bg-background/80 backdrop-blur-sm"
+          />
+        </div>
+      )}
       {item.favorite && (
         <div className="absolute top-2 right-2 z-10">
           <Heart className="h-4 w-4 fill-red-500 text-red-500" />
