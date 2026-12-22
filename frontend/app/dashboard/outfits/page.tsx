@@ -4,7 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
-import { List as ListIcon, ArrowUpDown, CalendarDays, Plus, Search, CheckSquare } from 'lucide-react';
+import { List as ListIcon, ArrowUpDown, CalendarDays, Plus, Search, CheckSquare, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
@@ -36,6 +36,7 @@ import { cn, formatDateKey, formatShortDate, parseDateString } from '@/lib/utils
 import { useOccasionsMatching, useSeasonLabel } from '@/lib/hooks/use-translated-constants';
 import { EACH_SEASON } from '@/lib/studio/seasons';
 import { useUserToday } from '@/lib/hooks/use-user';
+import { useLayout } from '@/lib/hooks/use-layout';
 import { useAiUiEnabled } from '@/lib/hooks/use-features';
 import { GRID_PAGE_SIZE } from '@/lib/pagination';
 
@@ -154,7 +155,9 @@ function chipToFilters(
 }
 
 function OutfitsPageContent() {
+  const isGallery = useLayout().outfits === 'gallery';
   const t = useTranslations('outfits');
+  const tNav = useTranslations('nav');
   const tc = useTranslations('common');
   const locale = useLocale();
   const router = useRouter();
@@ -435,10 +438,12 @@ function OutfitsPageContent() {
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-          <p className="text-muted-foreground">{t('subtitle')}</p>
+          <h1 className={isGallery ? 'text-4xl font-normal text-foreground' : 'text-2xl font-bold tracking-tight'}>
+            {t('title')}
+          </h1>
+          {!isGallery && <p className="text-muted-foreground">{t('subtitle')}</p>}
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div
             className="inline-flex rounded-full border-2 border-muted overflow-hidden"
             role="group"
@@ -491,16 +496,32 @@ function OutfitsPageContent() {
         </div>
       </div>
 
+      {isGallery && aiUiEnabled && (
+        <Button size="lg" className="w-full" asChild>
+          <Link href="/dashboard/suggest">
+            <Sparkles className="mr-2 h-5 w-5" aria-hidden="true" />
+            {tNav('suggestOutfit')}
+          </Link>
+        </Button>
+      )}
+
       {view === 'list' && (
       <div className="flex items-center gap-3 flex-wrap">
-        <div className="flex flex-wrap gap-2">
+        <div
+          className={cn(
+            'flex gap-2',
+            isGallery
+              ? '-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden'
+              : 'flex-wrap',
+          )}
+        >
           {chips.map((c) => (
             <button
               key={c}
               type="button"
               onClick={() => handleChipClick(c)}
               className={cn(
-                'inline-flex items-center rounded-full border-2 px-4 py-1.5 text-sm font-medium transition-all',
+                'inline-flex shrink-0 items-center rounded-full border-2 px-4 py-1.5 text-sm font-medium transition-all',
                 chip === c
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'border-muted bg-background hover:border-muted-foreground/50',
@@ -605,7 +626,12 @@ function OutfitsPageContent() {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              <div
+                className={cn(
+                  'grid',
+                  isGallery ? 'grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-4' : 'grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3',
+                )}
+              >
                 {outfits.map((outfit) => {
                   const isSelected = selection.mode === 'all'
                     ? !selection.excludedIds.has(outfit.id)
@@ -614,6 +640,7 @@ function OutfitsPageContent() {
                     <OutfitCard
                       key={outfit.id}
                       outfit={outfit}
+                      gallery={isGallery}
                       selectMode={selectMode}
                       selected={isSelected}
                       onSelect={handleSelect}

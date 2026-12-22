@@ -407,6 +407,11 @@
       "generic": "{name} をアップロードできませんでした"
     }
   },
+  "view": {
+    "grid": "グリッド",
+    "label": "表示",
+    "list": "リスト"
+  },
   "wearCount": "{count, plural, one {# 回着用} other {# 回着用}}",
   "wornAgo": {
     "daysAgo": "{days}日前に着用",

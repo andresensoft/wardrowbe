@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 
+import { LookBoard } from '@/components/home/look-parts';
 import { Badge } from '@/components/ui/badge';
 import { OutfitSeasons } from '@/components/studio/season-chips';
 import { Card, CardContent } from '@/components/ui/card';
@@ -28,6 +29,8 @@ interface OutfitCardProps {
   onClick?: () => void;
   selectMode?: boolean;
   selected?: boolean;
+  /** Large photos for two columns, without the badges. */
+  gallery?: boolean;
   onSelect?: (id: string, checked: boolean) => void;
 }
 
@@ -119,7 +122,7 @@ function getMetaLabel(outfit: Outfit, t: OutfitCardTranslator, locale: string, t
   }
 }
 
-export function OutfitCard({ outfit, onClick, selectMode, selected, onSelect }: OutfitCardProps) {
+export function OutfitCard({ outfit, onClick, selectMode, selected, onSelect, gallery }: OutfitCardProps) {
   const typeLabel = useTypeLabel();
   const t: OutfitCardTranslator = useTranslations('outfits.cards');
   const locale = useLocale();
@@ -142,13 +145,14 @@ export function OutfitCard({ outfit, onClick, selectMode, selected, onSelect }: 
     <Card
       className={cn(
         'overflow-hidden transition-all hover:shadow-md',
+        gallery && 'h-full border-0',
         handleCardClick && 'cursor-pointer',
         selectMode && selected && 'ring-2 ring-primary shadow-md'
       )}
       onClick={handleCardClick}
     >
       <CardContent className="p-0">
-        <div className="relative aspect-[5/4] bg-muted">
+        <div className={cn('relative', gallery ? 'aspect-square bg-white' : 'aspect-[5/4] bg-muted')}>
           {selectMode && (
             <div
               className="absolute top-2 left-2 z-10"
@@ -161,39 +165,43 @@ export function OutfitCard({ outfit, onClick, selectMode, selected, onSelect }: 
               />
             </div>
           )}
-          <div className="absolute inset-0 grid grid-cols-4 gap-0.5 p-2">
-            {visibleItems.map((item, idx) => (
-              <div
-                key={`${item.id}-${idx}`}
-                className="relative rounded overflow-hidden bg-background"
-              >
-                {item.thumbnail_url || item.image_url ? (
-                  <Image
-                    src={(item.thumbnail_url || item.image_url)!}
-                    alt={item.name || typeLabel(item.type)}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 640px) 25vw, 15vw"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <span className="text-[10px] text-muted-foreground">
-                      {typeLabel(item.type)}
-                    </span>
-                  </div>
-                )}
-              </div>
-            ))}
-            {overflow > 0 && (
-              <div className="relative rounded overflow-hidden bg-background flex items-center justify-center">
-                <span className="text-sm font-medium text-muted-foreground">
-                  +{overflow}
-                </span>
-              </div>
-            )}
-          </div>
-          {badge && (
+          {gallery ? (
+            <LookBoard look={{ ...outfit, items: visibleItems }} className="absolute inset-0" />
+          ) : (
+            <div className="absolute inset-0 grid grid-cols-4 gap-0.5 p-2">
+              {visibleItems.map((item, idx) => (
+                <div
+                  key={`${item.id}-${idx}`}
+                  className="relative rounded overflow-hidden bg-background"
+                >
+                  {item.thumbnail_url || item.image_url ? (
+                    <Image
+                      src={(item.thumbnail_url || item.image_url)!}
+                      alt={item.name || typeLabel(item.type)}
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 640px) 25vw, 15vw"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <span className="text-[10px] text-muted-foreground">
+                        {typeLabel(item.type)}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {overflow > 0 && (
+                <div className="relative rounded overflow-hidden bg-background flex items-center justify-center">
+                  <span className="text-sm font-medium text-muted-foreground">
+                    +{overflow}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+          {badge && !gallery && (
             <div
               className={cn(
                 'absolute top-2 right-2 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium',
@@ -205,20 +213,29 @@ export function OutfitCard({ outfit, onClick, selectMode, selected, onSelect }: 
             </div>
           )}
         </div>
-        <div className="p-3 space-y-1">
-          <h3 className="text-sm font-semibold leading-tight truncate">
-            {getTitle(outfit)}
-          </h3>
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
-            <span className="flex min-w-0 items-center gap-1.5">
-              <Badge variant="outline" className="capitalize">
-                {occasionLabel(outfit.occasion)}
-              </Badge>
-              <OutfitSeasons seasons={outfit.seasons} variant="icons" />
-            </span>
-            <span className="shrink-0">{getMetaLabel(outfit, t, locale, getUserToday())}</span>
+        {gallery ? (
+          <div className="p-2.5">
+            <h3 className="line-clamp-2 break-words text-lg leading-tight">{getTitle(outfit)}</h3>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {occasionLabel(outfit.occasion)} · {getMetaLabel(outfit, t, locale, getUserToday())}
+            </p>
           </div>
-        </div>
+        ) : (
+          <div className="p-3 space-y-1">
+            <h3 className="text-sm font-semibold leading-tight truncate">
+              {getTitle(outfit)}
+            </h3>
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
+              <span className="flex min-w-0 items-center gap-1.5">
+                <Badge variant="outline" className="capitalize">
+                  {occasionLabel(outfit.occasion)}
+                </Badge>
+                <OutfitSeasons seasons={outfit.seasons} variant="icons" />
+              </span>
+              <span className="shrink-0">{getMetaLabel(outfit, t, locale, getUserToday())}</span>
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

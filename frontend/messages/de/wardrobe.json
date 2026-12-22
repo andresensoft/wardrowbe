@@ -407,6 +407,11 @@
       "generic": "{name} konnte nicht hochgeladen werden"
     }
   },
+  "view": {
+    "grid": "Raster",
+    "label": "Ansicht",
+    "list": "Liste"
+  },
   "wearCount": "{count, plural, one {# Mal getragen} other {# Mal getragen}}",
   "wornAgo": {
     "daysAgo": "Vor {days} T. getragen",

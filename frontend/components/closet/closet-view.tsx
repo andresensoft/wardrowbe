@@ -1,12 +1,17 @@
 'use client';
 
+import { Heart } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 import { ItemCard, ItemPhoto, type ItemViewProps } from '@/components/closet/item-card';
 import { Hanger } from '@/components/closet/hanger';
 import { PhotoWall } from '@/components/closet/photo-wall';
 import { Checkbox } from '@/components/ui/checkbox';
 import { GARMENT_GROUPS, garmentGroup } from '@/lib/garment-groups';
-import { useSubtypeLabel, useTypeLabel } from '@/lib/hooks/use-translated-constants';
+import { isUnauthorized } from '@/lib/errors';
+import { normalizeColor } from '@/lib/colors';
+import { useUpdateItem } from '@/lib/hooks/use-items';
+import { useClothingColors, useSubtypeLabel, useTypeLabel } from '@/lib/hooks/use-translated-constants';
 import type { Layout } from '@/lib/themes';
 import { cn } from '@/lib/utils';
 
@@ -191,12 +196,74 @@ function ListView({ items }: ViewProps) {
   );
 }
 
+function GalleryView({ items }: ViewProps) {
+  const t = useTranslations('wardrobe');
+  const nameOf = useItemName();
+  const typeLabel = useTypeLabel();
+  const clothingColors = useClothingColors();
+  const updateItem = useUpdateItem();
+
+  const toggleFavorite = async ({ item }: ItemViewProps) => {
+    try {
+      await updateItem.mutateAsync({ id: item.id, data: { favorite: !item.favorite } });
+    } catch (error) {
+      if (!isUnauthorized(error)) toast.error(t('itemDetail.actions.saveError'));
+    }
+  };
+
+  return (
+    <div className="grid grid-cols-3 gap-2.5 md:grid-cols-4 xl:grid-cols-6">
+      {items.map((props) => {
+        const { item } = props;
+        const color = item.primary_color ? normalizeColor(item.primary_color) : null;
+        const colorName = clothingColors.find(({ value }) => value === color)?.name ?? item.primary_color;
+        return (
+          <div
+            key={item.id}
+            onClick={props.onClick}
+            className={cn('flex flex-col overflow-hidden rounded-lg bg-card shadow-sm', TILE, props.selected && SELECTED)}
+          >
+            <ItemPhoto
+              {...props}
+              small
+              showFavorite={false}
+              className="aspect-[3/4]"
+              sizes="(max-width: 768px) 33vw, (max-width: 1280px) 25vw, 17vw"
+            />
+            <NameButton className="w-full px-2 pt-2 text-sm font-medium leading-tight">{nameOf(props)}</NameButton>
+            <div className="mt-auto flex items-center justify-between pl-2">
+              <span className="min-w-0 truncate text-xs text-muted-foreground">{colorName ?? typeLabel(item.type)}</span>
+              <button
+                type="button"
+                aria-pressed={item.favorite}
+                aria-label={`${t('favorites')}: ${nameOf(props)}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  void toggleFavorite(props);
+                }}
+                className="grid h-11 w-10 shrink-0 place-items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+              >
+                <Heart
+                  className={cn('h-[1.1rem] w-[1.1rem]', item.favorite && 'fill-current text-primary')}
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 const CLOSET_VIEWS: Record<Layout['closet'], (props: ViewProps) => React.ReactElement> = {
   cards: CardsView,
   large: LargeView,
   rail: RailView,
   grid: GridView,
   list: ListView,
+  gallery: GalleryView,
 };
 
 export function ClosetView({ view, items }: ViewProps & { view: Layout['closet'] }) {

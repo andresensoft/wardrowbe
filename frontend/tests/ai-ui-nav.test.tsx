@@ -89,3 +89,11 @@ describe('thumb menu', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 })
+
+describe('bar with a profile page', () => {
+  it('has four entries, whether AI features are on or not', async () => {
+    mockFeatures(featuresResponse({ ai_ui_enabled: true }))
+    renderNav(() => <MobileNav view="profile" />)
+    expect(hrefs()).toEqual(['/dashboard', '/dashboard/wardrobe', '/dashboard/outfits', '/dashboard/profile'])
+  })
+})

@@ -3,6 +3,7 @@
 import { BoutiqueHome } from '@/components/home/boutique-home';
 import { LooksSkeleton } from '@/components/home/look-parts';
 import { MagazineHome } from '@/components/home/magazine-home';
+import { MosaicHome } from '@/components/home/mosaic-home';
 import { PlanHome } from '@/components/home/plan-home';
 import { StackHome } from '@/components/home/stack-home';
 import { useHomeLooks, type HomeLooks } from '@/lib/hooks/use-home-looks';
@@ -15,6 +16,7 @@ const HERO_VIEWS: Record<HeroView, (props: { looks: HomeLooks }) => React.ReactE
   boutique: BoutiqueHome,
   stack: StackHome,
   plan: PlanHome,
+  mosaic: MosaicHome,
 };
 
 /** The top of the home page in every layout but the classic cards. */

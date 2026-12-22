@@ -223,8 +223,8 @@ Components should use the semantic Tailwind classes (`bg-card`, `text-primary`, 
 `font-heading` and so on) so that every combination reaches them.
 
 A design picks one view each for the home page (`frontend/components/home/`), the wardrobe
-(`frontend/components/closet/`) and the navigation on phones (`frontend/components/mobile-nav.tsx`),
-and a user can swap any of the three. To add a view, add its id under `layouts` in `themes.json` and
+(`frontend/components/closet/`), the outfits page and the navigation on phones
+(`frontend/components/mobile-nav.tsx`), and a user can swap any of them. To add a view, add its id under `layouts` in `themes.json` and
 let the type checker name the maps it is missing from.
 
 ### Garment vocabulary

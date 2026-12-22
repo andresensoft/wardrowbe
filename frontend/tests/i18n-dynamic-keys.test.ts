@@ -77,6 +77,7 @@ const DYNAMIC_KEYS: Array<[string, readonly string[]]> = [
   ['settings.appearance.modes', MODES],
   ['settings.appearance.areas.parts', LAYOUT_PARTS],
   ['settings.appearance.areas.navigation', THEME_LAYOUTS.navigation],
+  ['settings.appearance.areas.outfits', THEME_LAYOUTS.outfits],
   ['wardrobe.groups', GARMENT_GROUPS],
   ['settings.body.fields', BODY_FIELDS],
   ['settings.body.sizePlaceholders', SIZE_FIELDS],

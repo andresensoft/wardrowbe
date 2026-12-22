@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Plus, Search, Heart, Grid3X3, Loader2, AlertCircle, Droplets, ArrowUpDown, SlidersHorizontal, X, Download } from 'lucide-react';
+import { Plus, Search, Heart, Grid3X3, Loader2, AlertCircle, Droplets, ArrowUpDown, SlidersHorizontal, X, Download, LayoutGrid, List as ListIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -27,6 +27,7 @@ import { useUserTimezone } from '@/lib/hooks/use-user';
 import { usePreferences } from '@/lib/hooks/use-preferences';
 import { useClothingTypes } from '@/lib/hooks/use-translated-constants';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
 import { DEFAULT_PAGE_SIZE } from '@/lib/pagination';
 import { useTranslations } from 'next-intl';
 
@@ -75,10 +76,13 @@ export default function WardrobePage() {
   const router = useRouter();
   const userTimezone = useUserTimezone();
   const { closet } = useLayout();
+  const isGallery = closet === 'gallery';
+  const [asList, setAsList] = useState(false);
   const { data: preferences } = usePreferences();
   const neverSuggestedIds = new Set(preferences?.excluded_item_ids ?? []);
   const t = useTranslations('wardrobe');
   const tc = useTranslations('common');
+  const tNav = useTranslations('nav');
   const clothingTypes = useClothingTypes();
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
@@ -180,6 +184,7 @@ export default function WardrobePage() {
   const { data, isLoading, error } = useItems(filters, page, pageSize);
   const { data: taggingProgress } = useTaggingProgress();
   const { data: itemTypes } = useItemTypes();
+  const ownTypes = clothingTypes.filter(({ value }) => itemTypes?.some(({ type }) => type === value));
   const reanalyze = useReanalyzeItem();
   const cancelAnalysis = useCancelAnalysis();
   const bulkDelete = useBulkDeleteItems();
@@ -411,7 +416,9 @@ export default function WardrobePage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex items-center justify-between sm:justify-start gap-3">
-            <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+            <h1 className={isGallery ? 'text-4xl font-normal text-foreground' : 'text-2xl font-bold tracking-tight'}>
+              {isGallery ? tNav('wardrobe') : t('title')}
+            </h1>
             <div className="flex items-center gap-1.5 sm:hidden">
               <Button
                 onClick={() => setExportDialogOpen(true)}
@@ -423,16 +430,19 @@ export default function WardrobePage() {
               </Button>
               <Button
                 onClick={() => setAddDialogOpen(true)}
-                size="sm"
+                size={isGallery ? 'icon' : 'sm'}
+                className={isGallery ? 'h-11 w-11 rounded-full' : undefined}
                 aria-label={t('actions.addItem')}
               >
-                <Plus className="h-4 w-4" />
+                <Plus className={isGallery ? 'h-5 w-5' : 'h-4 w-4'} />
               </Button>
             </div>
           </div>
-          <p className="text-sm text-muted-foreground">
-            {t('itemCount', { count: total })}
-          </p>
+          {!isGallery && (
+            <p className="text-sm text-muted-foreground">
+              {t('itemCount', { count: total })}
+            </p>
+          )}
           {(queuedCount > 0 || analyzingCount > 0 || errorCount > 0) && (
             <div className="flex items-center gap-2 mt-2">
               {analyzingCount > 0 && (
@@ -545,6 +555,57 @@ export default function WardrobePage() {
             </Button>
           </div>
         </div>
+
+        {isGallery && (
+          <>
+            <div
+              role="group"
+              aria-label={t('allTypes')}
+              className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
+            >
+              {[{ value: 'all', label: t('allTypes') }, ...ownTypes].map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={typeFilter === value}
+                  onClick={() => {
+                    setTypeFilter(value);
+                    setPage(1);
+                  }}
+                  className={cn(
+                    'min-h-11 shrink-0 rounded-md px-3.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    typeFilter === value ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <p>{t('itemCount', { count: total })}</p>
+              <div className="flex overflow-hidden rounded-md border" role="group" aria-label={t('view.label')}>
+                {([
+                  { list: false, icon: LayoutGrid, label: t('view.grid') },
+                  { list: true, icon: ListIcon, label: t('view.list') },
+                ] as const).map(({ list, icon: Icon, label }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={asList === list}
+                    aria-label={label}
+                    onClick={() => setAsList(list)}
+                    className={cn(
+                      'grid h-11 w-11 place-items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                      asList === list && 'bg-secondary'
+                    )}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
 
         {/* Expandable filter row */}
         {showFilters && (
@@ -678,7 +739,7 @@ export default function WardrobePage() {
         )
       ) : (
         <ClosetView
-          view={closet}
+          view={isGallery && asList ? 'list' : closet}
           items={items.map((item) => ({
             item,
             selected:

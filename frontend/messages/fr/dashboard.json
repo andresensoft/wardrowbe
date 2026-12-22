@@ -34,6 +34,21 @@
     "weatherRain": "Pluie",
     "worn": "Bonne journée dans cette tenue !"
   },
+  "mosaic": {
+    "close": "Fermer",
+    "favorites": "Vos favoris",
+    "ideaCount": "{count, plural, one {# idée de tenue} other {# idées de tenue}}",
+    "ideas": "De votre garde-robe",
+    "pieces": "{count, plural, one {# pièce} other {# pièces}}",
+    "saved": "Tenues enregistrées",
+    "subtitle": "Ravis de vous revoir.",
+    "suggest": "Nouvelle tenue",
+    "suggestHint": "Adaptée à la météo",
+    "today": "Votre tenue aujourd'hui ?",
+    "todayHint": "Selon la météo et votre style",
+    "wearing": "Aujourd'hui, vous portez",
+    "welcome": "Bienvenue"
+  },
   "nextScheduled": {
     "comingUp": "À venir",
     "dayAtTime": "{day} à {time}",

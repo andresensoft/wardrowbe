@@ -75,3 +75,115 @@
   gap: max(3px, calc(var(--radius) * 0.6));
   padding-inline: calc(var(--radius) * 0.8);
 }
+
+/*
+ * The mosaic layout. Whole columns float, and every tile a little within its column, each at a pace of
+ * its own. The gaps are wide enough for two neighbours that move towards each other.
+ */
+.mosaic {
+  --float: 6px;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-block: calc(var(--float) * 1.5);
+}
+
+.mosaic-column {
+  --reach: 1;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(var(--float) * 0.5 + 0.4rem);
+}
+
+/* Its label reaches over the next column. */
+.mosaic > .mosaic-column {
+  z-index: 1;
+}
+
+.mosaic-rest {
+  display: flex;
+  min-width: 0;
+  flex: 2.05;
+  flex-direction: column;
+  gap: calc(var(--float) * 1.6 + 0.4rem);
+}
+
+.mosaic-wide {
+  --reach: 0.3;
+}
+
+.mosaic-tile {
+  --reach: 0.25;
+}
+
+.mosaic-label {
+  z-index: 1;
+  width: calc(100% + 1.6rem);
+  margin-top: -2.4rem;
+}
+
+/* Behind a caption, dark enough for white text from its first line on, whatever the photo. */
+.mosaic-shade {
+  padding-top: 3rem;
+  background: linear-gradient(rgb(26 15 16 / 0), rgb(26 15 16 / 0.74) 3rem, rgb(26 15 16 / 0.86));
+}
+
+.mosaic-sky {
+  background: linear-gradient(170deg, #8b8580, #59616a 55%, #39424c);
+}
+
+@media (min-width: 640px) {
+  .mosaic {
+    --float: 9px;
+    gap: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mosaic :is(.mosaic-column, .mosaic-wide, .mosaic-tile) {
+    animation: mosaic-float var(--pace, 4.6s) ease-in-out var(--start, -1s) infinite alternate;
+  }
+
+  /* Holds still under a finger, and behind an open page. */
+  .mosaic:active *,
+  .mosaic-paused * {
+    animation-play-state: paused !important;
+  }
+}
+
+.mosaic-rest .mosaic-column:first-child {
+  --pace: 5.4s;
+  --start: -4.1s;
+}
+
+.mosaic-rest .mosaic-column:last-child {
+  --pace: 4s;
+  --start: -2.6s;
+}
+
+.mosaic-wide {
+  --pace: 5s;
+  --start: -3s;
+}
+
+.mosaic-tile:nth-child(odd) {
+  --pace: 3.4s;
+  --start: -0.6s;
+}
+
+.mosaic-tile:nth-child(even) {
+  --pace: 3.9s;
+  --start: -2.2s;
+}
+
+@keyframes mosaic-float {
+  from {
+    transform: translate3d(0, calc(var(--float) * var(--reach) * -1), 0);
+  }
+  to {
+    transform: translate3d(0, calc(var(--float) * var(--reach)), 0);
+  }
+}

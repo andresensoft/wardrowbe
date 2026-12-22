@@ -34,6 +34,21 @@
     "weatherRain": "Pioggia",
     "worn": "Goditi il tuo look!"
   },
+  "mosaic": {
+    "close": "Chiudi",
+    "favorites": "I tuoi preferiti",
+    "ideaCount": "{count, plural, one {# idea outfit} other {# idee outfit}}",
+    "ideas": "Dal tuo guardaroba",
+    "pieces": "{count, plural, one {# capo} other {# capi}}",
+    "saved": "Outfit salvati",
+    "subtitle": "È bello rivederti.",
+    "suggest": "Nuovo outfit",
+    "suggestHint": "Adatto al meteo",
+    "today": "Il tuo outfit di oggi?",
+    "todayHint": "In base al meteo e al tuo stile",
+    "wearing": "Oggi indossi",
+    "welcome": "Ciao"
+  },
   "nextScheduled": {
     "comingUp": "In arrivo",
     "dayAtTime": "{day} alle {time}",

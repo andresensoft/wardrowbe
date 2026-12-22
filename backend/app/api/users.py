@@ -34,8 +34,9 @@ class ThemeLayout(BaseModel):
     home: str | None = None
     closet: str | None = None
     navigation: str | None = None
+    outfits: str | None = None
 
-    @field_validator("home", "closet", "navigation")
+    @field_validator("home", "closet", "navigation", "outfits")
     @classmethod
     def _view_is_supported(cls, value: str | None, info: ValidationInfo) -> str | None:
         if value is not None and not is_supported_layout(info.field_name or "", value):

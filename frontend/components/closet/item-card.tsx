@@ -44,6 +44,7 @@ export function ItemPhoto({
   small = false,
   large = false,
   selectable = true,
+  showFavorite = true,
 }: ItemViewProps & {
   className?: string;
   imageClassName?: string;
@@ -54,6 +55,8 @@ export function ItemPhoto({
   large?: boolean;
   /** False where the view has its own checkbox next to the photo. */
   selectable?: boolean;
+  /** False where the view has its own heart to tap. */
+  showFavorite?: boolean;
 }) {
   const typeLabel = useTypeLabel();
   const t = useTranslations('wardrobe');
@@ -95,7 +98,7 @@ export function ItemPhoto({
           />
         </div>
       )}
-      {item.favorite && (
+      {showFavorite && item.favorite && (
         <div className="absolute top-2 right-2 z-10">
           <Heart className="h-4 w-4 fill-red-500 text-red-500" />
         </div>

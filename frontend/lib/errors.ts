@@ -40,3 +40,8 @@ export function useDescribeError(): (error: unknown, fallback?: string) => strin
     [t]
   );
 }
+
+/** The sign-in redirect handles these, as in the global error handler. */
+export function isUnauthorized(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
+}

@@ -168,16 +168,22 @@
       "mixed": "混合",
       "navigation": {
         "pill": "悬浮栏",
+        "profile": "带个人页的底栏",
         "tabs": "底部栏",
         "text": "顶部文字菜单",
         "thumb": "拇指按钮"
       },
-      "otherPages": "穿搭、建议和其他页面",
+      "otherPages": "建议和其他页面",
       "otherPagesHint": "它们的布局在每种设计中都相同。颜色、字体和圆角同样适用。",
+      "outfits": {
+        "cards": "大卡片",
+        "gallery": "两列"
+      },
       "parts": {
         "closet": "衣橱",
         "home": "首页",
-        "navigation": "手机导航"
+        "navigation": "手机导航",
+        "outfits": "穿搭"
       },
       "reset": "所有区域与{design}相同",
       "title": "各区域布局"
@@ -207,6 +213,7 @@
       "boutique": "造型和衣橱都挂在挂衣杆上",
       "compact": "天气、造型和未来几天一目了然",
       "magazine": "像时尚杂志一样的大幅造型",
+      "mosaic": "轻轻浮动的方块，其余内容都在个人页",
       "stack": "向右或向左滑动造型",
       "standard": "熟悉的布局，卡片加底部栏"
     },
@@ -214,6 +221,7 @@
       "boutique": "精品店",
       "compact": "紧凑",
       "magazine": "杂志",
+      "mosaic": "马赛克",
       "stack": "卡片堆",
       "standard": "标准"
     },
@@ -225,7 +233,8 @@
       "elegant": "优雅",
       "fashion": "时尚",
       "modern": "现代",
-      "soft": "柔和"
+      "soft": "柔和",
+      "timeless": "隽永"
     },
     "mode": "模式",
     "modeHint": "模式仅保存在此设备上。",

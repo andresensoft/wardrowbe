@@ -24,11 +24,12 @@ export const LAYOUT_PARTS = Object.keys(THEME_LAYOUTS) as LayoutPart[];
 
 /** The views each design comes with. A user can swap any of them. */
 export const LAYOUT_OF_DESIGN: Record<Design, Layout> = {
-  standard: { home: 'cards', closet: 'cards', navigation: 'tabs' },
-  magazine: { home: 'magazine', closet: 'large', navigation: 'text' },
-  boutique: { home: 'boutique', closet: 'rail', navigation: 'pill' },
-  stack: { home: 'stack', closet: 'grid', navigation: 'thumb' },
-  compact: { home: 'plan', closet: 'list', navigation: 'tabs' },
+  standard: { home: 'cards', closet: 'cards', navigation: 'tabs', outfits: 'cards' },
+  magazine: { home: 'magazine', closet: 'large', navigation: 'text', outfits: 'cards' },
+  boutique: { home: 'boutique', closet: 'rail', navigation: 'pill', outfits: 'cards' },
+  stack: { home: 'stack', closet: 'grid', navigation: 'thumb', outfits: 'cards' },
+  compact: { home: 'plan', closet: 'list', navigation: 'tabs', outfits: 'cards' },
+  mosaic: { home: 'mosaic', closet: 'gallery', navigation: 'profile', outfits: 'gallery' },
 };
 
 export interface Style {
@@ -44,6 +45,7 @@ export const STYLE_OF_DESIGN: Record<Design, Style> = {
   boutique: { color: 'sand', font: 'elegant', corners: 'slight' },
   stack: { color: 'sunshine', font: 'soft', corners: 'extra' },
   compact: { color: 'cobalt', font: 'clear', corners: 'round' },
+  mosaic: { color: 'bordeaux', font: 'timeless', corners: 'round' },
 };
 
 export const MODES = ['light', 'dark', 'system'] as const;
@@ -119,7 +121,7 @@ export function parseAppearance(cookie: string | undefined): Appearance {
 
 // "sage.b0306a.boutique.book.round.magazine--pill": accent and views are empty unless picked.
 export function serializeAppearance({ color, accent, design, font, corners, layout }: Appearance): string {
-  const views = Object.keys(layout).length > 0 ? LAYOUT_PARTS.map((part) => layout[part] ?? '').join('-') : '';
+  const views = Object.keys(layout).length > 0 ? LAYOUT_PARTS.map((part) => layout[part] ?? '').join('-').replace(/-+$/, '') : '';
   return [color, accent?.slice(1) ?? '', design, font, corners, views].join('.').replace(/\.$/, '');
 }
 

@@ -198,7 +198,41 @@ const HOME_SKETCHES: Record<Layout['home'], Sketch> = {
       </span>
     </span>
   ),
+  mosaic: ({ text }) => (
+    <span className="block p-4 pt-8">
+      <Title className="font-normal">{text.day}</Title>
+      <span className="mt-5 flex gap-2">
+        <span className="flex flex-1 flex-col gap-2">
+          <span className="mosaic-sky flex h-44 flex-col rounded-lg p-4 font-heading text-4xl text-white">6°</span>
+          <Tile garments={['cardigan']} className="h-40" />
+          <span className="z-[1] -mr-8 -mt-8 flex h-16 items-center rounded-lg border-2 border-background bg-accent px-3">
+            <Bar className="w-20" />
+          </span>
+          <Tile garments={['jeans']} className="h-56" />
+        </span>
+        <span className="mt-3 flex flex-1 flex-col gap-2">
+          <Tile garments={['sweater', 'skirt', 'boots']} className="h-80" shade />
+          <Tile garments={['coat']} className="h-56" shade />
+        </span>
+        <span className="-mt-2 flex flex-1 flex-col gap-2">
+          <Tile garments={['coat']} className="h-56" shade />
+          <Tile garments={['cardigan', 'jeans']} className="h-52" />
+          <Tile garments={['boots']} className="h-28" />
+        </span>
+      </span>
+    </span>
+  ),
 };
+
+const Tile = ({ garments, className, shade }: { garments: GarmentName[]; className?: string; shade?: boolean }) => (
+  <span className={cn('relative flex flex-col gap-2 overflow-hidden rounded-lg bg-muted p-2', className)}>
+    {garments.map((name) => (
+      <Garment key={name} name={name} className="h-0 min-h-0 flex-1" />
+    ))}
+    {shade && <span className="mosaic-shade absolute inset-x-0 bottom-0 h-20" />}
+    {shade && <span className="absolute bottom-4 left-3 h-3 w-16 rounded-full bg-white" />}
+  </span>
+);
 
 const CLOSET_SKETCHES: Record<Layout['closet'], () => React.ReactElement> = {
   cards: () => (
@@ -245,6 +279,21 @@ const CLOSET_SKETCHES: Record<Layout['closet'], () => React.ReactElement> = {
       ))}
     </span>
   ),
+  gallery: () => (
+    <span className="grid grid-cols-3 gap-2.5 px-4">
+      {[...CLOSET, ...CLOSET.slice(0, 3).reverse()].map((name, index) => (
+        <span key={index} className="block overflow-hidden rounded-lg bg-card">
+          <span className="block h-32 bg-muted p-2">
+            <Garment name={name} />
+          </span>
+          <span className="flex items-center justify-between p-2.5">
+            <Bar className="w-12" />
+            <span className={cn('h-3.5 w-3.5 rounded-full border-2 border-primary', index % 4 === 0 && 'bg-primary')} />
+          </span>
+        </span>
+      ))}
+    </span>
+  ),
   list: () => (
     <span className="mx-4 block divide-y rounded-lg border bg-card px-4">
       {[...CLOSET, ...CLOSET.slice(0, 2)].map((name, index) => (
@@ -283,6 +332,16 @@ const NAVIGATION_SKETCHES: Record<Layout['navigation'], () => React.ReactElement
       {NAVIGATION_ENTRIES.map((entry) => (
         <span key={entry} className={cn('flex h-12 w-14 items-center justify-center rounded-lg', entry === 0 && 'bg-primary')}>
           <span className={cn('h-5 w-5 rounded-sm', entry === 0 ? 'bg-primary-foreground' : 'bg-background')} />
+        </span>
+      ))}
+    </span>
+  ),
+  profile: () => (
+    <span className="absolute inset-x-0 bottom-0 flex h-20 items-center justify-around border-t bg-card">
+      {NAVIGATION_ENTRIES.map((entry) => (
+        <span key={entry} className="relative flex h-full w-14 items-center justify-center">
+          {entry === 0 && <span className="absolute inset-x-1 top-0 h-1 bg-primary" />}
+          <span className={cn('h-7 w-7 rounded-full border-[3px]', entry === 0 ? 'border-primary bg-primary' : 'border-muted-foreground/60')} />
         </span>
       ))}
     </span>

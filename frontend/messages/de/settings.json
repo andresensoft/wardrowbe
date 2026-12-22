@@ -168,16 +168,22 @@
       "mixed": "Gemischt",
       "navigation": {
         "pill": "Schwebende Leiste",
+        "profile": "Leiste mit Profil",
         "tabs": "Leiste unten",
         "text": "Textmenü oben",
         "thumb": "Daumenknopf"
       },
-      "otherPages": "Outfits, Vorschläge und übrige Seiten",
+      "otherPages": "Vorschläge und übrige Seiten",
       "otherPagesHint": "Der Aufbau ist in jedem Design gleich. Farbe, Schrift und Ecken gelten auch dort.",
+      "outfits": {
+        "cards": "Große Karten",
+        "gallery": "Zwei Spalten"
+      },
       "parts": {
         "closet": "Kleiderschrank",
         "home": "Startseite",
-        "navigation": "Navigation am Handy"
+        "navigation": "Navigation am Handy",
+        "outfits": "Outfits"
       },
       "reset": "Alle Bereiche wie {design}",
       "title": "Aufbau je Bereich"
@@ -207,6 +213,7 @@
       "boutique": "Looks und Schrank hängen an der Kleiderstange",
       "compact": "Wetter, Look und nächste Tage auf einen Blick",
       "magazine": "Ein großer Look wie in der Modezeitschrift",
+      "mosaic": "Sanft schwebende Kacheln, alles Weitere im Profil",
       "stack": "Looks nach rechts oder links wischen",
       "standard": "Vertrauter Aufbau mit Karten und Leiste unten"
     },
@@ -214,6 +221,7 @@
       "boutique": "Boutique",
       "compact": "Kompakt",
       "magazine": "Magazin",
+      "mosaic": "Mosaik",
       "stack": "Kartenstapel",
       "standard": "Standard"
     },
@@ -225,7 +233,8 @@
       "elegant": "Elegant",
       "fashion": "Mode",
       "modern": "Modern",
-      "soft": "Weich"
+      "soft": "Weich",
+      "timeless": "Zeitlos"
     },
     "mode": "Helligkeit",
     "modeHint": "Gilt nur auf diesem Gerät.",

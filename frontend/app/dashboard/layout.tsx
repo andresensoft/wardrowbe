@@ -24,6 +24,7 @@ const MAIN_PADDING: Record<Layout['navigation'], string> = {
   text: 'pb-6',
   pill: 'pb-24',
   thumb: 'pb-24',
+  profile: 'pb-24 max-lg:pt-[max(1.5rem,env(safe-area-inset-top))]',
 };
 
 export default function DashboardLayout({
@@ -73,7 +74,11 @@ export default function DashboardLayout({
         <Sidebar />
         <MobileSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <div className="lg:pl-72">
-          <Header onMenuClick={() => setSidebarOpen(true)} />
+          {/* On phones the profile page stands in for the header and its menu. */}
+          <Header
+            onMenuClick={() => setSidebarOpen(true)}
+            className={navigation === 'profile' ? 'max-lg:hidden' : undefined}
+          />
           {navigation === 'text' && <MobileNav view="text" />}
           <main className={cn('pt-6 px-4 sm:px-6 lg:px-8 lg:pb-6 overflow-x-hidden', MAIN_PADDING[navigation])}>
             <AiRouteGuard>{children}</AiRouteGuard>

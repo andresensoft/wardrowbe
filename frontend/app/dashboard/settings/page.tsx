@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useCallback, useState, useEffect, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { Loader2, Save, RotateCcw, Check, Plus, Trash2, ChevronUp, ChevronDown, Server, MapPin, Navigation, Ruler } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -533,6 +533,11 @@ export default function SettingsPage() {
     }
   };
 
+  // The card is not there yet when the browser looks for the #style of the address.
+  const scrollToStyle = useCallback((card: HTMLElement | null) => {
+    if (card && window.location.hash === '#style') card.scrollIntoView();
+  }, []);
+
   if (isLoading || isLoadingProfile) {
     return (
       <div className="flex items-center justify-center py-16">
@@ -794,7 +799,7 @@ export default function SettingsPage() {
         </Card>
 
         {/* Style Profile */}
-        <Card>
+        <Card id="style" ref={scrollToStyle} className="scroll-mt-20">
           <CardHeader>
             <CardTitle>{t('styleProfile.title')}</CardTitle>
             <CardDescription>

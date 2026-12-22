@@ -374,6 +374,19 @@ html.dark[data-accent] {
   --font-body: var(--font-lora);
 }
 
+[data-font='timeless'] {
+  --font-heading: var(--font-newsreader);
+  --font-body: var(--font-instrument);
+  font-stretch: 88%;
+}
+
+/* Drawn for light headings: the bold of the shared pages would weigh the page down. */
+[data-font='timeless'] :is(h1, h2, h3):not(.font-sans, .uppercase),
+[data-font='timeless'] .font-heading,
+[data-font='timeless'].font-heading {
+  font-weight: 400;
+}
+
 /* Marcellus has a single weight, and the bold a browser fakes from it looks smudged. */
 [data-font='elegant'] :is(h1, h2, h3, .font-heading),
 [data-font='elegant'].font-heading {

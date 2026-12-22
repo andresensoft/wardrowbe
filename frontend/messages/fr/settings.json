@@ -168,16 +168,22 @@
       "mixed": "Mélangé",
       "navigation": {
         "pill": "Barre flottante",
+        "profile": "Barre avec profil",
         "tabs": "Barre en bas",
         "text": "Menu texte en haut",
         "thumb": "Bouton au pouce"
       },
-      "otherPages": "Tenues, suggestions et autres pages",
+      "otherPages": "Suggestions et autres pages",
       "otherPagesHint": "Leur disposition est la même dans chaque design. La couleur, la police et les coins s'y appliquent aussi.",
+      "outfits": {
+        "cards": "Grandes cartes",
+        "gallery": "Deux colonnes"
+      },
       "parts": {
         "closet": "Garde-robe",
         "home": "Page d'accueil",
-        "navigation": "Navigation sur téléphone"
+        "navigation": "Navigation sur téléphone",
+        "outfits": "Tenues"
       },
       "reset": "Toutes les zones comme {design}",
       "title": "Disposition par zone"
@@ -207,6 +213,7 @@
       "boutique": "Les tenues et la garde-robe sont suspendues au portant",
       "compact": "Météo, tenue et prochains jours en un coup d'œil",
       "magazine": "Une grande tenue, comme dans un magazine de mode",
+      "mosaic": "Des tuiles qui flottent doucement, le reste dans le profil",
       "stack": "Fais glisser les tenues vers la droite ou la gauche",
       "standard": "La disposition habituelle avec des cartes et une barre en bas"
     },
@@ -214,6 +221,7 @@
       "boutique": "Boutique",
       "compact": "Compact",
       "magazine": "Magazine",
+      "mosaic": "Mosaïque",
       "stack": "Pile de cartes",
       "standard": "Standard"
     },
@@ -225,7 +233,8 @@
       "elegant": "Élégante",
       "fashion": "Mode",
       "modern": "Moderne",
-      "soft": "Douce"
+      "soft": "Douce",
+      "timeless": "Intemporelle"
     },
     "mode": "Mode",
     "modeHint": "Le mode est mémorisé uniquement sur cet appareil.",

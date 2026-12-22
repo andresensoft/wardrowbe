@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Bodoni_Moda, Inter, Lora, Manrope, Marcellus, Outfit, Playfair_Display } from 'next/font/google';
+import { Bodoni_Moda, Instrument_Sans, Inter, Lora, Manrope, Marcellus, Newsreader, Outfit, Playfair_Display } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { cookies } from 'next/headers';
 import { getLocale, getMessages } from 'next-intl/server';
@@ -31,8 +31,24 @@ const marcellus = Marcellus({
   preload: false,
 });
 const outfit = Outfit({ subsets: ['latin', 'latin-ext'], variable: '--font-outfit', display: 'swap', preload: false });
+const newsreader = Newsreader({
+  subsets: ['latin', 'latin-ext'],
+  axes: ['opsz'],
+  variable: '--font-newsreader',
+  display: 'swap',
+  preload: false,
+});
+const instrument = Instrument_Sans({
+  subsets: ['latin', 'latin-ext'],
+  axes: ['wdth'],
+  variable: '--font-instrument',
+  display: 'swap',
+  preload: false,
+});
 // On <html> because themes.css resolves the fonts there.
-const fontVariables = [inter, lora, manrope, playfair, bodoni, marcellus, outfit].map((font) => font.variable).join(' ');
+const fontVariables = [inter, lora, manrope, playfair, bodoni, marcellus, outfit, newsreader, instrument]
+  .map((font) => font.variable)
+  .join(' ');
 
 export const metadata: Metadata = {
   title: 'Wardrowbe',

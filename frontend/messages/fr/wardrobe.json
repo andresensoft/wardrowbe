@@ -407,6 +407,11 @@
       "generic": "{name} n'a pas pu être importé"
     }
   },
+  "view": {
+    "grid": "Grille",
+    "label": "Affichage",
+    "list": "Liste"
+  },
   "wearCount": "{count, plural, one {Porté # fois} other {Porté # fois}}",
   "wornAgo": {
     "daysAgo": "Porté il y a {days} j",

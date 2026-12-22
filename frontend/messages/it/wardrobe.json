@@ -407,6 +407,11 @@
       "generic": "Impossibile caricare {name}"
     }
   },
+  "view": {
+    "grid": "Griglia",
+    "label": "Vista",
+    "list": "Elenco"
+  },
   "wearCount": "{count, plural, one {Indossato # volta} other {Indossato # volte}}",
   "wornAgo": {
     "daysAgo": "Indossato {days}g fa",

@@ -168,3 +168,96 @@ describe('day plan', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 });
+
+describe('mosaic home', () => {
+  const favorite = { ...piece('f1', 'sweater'), favorite: true };
+  const answers = { favorites: [favorite], recent: [favorite, piece('n1', 'coat')], saved: [] as ReturnType<typeof look>[] };
+
+  beforeEach(() => {
+    answers.saved = [];
+    const usual = vi.mocked(api.get).getMockImplementation()!;
+    vi.mocked(api.get).mockImplementation(async (path, options) => {
+      if (path === '/items') {
+        const items = options?.params?.favorite ? answers.favorites : answers.recent;
+        return { items, total: items.length, has_more: false };
+      }
+      if (path === '/outfits' && options?.params?.is_lookbook) {
+        return { outfits: answers.saved, total: answers.saved.length };
+      }
+      return usual(path, options);
+    });
+  });
+
+  const openToday = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: /^today/ }));
+    return screen.findByRole('dialog', { name: 'Look a' });
+  };
+
+  it('opens the look of today and accepts it', async () => {
+    renderHero('mosaic');
+    const page = await openToday();
+    for (const name of ['a1 coat', 'a2 jeans', 'a3 boots']) expect(within(page).getByAltText(name)).toBeInTheDocument();
+
+    fireEvent.click(within(page).getByRole('button', { name: 'wearToday' }));
+
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/outfits/a/accept'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('shows another look on the open page', async () => {
+    renderHero('mosaic');
+    fireEvent.click(within(await openToday()).getByRole('button', { name: 'another' }));
+    expect(await screen.findByRole('dialog', { name: 'Look b' })).toBeInTheDocument();
+  });
+
+  it('gives the focus back to the tile', async () => {
+    renderHero('mosaic');
+    const page = await openToday();
+    fireEvent.click(within(page).getByRole('button', { name: 'close' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole('button', { name: /^today/ })).toHaveFocus());
+  });
+
+  it('opens one of the other looks from the ideas', async () => {
+    renderHero('mosaic');
+    fireEvent.click(await screen.findByRole('button', { name: /^ideas/ }));
+    fireEvent.click(within(await screen.findByRole('dialog', { name: 'ideas' })).getByRole('button', { name: /Look b/ }));
+    expect(await screen.findByRole('dialog', { name: 'Look b' })).toBeInTheDocument();
+  });
+
+  it('shows the figures of the weather', async () => {
+    renderHero('mosaic');
+    fireEvent.click(await screen.findByRole('button', { name: /6°/ }));
+    expect(within(await screen.findByRole('dialog')).getByText('weatherLow')).toBeInTheDocument();
+  });
+
+  it('leads to the favorites and the saved outfits', async () => {
+    answers.saved = [look('s')];
+    renderHero('mosaic');
+    expect(await screen.findByRole('link', { name: /favorites/ })).toHaveAttribute('href', '/dashboard/wardrobe?favorite=true');
+    expect(await screen.findByRole('link', { name: /saved/ })).toHaveAttribute('href', '/dashboard/outfits?filter=my-looks');
+  });
+
+  it('offers a new suggestion when no look is waiting', async () => {
+    pending = [];
+    renderHero('mosaic');
+    const link = await screen.findByRole('link', { name: 'weather.getOutfitSuggestion' });
+    expect(link).toHaveAttribute('href', '/dashboard/suggest');
+  });
+
+  it('marks the look already chosen for today', async () => {
+    accepted = [look('c', { status: 'accepted' })];
+    renderHero('mosaic');
+    expect(await screen.findByRole('button', { name: /wearing.*Look c/ })).toBeInTheDocument();
+  });
+
+  it('can be tried again when the looks fail to load', async () => {
+    const usual = vi.mocked(api.get).getMockImplementation()!;
+    vi.mocked(api.get).mockImplementation(async (path, options) => {
+      if (path === '/outfits' && options?.params?.status === 'pending') throw new Error('offline');
+      return usual(path, options);
+    });
+    renderHero('mosaic');
+    expect(await screen.findByRole('button', { name: /retry/ })).toBeInTheDocument();
+  });
+});

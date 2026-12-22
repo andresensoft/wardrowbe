@@ -67,8 +67,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { SplitPhotoDialog } from '@/components/split-photo-dialog';
-import { ApiError } from '@/lib/api';
-import { useDescribeError } from '@/lib/errors';
+import { isUnauthorized, useDescribeError } from '@/lib/errors';
 import { usePreferences, useSetItemExcluded } from '@/lib/hooks/use-preferences';
 import { invalidatePrimaryImageQueries } from '@/lib/hooks/cache-invalidation';
 import { useUpdateItem, useDeleteItem, useReanalyzeItem, useRotateImage, useRemoveBackground, useRestoreOriginal, useReplaceItemImage, useLogWear, useLogWash, useWashHistory, useItemWearStats, useItemWearHistory, useAddItemImage, useDeleteItemImage, useSetPrimaryImage, tagProcessingLabel } from '@/lib/hooks/use-items';
@@ -124,11 +123,6 @@ interface EditForm {
   notes: string;
   favorite: boolean;
   wash_interval: number | undefined;
-}
-
-// The sign-in redirect handles these, as in the global error handler.
-function isUnauthorized(error: unknown): boolean {
-  return error instanceof ApiError && error.status === 401;
 }
 
 function editFormFromItem(item: Item): EditForm {

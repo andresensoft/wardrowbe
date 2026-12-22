@@ -121,6 +121,7 @@ describe('appearance cookie', () => {
     { ...DEFAULTS, color: 'sage' },
     { ...DEFAULTS, design: 'boutique', color: 'bordeaux', font: 'classic', corners: 'extra', accent: '#d9a514' },
     { ...DEFAULTS, color: 'bordeaux', layout: { home: 'boutique', navigation: 'pill' } },
+    { ...DEFAULTS, design: 'mosaic', font: 'timeless', layout: { home: 'cards', outfits: 'cards' } },
     { ...DEFAULTS, design: 'stack', accent: '#d9a514', layout: { closet: 'rail' } },
   ] satisfies Appearance[])('round-trips %o', (appearance) => {
     expect(parseAppearance(serializeAppearance(appearance))).toEqual(appearance);
@@ -158,6 +159,7 @@ describe('layout', () => {
       home: 'cards',
       closet: 'rail',
       navigation: 'tabs',
+      outfits: 'cards',
     });
   });
 });

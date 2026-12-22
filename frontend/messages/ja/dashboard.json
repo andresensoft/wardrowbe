@@ -34,6 +34,21 @@
     "weatherRain": "降水",
     "worn": "素敵な一日を！"
   },
+  "mosaic": {
+    "close": "閉じる",
+    "favorites": "お気に入り",
+    "ideaCount": "{count, plural, other {コーデ案#件}}",
+    "ideas": "クローゼットから",
+    "pieces": "{count, plural, other {#点}}",
+    "saved": "保存したコーデ",
+    "subtitle": "また会えてうれしいです。",
+    "suggest": "新しいコーデ",
+    "suggestHint": "天気に合わせて",
+    "today": "今日のコーデは？",
+    "todayHint": "天気とあなたのスタイルから",
+    "wearing": "今日のコーデ",
+    "welcome": "ようこそ"
+  },
   "nextScheduled": {
     "comingUp": "今後の予定",
     "dayAtTime": "{day} {time}",

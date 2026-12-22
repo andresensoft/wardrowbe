@@ -34,6 +34,21 @@
     "weatherRain": "降雨",
     "worn": "祝你穿得开心！"
   },
+  "mosaic": {
+    "close": "关闭",
+    "favorites": "你的收藏",
+    "ideaCount": "{count, plural, other {# 个搭配灵感}}",
+    "ideas": "来自你的衣橱",
+    "pieces": "{count, plural, other {# 件}}",
+    "saved": "已保存的穿搭",
+    "subtitle": "很高兴见到你。",
+    "suggest": "新穿搭",
+    "suggestHint": "适合今天的天气",
+    "today": "今天穿什么？",
+    "todayHint": "根据天气和你的风格",
+    "wearing": "今天的穿搭",
+    "welcome": "欢迎"
+  },
   "nextScheduled": {
     "comingUp": "即将到来",
     "dayAtTime": "{day} {time}",

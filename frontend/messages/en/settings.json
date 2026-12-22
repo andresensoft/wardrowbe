@@ -168,16 +168,22 @@
       "mixed": "Mixed",
       "navigation": {
         "pill": "Floating bar",
+        "profile": "Bar with profile",
         "tabs": "Bar at the bottom",
         "text": "Text menu at the top",
         "thumb": "Thumb button"
       },
-      "otherPages": "Outfits, suggestions and other pages",
+      "otherPages": "Suggestions and other pages",
       "otherPagesHint": "Their layout is the same in every design. Color, font and corners apply there too.",
+      "outfits": {
+        "cards": "Large cards",
+        "gallery": "Two columns"
+      },
       "parts": {
         "closet": "Wardrobe",
         "home": "Home page",
-        "navigation": "Navigation on phones"
+        "navigation": "Navigation on phones",
+        "outfits": "Outfits"
       },
       "reset": "All areas like {design}",
       "title": "Layout by area"
@@ -207,6 +213,7 @@
       "boutique": "Looks and wardrobe hang on the clothes rail",
       "compact": "Weather, look and the next days at a glance",
       "magazine": "One big look, as in a fashion magazine",
+      "mosaic": "Gently floating tiles, with a profile page for everything else",
       "stack": "Swipe looks to the right or left",
       "standard": "The familiar layout with cards and a bar at the bottom"
     },
@@ -214,6 +221,7 @@
       "boutique": "Boutique",
       "compact": "Compact",
       "magazine": "Magazine",
+      "mosaic": "Mosaic",
       "stack": "Card stack",
       "standard": "Standard"
     },
@@ -225,7 +233,8 @@
       "elegant": "Elegant",
       "fashion": "Fashion",
       "modern": "Modern",
-      "soft": "Soft"
+      "soft": "Soft",
+      "timeless": "Timeless"
     },
     "mode": "Mode",
     "modeHint": "The mode is remembered on this device only.",

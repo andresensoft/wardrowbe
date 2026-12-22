@@ -407,6 +407,11 @@
       "generic": "{name} could not be uploaded"
     }
   },
+  "view": {
+    "grid": "Grid",
+    "label": "View",
+    "list": "List"
+  },
   "wearCount": "{count, plural, one {Worn # time} other {Worn # times}}",
   "wornAgo": {
     "daysAgo": "Worn {days}d ago",

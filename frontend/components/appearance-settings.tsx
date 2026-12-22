@@ -197,6 +197,22 @@ export function AppearanceSettings() {
     </div>
   );
 
+  const viewOptions = (part: 'navigation' | 'outfits') => (
+    <div className="space-y-2">
+      <h3 className="font-sans text-sm font-semibold">{t(`areas.parts.${part}`)}</h3>
+      <div className="grid grid-cols-2 gap-2">
+        {THEME_LAYOUTS[part].map((view) => (
+          <OptionTile
+            key={view}
+            name={t(`areas.${part}.${view}`)}
+            selected={layout[part] === view}
+            onClick={() => pickView(part, view)}
+          />
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <div className="space-y-8">
       <section className="space-y-2">
@@ -336,19 +352,8 @@ export function AppearanceSettings() {
             <div className="space-y-5">
               {areaTiles('home', (id) => ({ home: LAYOUT_OF_DESIGN[id].home }))}
               {areaTiles('closet', (id) => ({ closet: LAYOUT_OF_DESIGN[id].closet }))}
-              <div className="space-y-2">
-                <h3 className="font-sans text-sm font-semibold">{t('areas.parts.navigation')}</h3>
-                <div className="grid grid-cols-2 gap-2">
-                  {THEME_LAYOUTS.navigation.map((view) => (
-                    <OptionTile
-                      key={view}
-                      name={t(`areas.navigation.${view}`)}
-                      selected={layout.navigation === view}
-                      onClick={() => pickView('navigation', view)}
-                    />
-                  ))}
-                </div>
-              </div>
+              {viewOptions('navigation')}
+              {viewOptions('outfits')}
               <div className="space-y-1">
                 <h3 className="font-sans text-sm font-semibold">{t('areas.otherPages')}</h3>
                 <p className="text-sm text-muted-foreground">{t('areas.otherPagesHint')}</p>

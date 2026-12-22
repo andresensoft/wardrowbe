@@ -407,6 +407,11 @@
       "generic": "{name} 無法上傳"
     }
   },
+  "view": {
+    "grid": "格狀",
+    "label": "檢視",
+    "list": "列表"
+  },
   "wearCount": "{count, plural, one {已穿著 # 次} other {已穿著 # 次}}",
   "wornAgo": {
     "daysAgo": "{days} 天前穿過",

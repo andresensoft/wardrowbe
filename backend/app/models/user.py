@@ -62,7 +62,7 @@ class User(Base):
     )
     # NULL means the colour theme's own accent.
     accent_color: Mapped[str | None] = mapped_column(String(7))
-    # Home, closet and navigation views picked over the design's own; NULL means none.
+    # Views of single areas picked over the design's own; NULL means none.
     theme_layout: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
     # Names of the plugins this user switched off.
     disabled_plugins: Mapped[list[str]] = mapped_column(

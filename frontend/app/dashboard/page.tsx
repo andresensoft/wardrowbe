@@ -627,6 +627,9 @@ export default function DashboardPage() {
   const scheduledOutfits = useScheduledOutfitsEnabled();
   const { home } = useLayout();
 
+  // The mosaic is the whole page: what the cards below lead to is on the profile page.
+  if (home === 'mosaic') return <HomeHero view={home} />;
+
   if (home !== 'cards') {
     return (
       <div className="space-y-10">

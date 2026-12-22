@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Shirt, Sparkles, LayoutGrid, Menu, Settings, X, type LucideIcon } from 'lucide-react';
+import { Home, Shirt, Sparkles, LayoutGrid, Menu, Settings, UserRound, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { isAiRoute } from '@/lib/ai-routes';
 import type { Layout } from '@/lib/themes';
@@ -144,7 +144,32 @@ function ThumbNav({ entries }: { entries: NavEntry[] }) {
   );
 }
 
-const NAV_VIEWS: Record<Layout['navigation'], NavView> = {
+function ProfileNav({ entries }: { entries: NavEntry[] }) {
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <div className="mx-auto grid h-[4.5rem] max-w-xl grid-cols-4">
+        {entries.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={current(item)}
+            className={cn(
+              'relative flex min-w-0 flex-col items-center justify-center gap-1 px-1 text-xs',
+              item.isActive
+                ? 'text-primary before:absolute before:top-[-1px] before:h-0.5 before:w-11 before:bg-current'
+                : 'text-muted-foreground hover:text-foreground'
+            )}
+          >
+            <item.icon className={cn('h-6 w-6', item.isActive && 'fill-current')} strokeWidth={1.5} aria-hidden="true" />
+            <span className="max-w-full truncate">{item.name}</span>
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
+const NAV_VIEWS: Record<Exclude<Layout['navigation'], 'profile'>, NavView> = {
   tabs: TabsNav,
   text: TextNav,
   pill: PillNav,
@@ -156,8 +181,31 @@ export function MobileNav({ view = 'tabs' }: { view?: Layout['navigation'] }) {
   const t = useTranslations('nav');
   const aiUiEnabled = useAiUiEnabled();
 
-  const entries = [
-    { name: t('dashboard'), href: '/dashboard', icon: Home },
+  const isAt = (...routes: string[]) => routes.some((route) => pathname === route || pathname.startsWith(route + '/'));
+
+  if (view === 'profile') {
+    const isHome = pathname === '/dashboard';
+    const isWardrobe = isAt('/dashboard/wardrobe');
+    const isOutfits = isAt('/dashboard/outfits', '/dashboard/suggest');
+    return (
+      <ProfileNav
+        entries={[
+          { name: t('home'), href: '/dashboard', icon: Home, isActive: isHome },
+          { name: t('wardrobe'), href: '/dashboard/wardrobe', icon: Shirt, isActive: isWardrobe },
+          { name: t('outfits'), href: '/dashboard/outfits', icon: Sparkles, isActive: isOutfits },
+          {
+            name: t('profile'),
+            href: '/dashboard/profile',
+            icon: UserRound,
+            // Every other page is reached from there.
+            isActive: !isHome && !isWardrobe && !isOutfits,
+          },
+        ]}
+      />
+    );
+  }
+
+  const entries = [    { name: t('dashboard'), href: '/dashboard', icon: Home },
     { name: t('wardrobe'), href: '/dashboard/wardrobe', icon: Shirt },
     { name: t('suggest'), href: '/dashboard/suggest', icon: Sparkles },
     { name: t('outfits'), href: '/dashboard/outfits', icon: LayoutGrid },
@@ -166,10 +214,7 @@ export function MobileNav({ view = 'tabs' }: { view?: Layout['navigation'] }) {
     .filter((item) => aiUiEnabled || !isAiRoute(item.href))
     .map((item) => ({
       ...item,
-      isActive:
-        item.href === '/dashboard'
-          ? pathname === '/dashboard'
-          : pathname === item.href || pathname.startsWith(item.href + '/'),
+      isActive: item.href === '/dashboard' ? pathname === '/dashboard' : isAt(item.href),
     }));
 
   const View = NAV_VIEWS[view];

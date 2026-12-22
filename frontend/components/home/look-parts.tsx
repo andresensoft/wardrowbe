@@ -26,7 +26,11 @@ export function useLookName() {
 
 export const lookReason = (look: Outfit) => look.reasoning || look.highlights?.[0] || look.style_notes;
 
-export function ItemImage({ item, className, large }: { item: OutfitItem; className?: string; large?: boolean }) {
+/** A piece of a look or of the wardrobe. */
+export type PhotoItem = Pick<OutfitItem, 'id' | 'type'> &
+  Partial<Pick<OutfitItem, 'name' | 'thumbnail_url' | 'image_url'>>;
+
+export function ItemImage({ item, className, large }: { item: PhotoItem; className?: string; large?: boolean }) {
   const typeLabel = useTypeLabel();
   const url = (large && item.image_url) || item.thumbnail_url || item.image_url;
   const name = item.name || typeLabel(item.type);
@@ -94,6 +98,34 @@ export function WeatherLine({ today, className }: { today: string; className?: s
         </>
       )}
     </p>
+  );
+}
+
+export function WeatherFigures() {
+  const t = useTranslations('dashboard.looks');
+  const locale = useLocale();
+  const unit = useTempUnit();
+  const { data: weather } = useWeather();
+  if (!weather) return null;
+
+  const degrees = (celsius: number | null | undefined) =>
+    celsius === null || celsius === undefined ? null : `${displayValue(celsius, unit)}°`;
+  const figures = [
+    [t('weatherNow'), degrees(weather.temperature)],
+    [t('weatherLow'), degrees(weather.temp_min)],
+    [t('weatherHigh'), degrees(weather.temp_max)],
+    [t('weatherRain'), (weather.precipitation_chance / 100).toLocaleString(locale, { style: 'percent' })],
+  ].filter(([, value]) => value !== null);
+
+  return (
+    <dl className="flex justify-around rounded-lg border bg-card px-2 py-3 text-center">
+      {figures.map(([label, value]) => (
+        <div key={label} className="flex flex-col-reverse">
+          <dt className="text-xs text-muted-foreground">{label}</dt>
+          <dd className="text-lg font-semibold tabular-nums">{value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

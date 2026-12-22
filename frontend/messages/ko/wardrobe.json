@@ -407,6 +407,11 @@
       "generic": "{name}을(를) 업로드하지 못했습니다"
     }
   },
+  "view": {
+    "grid": "격자",
+    "label": "보기",
+    "list": "목록"
+  },
   "wearCount": "{count, plural, other {#회 착용}}",
   "wornAgo": {
     "daysAgo": "{days}일 전 착용",

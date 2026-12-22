@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import {
   ChosenBadge,
@@ -10,10 +10,10 @@ import {
   LookBoard,
   LookDate,
   NoLooks,
+  WeatherFigures,
   WeatherLine,
   lookReason,
   useLookName,
-  useTempUnit,
   useWearLabel,
 } from '@/components/home/look-parts';
 import { ItemPicker } from '@/components/shared/item-picker';
@@ -25,38 +25,8 @@ import type { HomeLooks } from '@/lib/hooks/use-home-looks';
 import type { Outfit, OutfitItem } from '@/lib/hooks/use-outfits';
 import { usePatchOutfit } from '@/lib/hooks/use-studio';
 import { useTypeLabel } from '@/lib/hooks/use-translated-constants';
-import { useWeather } from '@/lib/hooks/use-weather';
-import { displayValue } from '@/lib/temperature';
 import type { Item } from '@/lib/types';
 import { cn } from '@/lib/utils';
-
-function WeatherFigures() {
-  const t = useTranslations('dashboard.looks');
-  const locale = useLocale();
-  const unit = useTempUnit();
-  const { data: weather } = useWeather();
-  if (!weather) return null;
-
-  const degrees = (celsius: number | null | undefined) =>
-    celsius === null || celsius === undefined ? null : `${displayValue(celsius, unit)}°`;
-  const figures = [
-    [t('weatherNow'), degrees(weather.temperature)],
-    [t('weatherLow'), degrees(weather.temp_min)],
-    [t('weatherHigh'), degrees(weather.temp_max)],
-    [t('weatherRain'), (weather.precipitation_chance / 100).toLocaleString(locale, { style: 'percent' })],
-  ].filter(([, value]) => value !== null);
-
-  return (
-    <dl className="flex justify-around rounded-lg border bg-card px-2 py-3 text-center">
-      {figures.map(([label, value]) => (
-        <div key={label} className="flex flex-col-reverse">
-          <dt className="text-xs text-muted-foreground">{label}</dt>
-          <dd className="text-lg font-semibold tabular-nums">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 
 function SwapDialog({ look, item, onClose }: { look: Outfit; item: OutfitItem; onClose: () => void }) {
   const t = useTranslations('dashboard.looks');

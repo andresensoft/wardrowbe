@@ -3,19 +3,20 @@
   "supported": ["original", "bordeaux", "sage", "midnight", "cherry", "sand", "sunshine", "cobalt"],
   "designs": {
     "default": "standard",
-    "supported": ["standard", "magazine", "boutique", "stack", "compact"]
+    "supported": ["standard", "magazine", "boutique", "stack", "compact", "mosaic"]
   },
   "fonts": {
     "default": "clear",
-    "supported": ["clear", "modern", "soft", "classic", "elegant", "fashion", "book"]
+    "supported": ["clear", "modern", "soft", "classic", "elegant", "fashion", "book", "timeless"]
   },
   "corners": {
     "default": "slight",
     "supported": ["square", "slight", "round", "extra"]
   },
   "layouts": {
-    "home": ["cards", "magazine", "boutique", "stack", "plan"],
-    "closet": ["cards", "large", "rail", "grid", "list"],
-    "navigation": ["tabs", "text", "pill", "thumb"]
+    "home": ["cards", "magazine", "boutique", "stack", "plan", "mosaic"],
+    "closet": ["cards", "large", "rail", "grid", "list", "gallery"],
+    "navigation": ["tabs", "text", "pill", "thumb", "profile"],
+    "outfits": ["cards", "gallery"]
   }
 }
