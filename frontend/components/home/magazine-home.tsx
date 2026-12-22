@@ -34,7 +34,7 @@ export function MagazineHome({ looks }: { looks: HomeLooks }) {
           <h1 className={cn(HOME_TITLE, 'mt-2 break-words text-5xl lg:text-7xl')}>{nameOf(current)}</h1>
           <LookDate look={current} today={today} />
         </div>
-        <div className="bg-primary p-2.5 lg:order-1 lg:row-span-2">
+        <div className="magazine-frame bg-primary p-2.5 lg:order-1 lg:row-span-2">
           <LookBoard look={current} large className="h-[min(112vw,560px)]" />
         </div>
         <div className="space-y-3 px-4 pt-5 sm:px-0 lg:order-3">
@@ -70,7 +70,7 @@ export function MagazineHome({ looks }: { looks: HomeLooks }) {
                 }}
                 className="w-[62%] max-w-64 shrink-0 snap-start text-left"
               >
-                <LookBoard look={look} className="h-60 bg-card p-1" />
+                <LookBoard look={look} className="h-60 rounded-lg bg-card p-1" />
                 <span className="mt-2 block font-heading text-lg">{nameOf(look)}</span>
                 <LookDate look={look} today={today} />
               </button>

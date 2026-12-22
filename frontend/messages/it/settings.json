@@ -159,50 +159,73 @@
     }
   },
   "appearance": {
-    "accent": "Colore di accento",
-    "accentCustom": "Colore personalizzato",
-    "accentDefault": "Colore del tema",
+    "accentCustom": "Colore di accento personalizzato",
     "accentHint": "La luminosità viene regolata se necessario, così testo e pulsanti restano leggibili.",
-    "accents": {
-      "berry": "Frutti di bosco",
-      "fir": "Verde abete",
-      "lavender": "Lavanda",
-      "mustard": "Senape",
-      "petrol": "Petrolio",
-      "terracotta": "Terracotta"
-    },
-    "description": "Salvato nel tuo account e applicato subito",
-    "layout": {
-      "asTheme": "Come nel tema ({view})",
-      "hint": "Ogni tema ha la propria disposizione. Qui puoi cambiarne singole parti; scegliendo un tema torna la sua.",
+    "accentRemove": "Rimuovi",
+    "areas": {
+      "label": "Aree",
+      "like": "Come {design}",
+      "mixed": "Misto",
+      "navigation": {
+        "pill": "Barra fluttuante",
+        "tabs": "Barra in basso",
+        "text": "Menu di testo in alto",
+        "thumb": "Pulsante per il pollice"
+      },
+      "otherPages": "Outfit, suggerimenti e altre pagine",
+      "otherPagesHint": "La loro disposizione è uguale in ogni design. Colore, carattere e angoli valgono anche lì.",
       "parts": {
         "closet": "Guardaroba",
         "home": "Pagina iniziale",
         "navigation": "Navigazione sul telefono"
       },
-      "title": "Disposizione",
-      "views": {
-        "closet": {
-          "cards": "Schede",
-          "grid": "Griglia",
-          "large": "Immagini grandi",
-          "list": "Elenco",
-          "rail": "Appendiabiti"
-        },
-        "home": {
-          "boutique": "Boutique",
-          "cards": "Schede",
-          "magazine": "Rivista",
-          "plan": "Piano del giorno",
-          "stack": "Mazzo di carte"
-        },
-        "navigation": {
-          "pill": "Barra fluttuante",
-          "tabs": "Barra in basso",
-          "text": "Menu di testo in alto",
-          "thumb": "Pulsante per il pollice"
-        }
-      }
+      "reset": "Tutte le aree come {design}",
+      "title": "Disposizione per area"
+    },
+    "color": "Colore",
+    "colorWithAccent": "{color}, accento personalizzato",
+    "colors": {
+      "bordeaux": "Bordeaux",
+      "cherry": "Rosso ciliegia",
+      "cobalt": "Blu reale",
+      "midnight": "Blu notte",
+      "original": "Bianco e nero",
+      "sage": "Salvia",
+      "sand": "Sabbia",
+      "sunshine": "Giallo sole"
+    },
+    "cornerNames": {
+      "extra": "Molto arrotondati",
+      "round": "Arrotondati",
+      "slight": "Poco arrotondati",
+      "square": "Squadrati"
+    },
+    "corners": "Angoli",
+    "description": "Salvato nel tuo account e applicato subito",
+    "design": "Design",
+    "designHints": {
+      "boutique": "Look e guardaroba sono appesi allo stand",
+      "compact": "Meteo, look e prossimi giorni a colpo d'occhio",
+      "magazine": "Un grande look, come in una rivista di moda",
+      "stack": "Scorri i look verso destra o sinistra",
+      "standard": "La disposizione abituale con schede e barra in basso"
+    },
+    "designs": {
+      "boutique": "Boutique",
+      "compact": "Compatto",
+      "magazine": "Rivista",
+      "stack": "Mazzo di carte",
+      "standard": "Standard"
+    },
+    "font": "Carattere",
+    "fonts": {
+      "book": "Libro",
+      "classic": "Classico",
+      "clear": "Chiaro",
+      "elegant": "Elegante",
+      "fashion": "Moda",
+      "modern": "Moderno",
+      "soft": "Morbido"
     },
     "mode": "Modalità",
     "modeHint": "La modalità viene ricordata solo su questo dispositivo.",
@@ -211,17 +234,13 @@
       "light": "Chiaro",
       "system": "Automatico"
     },
-    "theme": "Tema",
-    "themes": {
-      "bordeaux": "Bordeaux",
-      "boutique": "Boutique",
-      "compact": "Compatto",
-      "magazine": "Rivista",
-      "midnight": "Blu notte",
-      "original": "Originale",
-      "sage": "Salvia",
-      "stack": "Mazzo di carte"
+    "sample": {
+      "day": "Martedì",
+      "look": "Al caldo in ufficio"
     },
+    "style": "Personalizza lo stile",
+    "styleIsIntended": "Colore, carattere e angoli sono quelli previsti per {design}.",
+    "styleReset": "Stile previsto per {design}",
     "title": "Aspetto"
   },
   "body": {

@@ -43,7 +43,7 @@ function CardsView({ items }: ViewProps) {
 function LargeView({ items }: ViewProps) {
   const nameOf = useItemName();
   return (
-    <div className="-mx-4 grid grid-cols-2 gap-[3px] sm:mx-0 md:grid-cols-3">
+    <div className="-mx-4 magazine-tiles grid grid-cols-2 sm:mx-0 md:grid-cols-3">
       {items.map((props, index) => {
         // Two by two between the full-width pictures; wider screens have three equal columns.
         const isWide = index % 5 === 0;
@@ -51,7 +51,7 @@ function LargeView({ items }: ViewProps) {
           <div
             key={props.item.id}
             onClick={props.onClick}
-            className={cn('bg-card', TILE, isWide && 'col-span-2 md:col-span-1', props.selected && SELECTED)}
+            className={cn('overflow-hidden rounded-lg bg-card', TILE, isWide && 'col-span-2 md:col-span-1', props.selected && SELECTED)}
           >
             <ItemPhoto
               {...props}

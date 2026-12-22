@@ -159,50 +159,73 @@
     }
   },
   "appearance": {
-    "accent": "强调色",
-    "accentCustom": "自定义颜色",
-    "accentDefault": "主题默认颜色",
+    "accentCustom": "自定义强调色",
     "accentHint": "必要时会调整亮度，确保文字和按钮清晰可读。",
-    "accents": {
-      "berry": "莓果色",
-      "fir": "冷杉绿",
-      "lavender": "薰衣草紫",
-      "mustard": "芥末黄",
-      "petrol": "蓝绿色",
-      "terracotta": "陶土色"
-    },
-    "description": "保存到你的账户并立即生效",
-    "layout": {
-      "asTheme": "跟随主题（{view}）",
-      "hint": "每个主题都有自己的布局。你可以在此单独更换某一部分；重新选择主题会恢复其布局。",
+    "accentRemove": "移除",
+    "areas": {
+      "label": "区域",
+      "like": "与{design}相同",
+      "mixed": "混合",
+      "navigation": {
+        "pill": "悬浮栏",
+        "tabs": "底部栏",
+        "text": "顶部文字菜单",
+        "thumb": "拇指按钮"
+      },
+      "otherPages": "穿搭、建议和其他页面",
+      "otherPagesHint": "它们的布局在每种设计中都相同。颜色、字体和圆角同样适用。",
       "parts": {
         "closet": "衣橱",
         "home": "首页",
         "navigation": "手机导航"
       },
-      "title": "布局",
-      "views": {
-        "closet": {
-          "cards": "卡片",
-          "grid": "网格",
-          "large": "大图",
-          "list": "列表",
-          "rail": "挂衣杆"
-        },
-        "home": {
-          "boutique": "精品店",
-          "cards": "卡片",
-          "magazine": "杂志",
-          "plan": "今日计划",
-          "stack": "卡片堆"
-        },
-        "navigation": {
-          "pill": "悬浮栏",
-          "tabs": "底部栏",
-          "text": "顶部文字菜单",
-          "thumb": "拇指按钮"
-        }
-      }
+      "reset": "所有区域与{design}相同",
+      "title": "各区域布局"
+    },
+    "color": "颜色",
+    "colorWithAccent": "{color}，自定义强调色",
+    "colors": {
+      "bordeaux": "波尔多红",
+      "cherry": "樱桃红",
+      "cobalt": "皇家蓝",
+      "midnight": "午夜蓝",
+      "original": "黑白",
+      "sage": "鼠尾草绿",
+      "sand": "沙色",
+      "sunshine": "阳光黄"
+    },
+    "cornerNames": {
+      "extra": "很圆",
+      "round": "圆角",
+      "slight": "略圆",
+      "square": "直角"
+    },
+    "corners": "圆角",
+    "description": "保存到你的账户并立即生效",
+    "design": "设计",
+    "designHints": {
+      "boutique": "造型和衣橱都挂在挂衣杆上",
+      "compact": "天气、造型和未来几天一目了然",
+      "magazine": "像时尚杂志一样的大幅造型",
+      "stack": "向右或向左滑动造型",
+      "standard": "熟悉的布局，卡片加底部栏"
+    },
+    "designs": {
+      "boutique": "精品店",
+      "compact": "紧凑",
+      "magazine": "杂志",
+      "stack": "卡片堆",
+      "standard": "标准"
+    },
+    "font": "字体",
+    "fonts": {
+      "book": "书本",
+      "classic": "经典",
+      "clear": "清晰",
+      "elegant": "优雅",
+      "fashion": "时尚",
+      "modern": "现代",
+      "soft": "柔和"
     },
     "mode": "模式",
     "modeHint": "模式仅保存在此设备上。",
@@ -211,17 +234,13 @@
       "light": "浅色",
       "system": "自动"
     },
-    "theme": "主题",
-    "themes": {
-      "bordeaux": "波尔多红",
-      "boutique": "精品店",
-      "compact": "紧凑",
-      "magazine": "杂志",
-      "midnight": "午夜蓝",
-      "original": "原版",
-      "sage": "鼠尾草绿",
-      "stack": "卡片堆"
+    "sample": {
+      "day": "星期二",
+      "look": "温暖通勤"
     },
+    "style": "调整风格",
+    "styleIsIntended": "颜色、字体和圆角均为{design}的预设。",
+    "styleReset": "恢复{design}的预设风格",
     "title": "外观"
   },
   "body": {

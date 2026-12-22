@@ -159,50 +159,73 @@
     }
   },
   "appearance": {
-    "accent": "Accent color",
-    "accentCustom": "Custom color",
-    "accentDefault": "Theme default",
+    "accentCustom": "Custom accent color",
     "accentHint": "Brightness is adjusted where needed so that text and buttons stay readable.",
-    "accents": {
-      "berry": "Berry",
-      "fir": "Fir green",
-      "lavender": "Lavender",
-      "mustard": "Mustard",
-      "petrol": "Teal",
-      "terracotta": "Terracotta"
-    },
-    "description": "Saved to your account and applied right away",
-    "layout": {
-      "asTheme": "As in the theme ({view})",
-      "hint": "Every theme brings its own layout. You can swap single parts here; picking a theme brings its layout back.",
+    "accentRemove": "Remove",
+    "areas": {
+      "label": "Areas",
+      "like": "Like {design}",
+      "mixed": "Mixed",
+      "navigation": {
+        "pill": "Floating bar",
+        "tabs": "Bar at the bottom",
+        "text": "Text menu at the top",
+        "thumb": "Thumb button"
+      },
+      "otherPages": "Outfits, suggestions and other pages",
+      "otherPagesHint": "Their layout is the same in every design. Color, font and corners apply there too.",
       "parts": {
         "closet": "Wardrobe",
         "home": "Home page",
         "navigation": "Navigation on phones"
       },
-      "title": "Layout",
-      "views": {
-        "closet": {
-          "cards": "Cards",
-          "grid": "Grid",
-          "large": "Large pictures",
-          "list": "List",
-          "rail": "Clothes rail"
-        },
-        "home": {
-          "boutique": "Boutique",
-          "cards": "Cards",
-          "magazine": "Magazine",
-          "plan": "Day plan",
-          "stack": "Card stack"
-        },
-        "navigation": {
-          "pill": "Floating bar",
-          "tabs": "Bar at the bottom",
-          "text": "Text menu at the top",
-          "thumb": "Thumb button"
-        }
-      }
+      "reset": "All areas like {design}",
+      "title": "Layout by area"
+    },
+    "color": "Color",
+    "colorWithAccent": "{color}, custom accent",
+    "colors": {
+      "bordeaux": "Bordeaux",
+      "cherry": "Cherry red",
+      "cobalt": "Royal blue",
+      "midnight": "Midnight blue",
+      "original": "Black and white",
+      "sage": "Sage",
+      "sand": "Sand",
+      "sunshine": "Sunshine yellow"
+    },
+    "cornerNames": {
+      "extra": "Very round",
+      "round": "Round",
+      "slight": "Slightly round",
+      "square": "Square"
+    },
+    "corners": "Corners",
+    "description": "Saved to your account and applied right away",
+    "design": "Design",
+    "designHints": {
+      "boutique": "Looks and wardrobe hang on the clothes rail",
+      "compact": "Weather, look and the next days at a glance",
+      "magazine": "One big look, as in a fashion magazine",
+      "stack": "Swipe looks to the right or left",
+      "standard": "The familiar layout with cards and a bar at the bottom"
+    },
+    "designs": {
+      "boutique": "Boutique",
+      "compact": "Compact",
+      "magazine": "Magazine",
+      "stack": "Card stack",
+      "standard": "Standard"
+    },
+    "font": "Font",
+    "fonts": {
+      "book": "Book",
+      "classic": "Classic",
+      "clear": "Clear",
+      "elegant": "Elegant",
+      "fashion": "Fashion",
+      "modern": "Modern",
+      "soft": "Soft"
     },
     "mode": "Mode",
     "modeHint": "The mode is remembered on this device only.",
@@ -211,17 +234,13 @@
       "light": "Light",
       "system": "Automatic"
     },
-    "theme": "Theme",
-    "themes": {
-      "bordeaux": "Bordeaux",
-      "boutique": "Boutique",
-      "compact": "Compact",
-      "magazine": "Magazine",
-      "midnight": "Midnight blue",
-      "original": "Original",
-      "sage": "Sage",
-      "stack": "Card stack"
+    "sample": {
+      "day": "Tuesday",
+      "look": "Warm for work"
     },
+    "style": "Adjust the style",
+    "styleIsIntended": "Color, font and corners are as intended for {design}.",
+    "styleReset": "Style as intended for {design}",
     "title": "Appearance"
   },
   "body": {

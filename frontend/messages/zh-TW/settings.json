@@ -159,50 +159,73 @@
     }
   },
   "appearance": {
-    "accent": "強調色",
-    "accentCustom": "自訂顏色",
-    "accentDefault": "主題預設顏色",
+    "accentCustom": "自訂強調色",
     "accentHint": "必要時會調整亮度，確保文字和按鈕清晰可讀。",
-    "accents": {
-      "berry": "莓果色",
-      "fir": "冷杉綠",
-      "lavender": "薰衣草紫",
-      "mustard": "芥末黃",
-      "petrol": "藍綠色",
-      "terracotta": "陶土色"
-    },
-    "description": "儲存到你的帳戶並立即套用",
-    "layout": {
-      "asTheme": "依照主題（{view}）",
-      "hint": "每個主題都有自己的版面。你可以在此單獨更換某一部分；重新選擇主題會恢復其版面。",
+    "accentRemove": "移除",
+    "areas": {
+      "label": "區域",
+      "like": "與{design}相同",
+      "mixed": "混合",
+      "navigation": {
+        "pill": "懸浮列",
+        "tabs": "底部列",
+        "text": "頂部文字選單",
+        "thumb": "拇指按鈕"
+      },
+      "otherPages": "穿搭、建議和其他頁面",
+      "otherPagesHint": "它們的版面在每種設計中都相同。顏色、字型和圓角同樣適用。",
       "parts": {
         "closet": "衣櫥",
         "home": "首頁",
         "navigation": "手機導覽"
       },
-      "title": "版面",
-      "views": {
-        "closet": {
-          "cards": "卡片",
-          "grid": "網格",
-          "large": "大圖",
-          "list": "清單",
-          "rail": "吊衣桿"
-        },
-        "home": {
-          "boutique": "精品店",
-          "cards": "卡片",
-          "magazine": "雜誌",
-          "plan": "今日計畫",
-          "stack": "卡片堆"
-        },
-        "navigation": {
-          "pill": "懸浮列",
-          "tabs": "底部列",
-          "text": "頂部文字選單",
-          "thumb": "拇指按鈕"
-        }
-      }
+      "reset": "所有區域與{design}相同",
+      "title": "各區域版面"
+    },
+    "color": "顏色",
+    "colorWithAccent": "{color}，自訂強調色",
+    "colors": {
+      "bordeaux": "波爾多紅",
+      "cherry": "櫻桃紅",
+      "cobalt": "皇家藍",
+      "midnight": "午夜藍",
+      "original": "黑白",
+      "sage": "鼠尾草綠",
+      "sand": "沙色",
+      "sunshine": "陽光黃"
+    },
+    "cornerNames": {
+      "extra": "很圓",
+      "round": "圓角",
+      "slight": "略圓",
+      "square": "直角"
+    },
+    "corners": "圓角",
+    "description": "儲存到你的帳戶並立即套用",
+    "design": "設計",
+    "designHints": {
+      "boutique": "造型和衣櫥都掛在吊衣桿上",
+      "compact": "天氣、造型和未來幾天一目了然",
+      "magazine": "像時尚雜誌一樣的大幅造型",
+      "stack": "向右或向左滑動造型",
+      "standard": "熟悉的版面，卡片加底部列"
+    },
+    "designs": {
+      "boutique": "精品店",
+      "compact": "緊湊",
+      "magazine": "雜誌",
+      "stack": "卡片堆",
+      "standard": "標準"
+    },
+    "font": "字型",
+    "fonts": {
+      "book": "書本",
+      "classic": "經典",
+      "clear": "清晰",
+      "elegant": "優雅",
+      "fashion": "時尚",
+      "modern": "現代",
+      "soft": "柔和"
     },
     "mode": "模式",
     "modeHint": "模式只會儲存在此裝置上。",
@@ -211,17 +234,13 @@
       "light": "淺色",
       "system": "自動"
     },
-    "theme": "主題",
-    "themes": {
-      "bordeaux": "波爾多紅",
-      "boutique": "精品店",
-      "compact": "緊湊",
-      "magazine": "雜誌",
-      "midnight": "午夜藍",
-      "original": "原版",
-      "sage": "鼠尾草綠",
-      "stack": "卡片堆"
+    "sample": {
+      "day": "星期二",
+      "look": "溫暖通勤"
     },
+    "style": "調整風格",
+    "styleIsIntended": "顏色、字型和圓角均為{design}的預設。",
+    "styleReset": "恢復{design}的預設風格",
     "title": "外觀"
   },
   "body": {

@@ -112,13 +112,26 @@ function renderPreferenceDefaults(defaults) {
   return ['export const PREFERENCE_DEFAULTS = {', ...entries, '} as const;'];
 }
 
-function renderThemes({ default: defaultTheme, supported, layouts }) {
+function renderChoices(name, { default: defaultChoice, supported }) {
+  if (!supported.includes(defaultChoice)) {
+    throw new Error(`themes.json: default '${defaultChoice}' is not in the supported ${name.toLowerCase()}`);
+  }
+  return [
+    `export const THEME_${name}_CHOICES = ${list(supported)};`,
+    `export const DEFAULT_${name} = ${quote(defaultChoice)} as const;`,
+  ];
+}
+
+function renderThemes({ default: defaultTheme, supported, designs, fonts, corners, layouts }) {
   if (!supported.includes(defaultTheme)) {
     throw new Error(`themes.json: default '${defaultTheme}' is not in supported`);
   }
   return [
     `export const SUPPORTED_THEMES = ${list(supported)};`,
     `export const DEFAULT_THEME = ${quote(defaultTheme)} as const;`,
+    ...renderChoices('DESIGN', designs),
+    ...renderChoices('FONT', fonts),
+    ...renderChoices('CORNERS', corners),
     'export const THEME_LAYOUTS = {',
     ...Object.entries(layouts).map(([part, views]) => `  ${key(part)}: ${list(views)},`),
     '} as const;',

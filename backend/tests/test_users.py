@@ -4,7 +4,7 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User
-from app.utils.theme import DEFAULT_THEME, SUPPORTED_THEMES, THEME_LAYOUTS
+from app.utils.theme import DEFAULT_THEME, THEME_CHOICES, THEME_LAYOUTS
 
 
 class TestUserMe:
@@ -279,19 +279,35 @@ class TestUserAppearance:
 
         assert data["color_theme"] == DEFAULT_THEME
         assert data["accent_color"] is None
+        assert data["theme_design"] == "standard"
+        assert data["theme_font"] == "clear"
+        assert data["theme_corners"] == "slight"
 
     @pytest.mark.asyncio
-    @pytest.mark.parametrize("theme", SUPPORTED_THEMES)
-    async def test_every_supported_theme_is_stored(
-        self, client: AsyncClient, auth_headers, theme: str
+    async def test_a_new_design_keeps_the_style(self, client: AsyncClient, auth_headers):
+        style = {"color_theme": "sage", "theme_font": "book", "theme_corners": "extra"}
+        await client.patch("/api/v1/users/me", json=style, headers=auth_headers)
+
+        response = await client.patch(
+            "/api/v1/users/me", json={"theme_design": "boutique"}, headers=auth_headers
+        )
+        assert style.items() <= response.json().items()
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("field", "choice"),
+        [(field, choice) for field, choices in THEME_CHOICES.items() for choice in choices],
+    )
+    async def test_every_supported_choice_is_stored(
+        self, client: AsyncClient, auth_headers, field: str, choice: str
     ):
         response = await client.patch(
-            "/api/v1/users/me", json={"color_theme": theme}, headers=auth_headers
+            "/api/v1/users/me", json={field: choice}, headers=auth_headers
         )
         assert response.status_code == 200
 
         data = (await client.get("/api/v1/users/me", headers=auth_headers)).json()
-        assert data["color_theme"] == theme
+        assert data[field] == choice
 
     @pytest.mark.asyncio
     async def test_accent_is_stored_and_null_clears_it(self, client: AsyncClient, auth_headers):
@@ -314,7 +330,7 @@ class TestUserAppearance:
         assert response.json()["theme_layout"] == {part: view}
 
     @pytest.mark.asyncio
-    async def test_null_returns_to_the_views_of_the_theme(self, client: AsyncClient, auth_headers):
+    async def test_null_returns_to_the_views_of_the_design(self, client: AsyncClient, auth_headers):
         for layout in ({"home": "plan", "closet": None, "navigation": "pill"}, None):
             await client.patch(
                 "/api/v1/users/me", json={"theme_layout": layout}, headers=auth_headers
@@ -341,6 +357,9 @@ class TestUserAppearance:
             {"color_theme": "neon"},
             {"color_theme": "Sage"},
             {"color_theme": None},
+            {"theme_design": "original"},
+            {"theme_font": "comic"},
+            {"theme_corners": None},
             {"theme_layout": {"home": "neon"}},
             {"theme_layout": {"closet": "magazine"}},
             {"theme_layout": {"sidebar": "tabs"}},

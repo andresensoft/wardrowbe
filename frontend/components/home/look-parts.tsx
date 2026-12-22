@@ -55,7 +55,7 @@ export function LookBoard({ look, className, large }: { look: Outfit; className?
         <div
           key={item.id}
           className={cn(
-            'relative min-h-0 overflow-hidden bg-white',
+            'relative min-h-0 overflow-hidden rounded-md bg-white',
             index === 0 && items.length > 1 && items.length % 2 === 1 && 'row-span-2'
           )}
         >

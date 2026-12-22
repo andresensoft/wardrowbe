@@ -48,7 +48,7 @@ module.exports = {
     },
     extend: {
       fontFamily: {
-        sans: ['var(--font-inter)', ...SYSTEM_FONTS],
+        sans: ['var(--font-body)', ...SYSTEM_FONTS],
         heading: ['var(--font-heading)', ...SYSTEM_FONTS],
       },
       colors: {
@@ -88,6 +88,8 @@ module.exports = {
         },
       },
       borderRadius: {
+        // For floating controls: a pill with very round corners, a box with square ones.
+        control: 'calc(var(--radius) * 1.4)',
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',

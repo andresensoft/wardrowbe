@@ -1,6 +1,18 @@
 {
   "default": "original",
-  "supported": ["original", "bordeaux", "sage", "midnight", "magazine", "boutique", "stack", "compact"],
+  "supported": ["original", "bordeaux", "sage", "midnight", "cherry", "sand", "sunshine", "cobalt"],
+  "designs": {
+    "default": "standard",
+    "supported": ["standard", "magazine", "boutique", "stack", "compact"]
+  },
+  "fonts": {
+    "default": "clear",
+    "supported": ["clear", "modern", "soft", "classic", "elegant", "fashion", "book"]
+  },
+  "corners": {
+    "default": "slight",
+    "supported": ["square", "slight", "round", "extra"]
+  },
   "layouts": {
     "home": ["cards", "magazine", "boutique", "stack", "plan"],
     "closet": ["cards", "large", "rail", "grid", "list"],

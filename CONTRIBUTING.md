@@ -207,19 +207,25 @@ Adding a language: add its code to `backend/app/data/locales.json`, run
 `cd frontend && npm run vocab:gen`, add its entry to `LOCALE_METADATA` in
 `frontend/lib/i18n/locales.ts` (tsc fails until you do), and create `frontend/messages/<locale>/`.
 
-### Colour themes
+### Appearance
 
-Theme ids live in `backend/app/data/themes.json`. To add a theme, add its id there, run
-`cd frontend && npm run vocab:gen`, add a light and a dark block to `frontend/app/themes.css`, its
-layout to `LAYOUT_OF_THEME` in `frontend/lib/themes.ts` and its name under `settings.appearance.themes` in every locale. `frontend/tests/themes.test.ts` fails when a
-variable is missing or a text colour is too faint. Components should use the semantic Tailwind
-colours (`bg-card`, `text-primary` and so on) so that every theme reaches them.
+The appearance is made of independent choices: a design (layout and handling), a colour theme, a font
+style and the corners. Their ids live in `backend/app/data/themes.json`; after a change there, run
+`cd frontend && npm run vocab:gen`. Names go under `settings.appearance` in every locale.
 
-A layout picks one view each for the home page (`frontend/components/home/`), the wardrobe
+- **Colour theme** (`supported`): add a light and a dark block to `frontend/app/themes.css`.
+  `frontend/tests/themes.test.ts` fails when a variable is missing or a text colour is too faint.
+- **Font style** and **corners**: add a block to the same file.
+- **Design**: add its views to `LAYOUT_OF_DESIGN` and the style it was drawn with to `STYLE_OF_DESIGN`
+  in `frontend/lib/themes.ts`.
+
+Components should use the semantic Tailwind classes (`bg-card`, `text-primary`, `rounded-lg`,
+`font-heading` and so on) so that every combination reaches them.
+
+A design picks one view each for the home page (`frontend/components/home/`), the wardrobe
 (`frontend/components/closet/`) and the navigation on phones (`frontend/components/mobile-nav.tsx`),
-and a user can swap any of the three. To add a view, add its id under `layouts` in `themes.json`, run
-`npm run vocab:gen`, and let the type checker name the map it is missing from. Its label goes under
-`settings.appearance.layout.views` in every locale.
+and a user can swap any of the three. To add a view, add its id under `layouts` in `themes.json` and
+let the type checker name the maps it is missing from.
 
 ### Garment vocabulary
 

@@ -159,70 +159,89 @@
     }
   },
   "appearance": {
-    "accent": "Akzentfarbe",
-    "accentCustom": "Eigene Farbe",
-    "accentDefault": "Standard des Themes",
+    "accentCustom": "Eigene Akzentfarbe",
     "accentHint": "Die Helligkeit wird bei Bedarf angepasst, damit Text und Buttons lesbar bleiben.",
-    "accents": {
-      "berry": "Beere",
-      "fir": "Tannengrün",
-      "lavender": "Lavendel",
-      "mustard": "Senf",
-      "petrol": "Petrol",
-      "terracotta": "Terrakotta"
-    },
-    "description": "Wird in deinem Konto gespeichert und sofort angewendet",
-    "layout": {
-      "asTheme": "Wie im Theme ({view})",
-      "hint": "Jedes Theme bringt seinen eigenen Aufbau mit. Hier kannst du einzelne Teile austauschen. Wenn du ein Theme antippst, gilt wieder dessen Aufbau.",
+    "accentRemove": "Entfernen",
+    "areas": {
+      "label": "Bereiche",
+      "like": "Wie {design}",
+      "mixed": "Gemischt",
+      "navigation": {
+        "pill": "Schwebende Leiste",
+        "tabs": "Leiste unten",
+        "text": "Textmenü oben",
+        "thumb": "Daumenknopf"
+      },
+      "otherPages": "Outfits, Vorschläge und übrige Seiten",
+      "otherPagesHint": "Der Aufbau ist in jedem Design gleich. Farbe, Schrift und Ecken gelten auch dort.",
       "parts": {
         "closet": "Kleiderschrank",
         "home": "Startseite",
         "navigation": "Navigation am Handy"
       },
-      "title": "Aufbau",
-      "views": {
-        "closet": {
-          "cards": "Karten",
-          "grid": "Raster",
-          "large": "Große Bilder",
-          "list": "Liste",
-          "rail": "Kleiderstange"
-        },
-        "home": {
-          "boutique": "Boutique",
-          "cards": "Karten",
-          "magazine": "Magazin",
-          "plan": "Tagesplan",
-          "stack": "Kartenstapel"
-        },
-        "navigation": {
-          "pill": "Schwebende Leiste",
-          "tabs": "Leiste unten",
-          "text": "Textmenü oben",
-          "thumb": "Daumenknopf"
-        }
-      }
+      "reset": "Alle Bereiche wie {design}",
+      "title": "Aufbau je Bereich"
     },
-    "mode": "Modus",
-    "modeHint": "Der Modus wird nur auf diesem Gerät gemerkt.",
+    "color": "Farbe",
+    "colorWithAccent": "{color}, eigener Akzent",
+    "colors": {
+      "bordeaux": "Bordeaux",
+      "cherry": "Kirschrot",
+      "cobalt": "Königsblau",
+      "midnight": "Nachtblau",
+      "original": "Schwarzweiß",
+      "sage": "Salbei",
+      "sand": "Sand",
+      "sunshine": "Sonnengelb"
+    },
+    "cornerNames": {
+      "extra": "Sehr rund",
+      "round": "Rund",
+      "slight": "Leicht rund",
+      "square": "Eckig"
+    },
+    "corners": "Ecken",
+    "description": "Wird in deinem Konto gespeichert und sofort angewendet",
+    "design": "Design",
+    "designHints": {
+      "boutique": "Looks und Schrank hängen an der Kleiderstange",
+      "compact": "Wetter, Look und nächste Tage auf einen Blick",
+      "magazine": "Ein großer Look wie in der Modezeitschrift",
+      "stack": "Looks nach rechts oder links wischen",
+      "standard": "Vertrauter Aufbau mit Karten und Leiste unten"
+    },
+    "designs": {
+      "boutique": "Boutique",
+      "compact": "Kompakt",
+      "magazine": "Magazin",
+      "stack": "Kartenstapel",
+      "standard": "Standard"
+    },
+    "font": "Schrift",
+    "fonts": {
+      "book": "Buch",
+      "classic": "Klassisch",
+      "clear": "Klar",
+      "elegant": "Elegant",
+      "fashion": "Mode",
+      "modern": "Modern",
+      "soft": "Weich"
+    },
+    "mode": "Helligkeit",
+    "modeHint": "Gilt nur auf diesem Gerät.",
     "modes": {
       "dark": "Dunkel",
       "light": "Hell",
       "system": "Automatisch"
     },
-    "theme": "Theme",
-    "themes": {
-      "bordeaux": "Bordeaux",
-      "boutique": "Boutique",
-      "compact": "Kompakt",
-      "magazine": "Magazin",
-      "midnight": "Nachtblau",
-      "original": "Original",
-      "sage": "Salbei",
-      "stack": "Kartenstapel"
+    "sample": {
+      "day": "Dienstag",
+      "look": "Warm ins Büro"
     },
-    "title": "Design"
+    "style": "Stil anpassen",
+    "styleIsIntended": "Farbe, Schrift und Ecken sind so, wie sie für {design} vorgesehen sind.",
+    "styleReset": "Stil wie für {design} vorgesehen",
+    "title": "Aussehen"
   },
   "body": {
     "bodyLabel": "Körper",

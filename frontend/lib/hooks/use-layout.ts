@@ -17,7 +17,7 @@ export function useLayout(): Layout {
   const { data: profile } = useUserProfile();
   return resolveLayout(
     profile
-      ? toAppearance(profile.color_theme, profile.accent_color, profile.theme_layout)
+      ? toAppearance(profile)
       : parseAppearance(readAppearanceCookie()),
   );
 }

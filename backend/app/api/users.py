@@ -13,9 +13,9 @@ from app.utils.locale import SUPPORTED_LOCALES, is_supported_locale
 from app.utils.numbers import is_finite_number
 from app.utils.theme import (
     ACCENT_COLOR_PATTERN,
-    SUPPORTED_THEMES,
+    THEME_CHOICES,
+    is_supported_choice,
     is_supported_layout,
-    is_supported_theme,
 )
 from app.utils.timezone import is_valid_timezone
 
@@ -27,7 +27,7 @@ class OnboardingCompleteResponse(BaseModel):
 
 
 class ThemeLayout(BaseModel):
-    """The views the user picked over those of the theme; null keeps the theme's."""
+    """The views the user picked over those of the design; null keeps the design's."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -52,6 +52,9 @@ class UserProfileResponse(BaseModel):
     locale: str
     color_theme: str
     accent_color: str | None = None
+    theme_design: str
+    theme_font: str
+    theme_corners: str
     theme_layout: dict[str, str | None] | None = None
     location_lat: float | None = None
     location_lon: float | None = None
@@ -74,6 +77,9 @@ class UserProfileUpdate(BaseModel):
     locale: str | None = None
     color_theme: str | None = None
     accent_color: str | None = Field(default=None, pattern=ACCENT_COLOR_PATTERN)
+    theme_design: str | None = None
+    theme_font: str | None = None
+    theme_corners: str | None = None
     theme_layout: ThemeLayout | None = None
     location_lat: Latitude | None = None
     location_lon: Longitude | None = None
@@ -118,12 +124,13 @@ async def update_profile(
             f"locale must be one of: {', '.join(SUPPORTED_LOCALES)}",
         )
 
-    if "color_theme" in update_data and not is_supported_theme(update_data["color_theme"]):
-        raise CodedHTTPException(
-            status.HTTP_422_UNPROCESSABLE_ENTITY,
-            "UNSUPPORTED_THEME",
-            f"color_theme must be one of: {', '.join(SUPPORTED_THEMES)}",
-        )
+    for field, choices in THEME_CHOICES.items():
+        if field in update_data and not is_supported_choice(field, update_data[field]):
+            raise CodedHTTPException(
+                status.HTTP_422_UNPROCESSABLE_ENTITY,
+                "UNSUPPORTED_THEME",
+                f"{field} must be one of: {', '.join(choices)}",
+            )
 
     # The settings page resends the stored timezone with every location save, so a
     # zone stored before validation existed must not block that save.
@@ -169,6 +176,9 @@ def _user_response(user: User) -> UserProfileResponse:
         locale=user.locale,
         color_theme=user.color_theme,
         accent_color=user.accent_color,
+        theme_design=user.theme_design,
+        theme_font=user.theme_font,
+        theme_corners=user.theme_corners,
         theme_layout=user.theme_layout,
         location_lat=float(user.location_lat) if user.location_lat is not None else None,
         location_lon=float(user.location_lon) if user.location_lon is not None else None,

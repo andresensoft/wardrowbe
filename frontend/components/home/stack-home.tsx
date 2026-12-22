@@ -39,7 +39,7 @@ function LookCard({ look, today, depth, offset, isDragging, ...handlers }: {
       {...handlers}
       aria-hidden={!isTop}
       className={cn(
-        'absolute inset-0 flex origin-bottom select-none flex-col overflow-hidden rounded-[calc(var(--radius)+8px)] border bg-card p-4 text-card-foreground shadow-xl',
+        'absolute inset-0 flex origin-bottom select-none flex-col overflow-hidden rounded-[calc(var(--radius)*1.25)] border bg-card p-4 text-card-foreground shadow-xl',
         isTop && 'cursor-grab touch-pan-y active:cursor-grabbing',
         !isDragging && 'transition-transform duration-200 motion-reduce:transition-none'
       )}
@@ -158,7 +158,7 @@ export function StackHome({ looks }: { looks: HomeLooks }) {
           onClick={() => answer(false)}
           aria-label={t('notToday')}
           title={t('notToday')}
-          className="flex h-16 w-16 items-center justify-center rounded-full bg-card shadow-md"
+          className="flex h-16 w-16 items-center justify-center rounded-control bg-card shadow-md"
         >
           <X className="h-7 w-7" aria-hidden="true" />
         </button>
@@ -167,7 +167,7 @@ export function StackHome({ looks }: { looks: HomeLooks }) {
           onClick={() => answer(true)}
           aria-label={t('wear')}
           title={t('wear')}
-          className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md"
+          className="flex h-16 w-16 items-center justify-center rounded-control bg-primary text-primary-foreground shadow-md"
         >
           <Check className="h-7 w-7" aria-hidden="true" />
         </button>

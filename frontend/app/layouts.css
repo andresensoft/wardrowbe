@@ -1,4 +1,4 @@
-/* Materials of the optional layouts (see LAYOUT_OF_THEME in lib/themes.ts). */
+/* Materials of the optional layouts (see LAYOUT_OF_DESIGN in lib/themes.ts). */
 
 .brass-rail {
   height: 7px;
@@ -54,4 +54,15 @@
   mix-blend-mode: normal;
   -webkit-mask-image: none;
   mask-image: none;
+}
+
+/* The large picture of the magazine layout runs to the edges, and moves in as the corners get rounder. */
+.magazine-frame {
+  margin-inline: min(calc(var(--radius) * 1.4), 1rem);
+  border-radius: var(--radius);
+}
+
+.magazine-tiles {
+  gap: max(3px, calc(var(--radius) * 0.6));
+  padding-inline: calc(var(--radius) * 0.8);
 }

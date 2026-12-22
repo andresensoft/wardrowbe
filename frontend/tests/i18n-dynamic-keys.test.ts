@@ -4,7 +4,15 @@ import { describe, expect, it } from 'vitest';
 import { OCCASION_VALUES } from '@/lib/generated/garment-vocabulary';
 import { CLOTHING_COLORS, CLOTHING_SUBTYPES, CLOTHING_TYPES, OUTFIT_STATUSES } from '@/lib/types';
 import { GARMENT_GROUPS } from '@/lib/garment-groups';
-import { ACCENT_PRESETS, LAYOUT_PARTS, MODES, SUPPORTED_THEMES, THEME_LAYOUTS } from '@/lib/themes';
+import {
+  LAYOUT_PARTS,
+  MODES,
+  SUPPORTED_THEMES,
+  THEME_CORNERS_CHOICES,
+  THEME_DESIGN_CHOICES,
+  THEME_FONT_CHOICES,
+  THEME_LAYOUTS,
+} from '@/lib/themes';
 import { SUPPORTED_LOCALES } from '@/lib/i18n/locales';
 
 // scripts/i18n-keys.mjs resolves t('literal') call sites, but several components build the key at
@@ -61,15 +69,15 @@ const DYNAMIC_KEYS: Array<[string, readonly string[]]> = [
   ['notifications.days', NOTIFICATION_DAYS],
   ['outfits.calendar.weekDays', CALENDAR_WEEKDAYS],
   ['wardrobe.sort', WARDROBE_SORTS],
-  ['settings.appearance.themes', SUPPORTED_THEMES],
+  ['settings.appearance.designs', THEME_DESIGN_CHOICES],
+  ['settings.appearance.designHints', THEME_DESIGN_CHOICES],
+  ['settings.appearance.colors', SUPPORTED_THEMES],
+  ['settings.appearance.fonts', THEME_FONT_CHOICES],
+  ['settings.appearance.cornerNames', THEME_CORNERS_CHOICES],
   ['settings.appearance.modes', MODES],
-  ['settings.appearance.layout.parts', LAYOUT_PARTS],
-  ...LAYOUT_PARTS.map((part): [string, readonly string[]] => [
-    `settings.appearance.layout.views.${part}`,
-    THEME_LAYOUTS[part],
-  ]),
+  ['settings.appearance.areas.parts', LAYOUT_PARTS],
+  ['settings.appearance.areas.navigation', THEME_LAYOUTS.navigation],
   ['wardrobe.groups', GARMENT_GROUPS],
-  ['settings.appearance.accents', ACCENT_PRESETS.map((preset) => preset.name)],
   ['settings.body.fields', BODY_FIELDS],
   ['settings.body.sizePlaceholders', SIZE_FIELDS],
 ];

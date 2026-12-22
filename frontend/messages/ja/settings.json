@@ -159,50 +159,73 @@
     }
   },
   "appearance": {
-    "accent": "アクセントカラー",
-    "accentCustom": "カスタムカラー",
-    "accentDefault": "テーマの標準色",
+    "accentCustom": "カスタムアクセントカラー",
     "accentHint": "文字やボタンが読みやすいように、必要に応じて明るさを調整します。",
-    "accents": {
-      "berry": "ベリー",
-      "fir": "モミグリーン",
-      "lavender": "ラベンダー",
-      "mustard": "マスタード",
-      "petrol": "ティール",
-      "terracotta": "テラコッタ"
-    },
-    "description": "アカウントに保存され、すぐに反映されます",
-    "layout": {
-      "asTheme": "テーマに合わせる（{view}）",
-      "hint": "テーマごとに独自のレイアウトがあります。ここで一部だけ変更できます。テーマを選び直すと元に戻ります。",
+    "accentRemove": "削除",
+    "areas": {
+      "label": "エリア",
+      "like": "{design}と同じ",
+      "mixed": "ミックス",
+      "navigation": {
+        "pill": "フローティングバー",
+        "tabs": "下部バー",
+        "text": "上部テキストメニュー",
+        "thumb": "親指ボタン"
+      },
+      "otherPages": "コーデ、提案、その他のページ",
+      "otherPagesHint": "レイアウトはどのデザインでも同じです。カラー、フォント、角はここにも反映されます。",
       "parts": {
         "closet": "クローゼット",
         "home": "ホーム",
         "navigation": "スマホのナビゲーション"
       },
-      "title": "レイアウト",
-      "views": {
-        "closet": {
-          "cards": "カード",
-          "grid": "グリッド",
-          "large": "大きな写真",
-          "list": "リスト",
-          "rail": "ハンガーラック"
-        },
-        "home": {
-          "boutique": "ブティック",
-          "cards": "カード",
-          "magazine": "マガジン",
-          "plan": "一日のプラン",
-          "stack": "カードスタック"
-        },
-        "navigation": {
-          "pill": "フローティングバー",
-          "tabs": "下部バー",
-          "text": "上部テキストメニュー",
-          "thumb": "親指ボタン"
-        }
-      }
+      "reset": "すべてのエリアを{design}に合わせる",
+      "title": "エリアごとのレイアウト"
+    },
+    "color": "カラー",
+    "colorWithAccent": "{color}・カスタムアクセント",
+    "colors": {
+      "bordeaux": "ボルドー",
+      "cherry": "チェリーレッド",
+      "cobalt": "ロイヤルブルー",
+      "midnight": "ミッドナイトブルー",
+      "original": "モノクロ",
+      "sage": "セージ",
+      "sand": "サンド",
+      "sunshine": "サンイエロー"
+    },
+    "cornerNames": {
+      "extra": "とても丸い",
+      "round": "丸い",
+      "slight": "少し丸い",
+      "square": "四角"
+    },
+    "corners": "角",
+    "description": "アカウントに保存され、すぐに反映されます",
+    "design": "デザイン",
+    "designHints": {
+      "boutique": "コーデもクローゼットもハンガーラックに",
+      "compact": "天気、コーデ、数日先までひと目で",
+      "magazine": "ファッション誌のような大きなコーデ",
+      "stack": "コーデを左右にスワイプ",
+      "standard": "カードと下部バーのおなじみのレイアウト"
+    },
+    "designs": {
+      "boutique": "ブティック",
+      "compact": "コンパクト",
+      "magazine": "マガジン",
+      "stack": "カードスタック",
+      "standard": "スタンダード"
+    },
+    "font": "フォント",
+    "fonts": {
+      "book": "ブック",
+      "classic": "クラシック",
+      "clear": "クリア",
+      "elegant": "エレガント",
+      "fashion": "モード",
+      "modern": "モダン",
+      "soft": "ソフト"
     },
     "mode": "モード",
     "modeHint": "モードはこの端末にのみ保存されます。",
@@ -211,17 +234,13 @@
       "light": "ライト",
       "system": "自動"
     },
-    "theme": "テーマ",
-    "themes": {
-      "bordeaux": "ボルドー",
-      "boutique": "ブティック",
-      "compact": "コンパクト",
-      "magazine": "マガジン",
-      "midnight": "ミッドナイトブルー",
-      "original": "オリジナル",
-      "sage": "セージ",
-      "stack": "カードスタック"
+    "sample": {
+      "day": "火曜日",
+      "look": "暖かい通勤コーデ"
     },
+    "style": "スタイルを調整",
+    "styleIsIntended": "カラー、フォント、角は{design}の標準のままです。",
+    "styleReset": "{design}の標準スタイルに戻す",
     "title": "外観"
   },
   "body": {

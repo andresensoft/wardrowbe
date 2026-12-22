@@ -12,7 +12,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.database import Base
 from app.models.family import FamilyRole
 from app.utils.locale import DEFAULT_LOCALE
-from app.utils.theme import DEFAULT_THEME
+from app.utils.theme import DEFAULT_CORNERS, DEFAULT_DESIGN, DEFAULT_FONT, DEFAULT_THEME
 
 if TYPE_CHECKING:
     from app.models.family import Family
@@ -51,9 +51,18 @@ class User(Base):
     color_theme: Mapped[str] = mapped_column(
         String(30), default=DEFAULT_THEME, server_default=DEFAULT_THEME, nullable=False
     )
-    # NULL means the theme's own accent.
+    theme_design: Mapped[str] = mapped_column(
+        String(30), default=DEFAULT_DESIGN, server_default=DEFAULT_DESIGN, nullable=False
+    )
+    theme_font: Mapped[str] = mapped_column(
+        String(30), default=DEFAULT_FONT, server_default=DEFAULT_FONT, nullable=False
+    )
+    theme_corners: Mapped[str] = mapped_column(
+        String(30), default=DEFAULT_CORNERS, server_default=DEFAULT_CORNERS, nullable=False
+    )
+    # NULL means the colour theme's own accent.
     accent_color: Mapped[str | None] = mapped_column(String(7))
-    # Home, closet and navigation views picked over the theme's own; NULL means none.
+    # Home, closet and navigation views picked over the design's own; NULL means none.
     theme_layout: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
     # Names of the plugins this user switched off.
     disabled_plugins: Mapped[list[str]] = mapped_column(

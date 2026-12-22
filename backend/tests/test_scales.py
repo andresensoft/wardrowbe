@@ -34,7 +34,14 @@ from app.utils.scales import (
     rating_to_signed,
     rating_to_unit,
 )
-from app.utils.theme import DEFAULT_THEME, SUPPORTED_THEMES
+from app.utils.theme import (
+    DEFAULT_CORNERS,
+    DEFAULT_DESIGN,
+    DEFAULT_FONT,
+    DEFAULT_THEME,
+    SUPPORTED_THEMES,
+    THEME_CHOICES,
+)
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "app" / "data"
 
@@ -53,6 +60,9 @@ def test_themes_come_from_the_shared_file():
     assert SUPPORTED_THEMES == tuple(data["supported"])
     assert DEFAULT_THEME == data["default"]
     assert DEFAULT_THEME in SUPPORTED_THEMES
+    assert DEFAULT_DESIGN in THEME_CHOICES["theme_design"]
+    assert DEFAULT_FONT in THEME_CHOICES["theme_font"]
+    assert DEFAULT_CORNERS in THEME_CHOICES["theme_corners"]
 
 
 def test_scale_ranges_are_ordered():

@@ -68,7 +68,7 @@ function TextNav({ entries }: { entries: NavEntry[] }) {
 
 function PillNav({ entries }: { entries: NavEntry[] }) {
   return (
-    <nav className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 gap-1 rounded-full bg-foreground p-1 text-background shadow-lg lg:hidden">
+    <nav className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 gap-1 rounded-control bg-foreground p-1 text-background shadow-lg lg:hidden">
       {entries.map((item) => (
         <Link
           key={item.href}
@@ -77,7 +77,7 @@ function PillNav({ entries }: { entries: NavEntry[] }) {
           aria-label={item.name}
           title={item.name}
           className={cn(
-            'flex h-12 w-14 items-center justify-center rounded-full',
+            'flex h-12 w-14 items-center justify-center rounded-lg',
             item.isActive && 'bg-primary text-primary-foreground'
           )}
         >
@@ -122,7 +122,7 @@ function ThumbNav({ entries }: { entries: NavEntry[] }) {
               aria-current={current(item)}
               onClick={() => setOpen(false)}
               className={cn(
-                'flex min-h-12 items-center gap-3 rounded-full px-5 font-medium shadow-lg',
+                'flex min-h-12 items-center gap-3 rounded-control px-5 font-medium shadow-lg',
                 item.isActive ? 'bg-primary text-primary-foreground' : 'bg-foreground text-background'
               )}
             >
@@ -135,7 +135,7 @@ function ThumbNav({ entries }: { entries: NavEntry[] }) {
           onClick={() => setOpen((isOpen) => !isOpen)}
           aria-expanded={open}
           aria-label={open ? t('closeMenu') : t('openMenu')}
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-foreground text-background shadow-lg"
+          className="flex h-14 w-14 items-center justify-center rounded-control bg-foreground text-background shadow-lg"
         >
           {open ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
         </button>

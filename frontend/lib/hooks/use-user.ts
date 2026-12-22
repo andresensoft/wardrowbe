@@ -6,7 +6,7 @@ import { useSession } from 'next-auth/react';
 import { api } from '@/lib/api';
 import { useSetTokenIfAvailable, applySessionToken } from '@/lib/hooks/use-session-token';
 import { getTodayDateStringInTimezone, resolveTimezone } from '@/lib/utils';
-import type { Layout } from '@/lib/themes';
+import type { Corners, Design, FontStyle, Layout } from '@/lib/themes';
 import { queryKeys } from '@/lib/hooks/query-keys';
 import { readLocaleCookie } from '@/lib/i18n/locales';
 
@@ -19,6 +19,9 @@ export interface UserProfile {
   locale: string;
   color_theme: string;
   accent_color?: string | null;
+  theme_design?: Design;
+  theme_font?: FontStyle;
+  theme_corners?: Corners;
   theme_layout?: Partial<Layout> | null;
   location_lat?: number;
   location_lon?: number;
@@ -35,6 +38,9 @@ export interface UserProfileUpdate {
   locale?: string;
   color_theme?: string;
   accent_color?: string | null;
+  theme_design?: Design;
+  theme_font?: FontStyle;
+  theme_corners?: Corners;
   theme_layout?: Partial<Layout> | null;
   location_lat?: number;
   location_lon?: number;

@@ -19,7 +19,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { usePreferences, useUpdatePreferences, useResetPreferences, useTestAIEndpoint } from '@/lib/hooks/use-preferences';
 import { useUserProfile, useUpdateUserProfile } from '@/lib/hooks/use-user';
-import { AppearanceSettings } from '@/components/appearance-settings';
+import { AppearanceLink } from '@/components/appearance-link';
 import { useAiUiEnabled } from '@/lib/hooks/use-features';
 import {
   getNetworkLocationUrl,
@@ -587,7 +587,7 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
-        <AppearanceSettings />
+        <AppearanceLink />
 
         {/* Location Section */}
         <Card>

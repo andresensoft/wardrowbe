@@ -1,45 +1,69 @@
-import { DEFAULT_THEME, SUPPORTED_THEMES, THEME_LAYOUTS } from '@/lib/generated/themes';
+import {
+  DEFAULT_CORNERS,
+  DEFAULT_DESIGN,
+  DEFAULT_FONT,
+  DEFAULT_THEME,
+  SUPPORTED_THEMES,
+  THEME_CORNERS_CHOICES,
+  THEME_DESIGN_CHOICES,
+  THEME_FONT_CHOICES,
+  THEME_LAYOUTS,
+} from '@/lib/generated/themes';
 
-export { DEFAULT_THEME, SUPPORTED_THEMES, THEME_LAYOUTS };
+export { SUPPORTED_THEMES, THEME_CORNERS_CHOICES, THEME_DESIGN_CHOICES, THEME_FONT_CHOICES, THEME_LAYOUTS };
 
 export type ColorTheme = (typeof SUPPORTED_THEMES)[number];
+export type Design = (typeof THEME_DESIGN_CHOICES)[number];
+export type FontStyle = (typeof THEME_FONT_CHOICES)[number];
+export type Corners = (typeof THEME_CORNERS_CHOICES)[number];
 
 export type LayoutPart = keyof typeof THEME_LAYOUTS;
 export type Layout = { [Part in LayoutPart]: (typeof THEME_LAYOUTS)[Part][number] };
 
 export const LAYOUT_PARTS = Object.keys(THEME_LAYOUTS) as LayoutPart[];
 
-const CLASSIC: Layout = { home: 'cards', closet: 'cards', navigation: 'tabs' };
-
-/** The views each theme comes with. A user can swap any of them. */
-export const LAYOUT_OF_THEME: Record<ColorTheme, Layout> = {
-  original: CLASSIC,
-  bordeaux: CLASSIC,
-  sage: CLASSIC,
-  midnight: CLASSIC,
+/** The views each design comes with. A user can swap any of them. */
+export const LAYOUT_OF_DESIGN: Record<Design, Layout> = {
+  standard: { home: 'cards', closet: 'cards', navigation: 'tabs' },
   magazine: { home: 'magazine', closet: 'large', navigation: 'text' },
   boutique: { home: 'boutique', closet: 'rail', navigation: 'pill' },
   stack: { home: 'stack', closet: 'grid', navigation: 'thumb' },
   compact: { home: 'plan', closet: 'list', navigation: 'tabs' },
 };
 
+export interface Style {
+  color: ColorTheme;
+  font: FontStyle;
+  corners: Corners;
+}
+
+/** The style each design was drawn with. Only a suggestion: a new design keeps the style in use. */
+export const STYLE_OF_DESIGN: Record<Design, Style> = {
+  standard: { color: 'original', font: 'clear', corners: 'slight' },
+  magazine: { color: 'cherry', font: 'fashion', corners: 'square' },
+  boutique: { color: 'sand', font: 'elegant', corners: 'slight' },
+  stack: { color: 'sunshine', font: 'soft', corners: 'extra' },
+  compact: { color: 'cobalt', font: 'clear', corners: 'round' },
+};
+
 export const MODES = ['light', 'dark', 'system'] as const;
 
-export const ACCENT_PRESETS = [
-  { name: 'berry', hex: '#b0306a' },
-  { name: 'terracotta', hex: '#b9532f' },
-  { name: 'mustard', hex: '#d9a514' },
-  { name: 'fir', hex: '#2f7a55' },
-  { name: 'petrol', hex: '#1f7f8c' },
-  { name: 'lavender', hex: '#8b74c9' },
-] as const;
-
-export interface Appearance {
-  theme: ColorTheme;
-  /** Lowercase #rrggbb, or null for the theme's own accent. */
+export interface Appearance extends Style {
+  design: Design;
+  /** Lowercase #rrggbb, or null for the accent of the colour theme. */
   accent: string | null;
-  /** The views picked over the theme's own. */
+  /** The views picked over the design's own. */
   layout: Partial<Layout>;
+}
+
+/** The fields of the profile that hold the appearance. */
+export interface StoredAppearance {
+  color_theme?: unknown;
+  accent_color?: unknown;
+  theme_design?: unknown;
+  theme_font?: unknown;
+  theme_corners?: unknown;
+  theme_layout?: unknown;
 }
 
 export const APPEARANCE_COOKIE = 'WARDROWBE_APPEARANCE';
@@ -47,14 +71,21 @@ const APPEARANCE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/;
 
+function oneOf<T extends string>(choices: readonly T[], value: unknown, fallback: T): T {
+  return choices.find((choice) => choice === value) ?? fallback;
+}
+
 // Unknown values fall back to the default because the cookie is editable and the backend may be
 // older or newer than this frontend.
-export function toAppearance(theme: unknown, accent: unknown, layout?: unknown): Appearance {
-  const hex = typeof accent === 'string' ? accent.toLowerCase() : '';
+export function toAppearance(stored: StoredAppearance = {}): Appearance {
+  const hex = typeof stored.accent_color === 'string' ? stored.accent_color.toLowerCase() : '';
   return {
-    theme: SUPPORTED_THEMES.find((id) => id === theme) ?? DEFAULT_THEME,
+    design: oneOf(THEME_DESIGN_CHOICES, stored.theme_design, DEFAULT_DESIGN),
+    color: oneOf(SUPPORTED_THEMES, stored.color_theme, DEFAULT_THEME),
+    font: oneOf(THEME_FONT_CHOICES, stored.theme_font, DEFAULT_FONT),
+    corners: oneOf(THEME_CORNERS_CHOICES, stored.theme_corners, DEFAULT_CORNERS),
     accent: HEX_COLOR.test(hex) ? hex : null,
-    layout: toLayoutChoice(layout),
+    layout: toLayoutChoice(stored.theme_layout),
   };
 }
 
@@ -69,25 +100,27 @@ function toLayoutChoice(value: unknown): Partial<Layout> {
   );
 }
 
-export function resolveLayout({ theme, layout }: Appearance): Layout {
-  return { ...LAYOUT_OF_THEME[theme], ...layout };
+export function resolveLayout({ design, layout }: Pick<Appearance, 'design' | 'layout'>): Layout {
+  return { ...LAYOUT_OF_DESIGN[design], ...layout };
 }
 
 export function parseAppearance(cookie: string | undefined): Appearance {
-  const [theme, hex, views] = (cookie ?? '').split('.');
+  const [color, hex, design, font, corners, views] = (cookie ?? '').split('.');
   const picked = (views ?? '').split('-');
-  return toAppearance(
-    theme,
-    hex ? `#${hex}` : null,
-    Object.fromEntries(LAYOUT_PARTS.map((part, index) => [part, picked[index]])),
-  );
+  return toAppearance({
+    color_theme: color,
+    accent_color: hex ? `#${hex}` : null,
+    theme_design: design,
+    theme_font: font,
+    theme_corners: corners,
+    theme_layout: Object.fromEntries(LAYOUT_PARTS.map((part, index) => [part, picked[index]])),
+  });
 }
 
-// "theme", "theme.b0306a" or "theme..boutique--pill": accent and views only when picked.
-export function serializeAppearance({ theme, accent, layout }: Appearance): string {
-  const views = LAYOUT_PARTS.map((part) => layout[part] ?? '').join('-');
-  const parts = [theme, accent?.slice(1) ?? '', Object.keys(layout).length > 0 ? views : ''];
-  return parts.join('.').replace(/\.+$/, '');
+// "sage.b0306a.boutique.book.round.magazine--pill": accent and views are empty unless picked.
+export function serializeAppearance({ color, accent, design, font, corners, layout }: Appearance): string {
+  const views = Object.keys(layout).length > 0 ? LAYOUT_PARTS.map((part) => layout[part] ?? '').join('-') : '';
+  return [color, accent?.slice(1) ?? '', design, font, corners, views].join('.').replace(/\.$/, '');
 }
 
 type Hsl = readonly [hue: number, saturation: number, lightness: number];
@@ -128,9 +161,9 @@ export function contrast(a: Hsl, b: Hsl): number {
 // and at least as light as the dark ones. tests/themes.test.ts checks every theme.
 const SURFACES: { light: Hsl; dark: Hsl } = { light: [36, 40, 94], dark: [223, 36, 13] };
 const SURFACES_OF_THEME: Partial<Record<ColorTheme, typeof SURFACES>> = {
-  magazine: { light: [30, 19, 93], dark: [315, 6, 13] },
-  boutique: { light: [31, 40, 89], dark: [21, 18, 16] },
-  stack: { light: [42, 100, 67], dark: [264, 34, 26] },
+  cherry: { light: [30, 19, 93], dark: [315, 6, 13] },
+  sand: { light: [31, 40, 89], dark: [21, 18, 16] },
+  sunshine: { light: [42, 100, 67], dark: [264, 34, 26] },
 };
 
 const WHITE: Hsl = [0, 0, 100];
@@ -172,14 +205,20 @@ function accentVariables(hex: string, mode: 'light' | 'dark', theme: ColorTheme)
 }
 
 /** What <html> carries for an appearance: themes.css does the rest. */
-export function appearanceAttributes({ theme, accent }: Pick<Appearance, 'theme' | 'accent'>): {
-  attributes: { 'data-color-theme': ColorTheme; 'data-accent'?: string };
+export function appearanceAttributes({ color, font, corners, accent }: Style & Pick<Appearance, 'accent'>): {
+  attributes: {
+    'data-color-theme': ColorTheme;
+    'data-font': FontStyle;
+    'data-corners': Corners;
+    'data-accent'?: string;
+  };
   style: Record<string, string>;
 } {
-  if (!accent) return { attributes: { 'data-color-theme': theme }, style: {} };
+  const attributes = { 'data-color-theme': color, 'data-font': font, 'data-corners': corners };
+  if (!accent) return { attributes, style: {} };
   return {
-    attributes: { 'data-color-theme': theme, 'data-accent': accent },
-    style: { ...accentVariables(accent, 'light', theme), ...accentVariables(accent, 'dark', theme) },
+    attributes: { ...attributes, 'data-accent': accent },
+    style: { ...accentVariables(accent, 'light', color), ...accentVariables(accent, 'dark', color) },
   };
 }
 
@@ -188,9 +227,8 @@ export function applyAppearance(appearance: Appearance): void {
   const root = document.documentElement;
   const { attributes, style } = appearanceAttributes(appearance);
 
-  root.dataset.colorTheme = attributes['data-color-theme'];
-  if (appearance.accent) root.dataset.accent = appearance.accent;
-  else delete root.dataset.accent;
+  if (!appearance.accent) root.removeAttribute('data-accent');
+  for (const [name, value] of Object.entries(attributes)) root.setAttribute(name, value);
   for (const [name, value] of Object.entries(style)) root.style.setProperty(name, value);
 
   document.cookie = `${APPEARANCE_COOKIE}=${serializeAppearance(appearance)};path=/;max-age=${APPEARANCE_COOKIE_MAX_AGE};SameSite=Lax`;

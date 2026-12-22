@@ -159,50 +159,73 @@
     }
   },
   "appearance": {
-    "accent": "강조 색상",
-    "accentCustom": "사용자 지정 색상",
-    "accentDefault": "테마 기본 색상",
+    "accentCustom": "사용자 지정 강조 색상",
     "accentHint": "글자와 버튼이 잘 보이도록 필요하면 밝기를 조정해요.",
-    "accents": {
-      "berry": "베리",
-      "fir": "전나무 초록",
-      "lavender": "라벤더",
-      "mustard": "머스터드",
-      "petrol": "청록",
-      "terracotta": "테라코타"
-    },
-    "description": "계정에 저장되고 바로 적용돼요",
-    "layout": {
-      "asTheme": "테마와 같게 ({view})",
-      "hint": "테마마다 고유한 레이아웃이 있어요. 여기에서 일부만 바꿀 수 있고, 테마를 다시 고르면 원래대로 돌아가요.",
+    "accentRemove": "제거",
+    "areas": {
+      "label": "영역",
+      "like": "{design}과(와) 같게",
+      "mixed": "혼합",
+      "navigation": {
+        "pill": "플로팅 바",
+        "tabs": "하단 바",
+        "text": "상단 텍스트 메뉴",
+        "thumb": "엄지 버튼"
+      },
+      "otherPages": "코디, 추천 및 다른 페이지",
+      "otherPagesHint": "레이아웃은 모든 디자인에서 같아요. 색상, 글꼴, 모서리는 여기에도 적용돼요.",
       "parts": {
         "closet": "옷장",
         "home": "홈 화면",
         "navigation": "휴대폰 내비게이션"
       },
-      "title": "레이아웃",
-      "views": {
-        "closet": {
-          "cards": "카드",
-          "grid": "격자",
-          "large": "큰 사진",
-          "list": "목록",
-          "rail": "행거"
-        },
-        "home": {
-          "boutique": "부티크",
-          "cards": "카드",
-          "magazine": "매거진",
-          "plan": "하루 계획",
-          "stack": "카드 더미"
-        },
-        "navigation": {
-          "pill": "플로팅 바",
-          "tabs": "하단 바",
-          "text": "상단 텍스트 메뉴",
-          "thumb": "엄지 버튼"
-        }
-      }
+      "reset": "모든 영역을 {design}에 맞추기",
+      "title": "영역별 레이아웃"
+    },
+    "color": "색상",
+    "colorWithAccent": "{color}, 사용자 지정 강조",
+    "colors": {
+      "bordeaux": "보르도",
+      "cherry": "체리 레드",
+      "cobalt": "로열 블루",
+      "midnight": "미드나이트 블루",
+      "original": "흑백",
+      "sage": "세이지",
+      "sand": "샌드",
+      "sunshine": "선샤인 옐로"
+    },
+    "cornerNames": {
+      "extra": "아주 둥근",
+      "round": "둥근",
+      "slight": "조금 둥근",
+      "square": "각진"
+    },
+    "corners": "모서리",
+    "description": "계정에 저장되고 바로 적용돼요",
+    "design": "디자인",
+    "designHints": {
+      "boutique": "룩과 옷장이 행거에 걸려 있어요",
+      "compact": "날씨, 룩, 다음 며칠을 한눈에 보여줘요",
+      "magazine": "패션 잡지처럼 룩을 크게 보여줘요",
+      "stack": "룩을 오른쪽이나 왼쪽으로 밀어요",
+      "standard": "카드와 하단 바가 있는 익숙한 레이아웃이에요"
+    },
+    "designs": {
+      "boutique": "부티크",
+      "compact": "콤팩트",
+      "magazine": "매거진",
+      "stack": "카드 더미",
+      "standard": "기본"
+    },
+    "font": "글꼴",
+    "fonts": {
+      "book": "책",
+      "classic": "클래식",
+      "clear": "깔끔한",
+      "elegant": "우아한",
+      "fashion": "패션",
+      "modern": "모던",
+      "soft": "부드러운"
     },
     "mode": "모드",
     "modeHint": "모드는 이 기기에만 저장돼요.",
@@ -211,17 +234,13 @@
       "light": "라이트",
       "system": "자동"
     },
-    "theme": "테마",
-    "themes": {
-      "bordeaux": "보르도",
-      "boutique": "부티크",
-      "compact": "콤팩트",
-      "magazine": "매거진",
-      "midnight": "미드나이트 블루",
-      "original": "오리지널",
-      "sage": "세이지",
-      "stack": "카드 더미"
+    "sample": {
+      "day": "화요일",
+      "look": "따뜻한 출근룩"
     },
+    "style": "스타일 조정",
+    "styleIsIntended": "색상, 글꼴, 모서리가 {design} 기본값이에요.",
+    "styleReset": "{design} 기본 스타일로",
     "title": "화면 스타일"
   },
   "body": {

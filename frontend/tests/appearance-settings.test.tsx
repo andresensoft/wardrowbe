@@ -37,6 +37,13 @@ function renderSettings() {
 }
 
 const button = (name: string) => screen.getByRole('button', { name });
+const section = (title: string) => {
+  const found = screen.getAllByRole('button').find((element) => {
+    return element.hasAttribute('aria-expanded') && element.textContent?.startsWith(title);
+  });
+  if (!found) throw new Error(`no section ${title}`);
+  return found;
+};
 
 describe('AppearanceSettings', () => {
   beforeEach(() => {
@@ -73,7 +80,7 @@ describe('AppearanceSettings', () => {
     renderSettings();
     await waitFor(() => expect(root.dataset.colorTheme).toBe('sage'));
 
-    const picker = screen.getByLabelText('Custom color');
+    const picker = screen.getByLabelText('Custom accent color');
     for (const value of ['#112233', '#223344', '#334455']) fireEvent.change(picker, { target: { value } });
 
     await waitFor(() => expect(api.patch).toHaveBeenCalled());
@@ -81,15 +88,49 @@ describe('AppearanceSettings', () => {
     expect(root.dataset.accent).toBe('#334455');
   });
 
-  it('returns to the theme default accent', async () => {
+  it('returns to the accent of the colour', async () => {
     stored.accent_color = '#d9a514';
     renderSettings();
-    await waitFor(() => expect(button('Mustard')).toHaveAttribute('aria-pressed', 'true'));
 
-    fireEvent.click(button('Theme default'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
 
     await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/users/me', { accent_color: null }));
     expect(root.dataset.accent).toBeUndefined();
+  });
+
+  it('applies the font and the corners', async () => {
+    renderSettings();
+    await waitFor(() => expect(root.dataset.colorTheme).toBe('sage'));
+
+    fireEvent.click(section('Font'));
+    fireEvent.click(button('Book'));
+    fireEvent.click(section('Corners'));
+    fireEvent.click(button('Very round'));
+
+    await waitFor(() => expect(root.dataset).toMatchObject({ font: 'book', corners: 'extra', colorTheme: 'sage' }));
+    const update = { theme_font: 'book', theme_corners: 'extra' };
+    await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/users/me', update));
+  });
+
+  it('keeps the style when the design changes', async () => {
+    renderSettings();
+    await waitFor(() => expect(root.dataset.colorTheme).toBe('sage'));
+
+    fireEvent.click(button('Boutique'));
+
+    await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/users/me', { theme_design: 'boutique' }));
+    expect(root.dataset.colorTheme).toBe('sage');
+  });
+
+  it('brings back the style a design was drawn with', async () => {
+    stored = { ...stored, theme_design: 'boutique', accent_color: '#d9a514' };
+    renderSettings();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Style as intended for Boutique' }));
+
+    const update = { color_theme: 'sand', accent_color: null, theme_font: 'elegant', theme_corners: 'slight' };
+    await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/users/me', update));
+    expect(screen.getByText('Color, font and corners are as intended for Boutique.')).toBeInTheDocument();
   });
 
   it('goes back to the stored theme when saving fails', async () => {
@@ -123,37 +164,41 @@ describe('AppearanceSettings', () => {
     expect(api.patch).not.toHaveBeenCalled();
   });
 
-  it('swaps one part of the layout and keeps the others', async () => {
+  it('swaps one area and keeps the others', async () => {
     stored.theme_layout = { navigation: 'pill' };
     renderSettings();
-    await waitFor(() => expect(screen.getByLabelText('Navigation on phones')).toHaveValue('pill'));
-    expect(screen.getByLabelText('Wardrobe')).toHaveDisplayValue('As in the theme (Cards)');
+    await waitFor(() => expect(section('Areas')).toHaveTextContent('Mixed'));
+    fireEvent.click(section('Areas'));
+    expect(button('Floating bar')).toHaveAttribute('aria-pressed', 'true');
+    expect(button('Wardrobe: Standard')).toHaveAttribute('aria-pressed', 'true');
 
-    fireEvent.change(screen.getByLabelText('Wardrobe'), { target: { value: 'rail' } });
+    fireEvent.click(button('Wardrobe: Boutique'));
 
     const theme_layout = { navigation: 'pill', closet: 'rail' };
     await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/users/me', { theme_layout }));
-    expect(document.cookie).toContain('WARDROWBE_APPEARANCE=sage..-rail-pill');
+    expect(document.cookie).toContain('WARDROWBE_APPEARANCE=sage..standard.clear.slight.-rail-pill');
   });
 
-  it('returns to the layout of the theme when the last own part goes', async () => {
+  it('returns to the layout of the design when the last own area goes', async () => {
     stored.theme_layout = { home: 'plan' };
     renderSettings();
-    await waitFor(() => expect(screen.getByLabelText('Home page')).toHaveValue('plan'));
+    await waitFor(() => expect(section('Areas')).toHaveTextContent('Mixed'));
+    fireEvent.click(section('Areas'));
 
-    fireEvent.change(screen.getByLabelText('Home page'), { target: { value: '' } });
+    fireEvent.click(button('Home page: Standard'));
 
     await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/users/me', { theme_layout: null }));
+    expect(section('Areas')).toHaveTextContent('Like Standard');
   });
 
-  it('brings the layout of a theme back when it is picked', async () => {
+  it('brings the layout of a design back when it is picked', async () => {
     stored.theme_layout = { home: 'plan' };
     renderSettings();
-    await waitFor(() => expect(screen.getByLabelText('Home page')).toHaveValue('plan'));
+    await waitFor(() => expect(section('Areas')).toHaveTextContent('Mixed'));
 
     fireEvent.click(button('Boutique'));
 
-    const update = { color_theme: 'boutique', theme_layout: null };
+    const update = { theme_design: 'boutique', theme_layout: null };
     await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/users/me', update));
   });
 });

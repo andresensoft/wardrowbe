@@ -159,50 +159,73 @@
     }
   },
   "appearance": {
-    "accent": "Couleur d'accent",
-    "accentCustom": "Couleur personnalisée",
-    "accentDefault": "Couleur du thème",
+    "accentCustom": "Couleur d'accent personnalisée",
     "accentHint": "La luminosité est ajustée si nécessaire pour que le texte et les boutons restent lisibles.",
-    "accents": {
-      "berry": "Baie",
-      "fir": "Vert sapin",
-      "lavender": "Lavande",
-      "mustard": "Moutarde",
-      "petrol": "Bleu pétrole",
-      "terracotta": "Terre cuite"
-    },
-    "description": "Enregistré dans votre compte et appliqué immédiatement",
-    "layout": {
-      "asTheme": "Comme dans le thème ({view})",
-      "hint": "Chaque thème a sa propre disposition. Tu peux en changer certaines parties ici ; choisir un thème rétablit la sienne.",
+    "accentRemove": "Supprimer",
+    "areas": {
+      "label": "Zones",
+      "like": "Comme {design}",
+      "mixed": "Mélangé",
+      "navigation": {
+        "pill": "Barre flottante",
+        "tabs": "Barre en bas",
+        "text": "Menu texte en haut",
+        "thumb": "Bouton au pouce"
+      },
+      "otherPages": "Tenues, suggestions et autres pages",
+      "otherPagesHint": "Leur disposition est la même dans chaque design. La couleur, la police et les coins s'y appliquent aussi.",
       "parts": {
         "closet": "Garde-robe",
         "home": "Page d'accueil",
         "navigation": "Navigation sur téléphone"
       },
-      "title": "Disposition",
-      "views": {
-        "closet": {
-          "cards": "Cartes",
-          "grid": "Grille",
-          "large": "Grandes images",
-          "list": "Liste",
-          "rail": "Portant"
-        },
-        "home": {
-          "boutique": "Boutique",
-          "cards": "Cartes",
-          "magazine": "Magazine",
-          "plan": "Plan du jour",
-          "stack": "Pile de cartes"
-        },
-        "navigation": {
-          "pill": "Barre flottante",
-          "tabs": "Barre en bas",
-          "text": "Menu texte en haut",
-          "thumb": "Bouton au pouce"
-        }
-      }
+      "reset": "Toutes les zones comme {design}",
+      "title": "Disposition par zone"
+    },
+    "color": "Couleur",
+    "colorWithAccent": "{color}, accent personnalisé",
+    "colors": {
+      "bordeaux": "Bordeaux",
+      "cherry": "Rouge cerise",
+      "cobalt": "Bleu roi",
+      "midnight": "Bleu nuit",
+      "original": "Noir et blanc",
+      "sage": "Sauge",
+      "sand": "Sable",
+      "sunshine": "Jaune soleil"
+    },
+    "cornerNames": {
+      "extra": "Très arrondis",
+      "round": "Arrondis",
+      "slight": "Légèrement arrondis",
+      "square": "Carrés"
+    },
+    "corners": "Coins",
+    "description": "Enregistré dans votre compte et appliqué immédiatement",
+    "design": "Design",
+    "designHints": {
+      "boutique": "Les tenues et la garde-robe sont suspendues au portant",
+      "compact": "Météo, tenue et prochains jours en un coup d'œil",
+      "magazine": "Une grande tenue, comme dans un magazine de mode",
+      "stack": "Fais glisser les tenues vers la droite ou la gauche",
+      "standard": "La disposition habituelle avec des cartes et une barre en bas"
+    },
+    "designs": {
+      "boutique": "Boutique",
+      "compact": "Compact",
+      "magazine": "Magazine",
+      "stack": "Pile de cartes",
+      "standard": "Standard"
+    },
+    "font": "Police",
+    "fonts": {
+      "book": "Livre",
+      "classic": "Classique",
+      "clear": "Claire",
+      "elegant": "Élégante",
+      "fashion": "Mode",
+      "modern": "Moderne",
+      "soft": "Douce"
     },
     "mode": "Mode",
     "modeHint": "Le mode est mémorisé uniquement sur cet appareil.",
@@ -211,17 +234,13 @@
       "light": "Clair",
       "system": "Automatique"
     },
-    "theme": "Thème",
-    "themes": {
-      "bordeaux": "Bordeaux",
-      "boutique": "Boutique",
-      "compact": "Compact",
-      "magazine": "Magazine",
-      "midnight": "Bleu nuit",
-      "original": "Original",
-      "sage": "Sauge",
-      "stack": "Pile de cartes"
+    "sample": {
+      "day": "Mardi",
+      "look": "Au chaud au bureau"
     },
+    "style": "Ajuster le style",
+    "styleIsIntended": "La couleur, la police et les coins sont ceux prévus pour {design}.",
+    "styleReset": "Style prévu pour {design}",
     "title": "Apparence"
   },
   "body": {

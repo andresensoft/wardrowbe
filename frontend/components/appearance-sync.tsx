@@ -7,14 +7,10 @@ import { applyAppearance, toAppearance } from '@/lib/themes';
 
 function SyncAppearance() {
   const { data: profile } = useUserProfile();
-  const isLoaded = profile !== undefined;
-  const theme = profile?.color_theme;
-  const accent = profile?.accent_color;
-  const layout = profile?.theme_layout;
 
   useEffect(() => {
-    if (isLoaded) applyAppearance(toAppearance(theme, accent, layout));
-  }, [isLoaded, theme, accent, layout]);
+    if (profile) applyAppearance(toAppearance(profile));
+  }, [profile]);
 
   return null;
 }
