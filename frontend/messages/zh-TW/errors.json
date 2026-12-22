@@ -156,5 +156,7 @@
   "PLUGIN_NOT_FOUND": "此外掛已不存在。",
   "PLUGIN_SETTING_INVALID": "此外掛不提供這個選項。",
   "AI_DISABLED": "AI 已關閉。",
-  "AI_TOO_MANY_IMAGES": "每次請求最多 {max} 張圖片。"
+  "AI_TOO_MANY_IMAGES": "每次請求最多 {max} 張圖片。",
+  "PLUGIN_KEY_EXISTS": "此外掛已有金鑰。",
+  "PLUGIN_SWITCHED_OFF": "請先開啟外掛。"
 }

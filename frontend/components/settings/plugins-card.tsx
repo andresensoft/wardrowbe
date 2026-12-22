@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Check, ChevronDown, Loader2, Pause, Plug, AlertTriangle, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { PluginKey } from '@/components/settings/plugin-key';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -182,7 +183,6 @@ function PluginRow({ plugin }: { plugin: Plugin }) {
   const update = useUpdatePlugin();
   const access = pluginAccess(plugin);
   const hasRules = plugin.hooks.some((hook) => hook.startsWith('outfit.'));
-  const doesAiWork = plugin.hooks.includes('ai.complete');
   const failing = plugin.enabled && (plugin.status === 'unreachable' || plugin.status === 'error');
   let note: string | null = null;
   if (!plugin.enabled) {
@@ -228,7 +228,7 @@ function PluginRow({ plugin }: { plugin: Plugin }) {
         )}
       </div>
       {plugin.enabled && plugin.settings.length > 0 && (
-        <div className="space-y-4 border-b px-4 pb-4 pt-2">
+        <div className="space-y-4 px-4 pb-4 pt-2">
           {plugin.settings_title && (
             <p className="text-sm font-semibold">{plugin.settings_title}</p>
           )}
@@ -248,6 +248,7 @@ function PluginRow({ plugin }: { plugin: Plugin }) {
           ))}
         </div>
       )}
+      <PluginKey plugin={plugin} />
       <button
         type="button"
         className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-4 text-left text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -280,9 +281,6 @@ function PluginRow({ plugin }: { plugin: Plugin }) {
             entries={access.doesNotSee.map((key) => t(`plugins.data.${key}`))}
             denied
           />
-          {plugin.scopes.length === 0 && !doesAiWork && (
-            <p className="text-muted-foreground">{t('plugins.noKey')}</p>
-          )}
           {plugin.last_called_at && (
             <p className="text-xs text-muted-foreground">
               {t('plugins.lastCalled', { time: formatMoment(plugin.last_called_at, locale) })}

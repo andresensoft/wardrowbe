@@ -6,6 +6,7 @@
       "description": "Does the AI work instead of the app's own AI endpoint",
       "url": "http://claude-ai:8080/",
       "secret": "whsec_REPLACE_ME",
+      "key_scopes": [],
       "hooks": ["ai.complete"],
       "off_note": "The app's own AI endpoint does the work.",
       "failure_note": "The app's own AI endpoint steps in until Claude answers again.",

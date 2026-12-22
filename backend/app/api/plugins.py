@@ -1,25 +1,29 @@
 """The plugins that apply to the signed-in user, with their switch and their settings."""
 
 import asyncio
+import logging
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
-from pydantic import BaseModel
-from sqlalchemy import or_, select
+from pydantic import BaseModel, ConfigDict, StrictBool, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import DbSession
 from app.models.api_key import ApiKey
 from app.models.user import User
 from app.plugins.client import PluginError, call_plugin
-from app.plugins.config import PluginConfig, SettingOption, get_plugins
+from app.plugins.config import PluginConfig, SettingOption, SuggestedScope, get_plugins
 from app.plugins.health import PluginStatus, read_health
+from app.schemas.api_key import ApiKeyCreateRequest, PluginKeyRequest
+from app.services.api_key_service import ApiKeyService
 from app.services.suggestion_cache import clear_suggestions
 from app.utils.auth import get_current_user
 from app.utils.errors import CodedHTTPException
 from app.utils.garment_vocabulary import OCCASIONS
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/plugins", tags=["Plugins"])
 
@@ -34,6 +38,14 @@ class PluginSettingResponse(BaseModel):
     options: list[SettingOption]
 
 
+class PluginKeyResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    scopes: list[str]
+    expires_at: datetime | None
+
+
 class PluginResponse(BaseModel):
     name: str
     title: str
@@ -43,6 +55,8 @@ class PluginResponse(BaseModel):
     events: list[str]
     # What this user's working API keys for the plugin allow, together.
     scopes: list[str]
+    keys: list[PluginKeyResponse]
+    key_scopes: list[SuggestedScope] | None
     status: PluginStatus | None
     status_since: datetime | None
     checked_at: datetime | None
@@ -53,6 +67,16 @@ class PluginResponse(BaseModel):
     failure_note: str | None
 
 
+class PluginKeyCreated(BaseModel):
+    plugin: PluginResponse
+    # Only filled in when the plugin did not take the key, so that the person can enter it.
+    token: str | None
+
+
+class KeyReceipt(BaseModel):
+    stored: StrictBool = False
+
+
 class PluginUpdate(BaseModel):
     enabled: bool | None = None
     settings: dict[str, str] = {}
@@ -60,6 +84,13 @@ class PluginUpdate(BaseModel):
 
 def _available(user: User) -> list[PluginConfig]:
     return [p for p in get_plugins() if p.available_to(user.id, user.email)]
+
+
+def _find(name: str, user: User) -> PluginConfig:
+    plugin = next((p for p in _available(user) if p.name == name), None)
+    if plugin is None:
+        raise CodedHTTPException(status.HTTP_404_NOT_FOUND, "PLUGIN_NOT_FOUND", "Plugin not found")
+    return plugin
 
 
 def _settings(plugin: PluginConfig, user: User) -> list[PluginSettingResponse]:
@@ -83,19 +114,18 @@ async def _ping(plugin: PluginConfig) -> None:
         pass  # call_plugin has recorded it, and the overview shows it
 
 
-async def _scopes_by_plugin(db: AsyncSession, user_id: UUID) -> dict[str, set[str]]:
-    rows = await db.execute(
-        select(ApiKey.plugin, ApiKey.scopes).where(
-            ApiKey.user_id == user_id,
-            ApiKey.plugin.is_not(None),
-            ApiKey.revoked_at.is_(None),
-            or_(ApiKey.expires_at.is_(None), ApiKey.expires_at > datetime.now(UTC)),
-        )
-    )
-    scopes: dict[str, set[str]] = {}
-    for plugin, key_scopes in rows:
-        scopes.setdefault(plugin, set()).update(key_scopes)
-    return scopes
+async def _hand_over(plugin: PluginConfig, user: User, token: str) -> bool:
+    """Whether the plugin confirmed that it keeps the key.
+
+    A 2xx status alone does not count, because plugins answer it to every type they don't know.
+    """
+    try:
+        reply = await call_plugin(plugin, "key.created", {"user_id": str(user.id), "key": token})
+        return KeyReceipt.model_validate_json(reply).stored
+    except (PluginError, ValidationError) as e:
+        # The error of a failed validation quotes the plugin's answer, which may repeat the key.
+        logger.warning("Plugin %s did not take its API key: %s", plugin.name, type(e).__name__)
+        return False
 
 
 async def _overview(
@@ -110,7 +140,9 @@ async def _overview(
             health, last_call = await read_health(plugin.name, user.id)
         return health, last_call
 
-    scopes = await _scopes_by_plugin(db, user.id)
+    keys: dict[str | None, list[ApiKey]] = {}
+    for key in await ApiKeyService(db).active_for_plugins(user.id):
+        keys.setdefault(key.plugin, []).append(key)
     states = await asyncio.gather(*(state(p) for p in plugins))
     return [
         PluginResponse(
@@ -120,7 +152,9 @@ async def _overview(
             enabled=plugin.name not in user.disabled_plugins,
             hooks=sorted(plugin.hooks),
             events=sorted(plugin.events),
-            scopes=sorted(scopes.get(plugin.name, ())),
+            scopes=sorted({s for key in keys.get(plugin.name, ()) for s in key.scopes}),
+            keys=[PluginKeyResponse.model_validate(key) for key in keys.get(plugin.name, ())],
+            key_scopes=None if plugin.key_scopes is None else list(plugin.key_scopes),
             status=health.status if health else None,
             status_since=health.since if health else None,
             checked_at=health.checked_at if health else None,
@@ -155,10 +189,7 @@ async def update_plugin(
     db: DbSession,
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> PluginResponse:
-    plugin = next((p for p in _available(current_user) if p.name == name), None)
-    if plugin is None:
-        raise CodedHTTPException(status.HTTP_404_NOT_FOUND, "PLUGIN_NOT_FOUND", "Plugin not found")
-
+    plugin = _find(name, current_user)
     known = {setting.key: setting for setting in plugin.settings}
     if not all(key in known and known[key].accepts(value) for key, value in data.settings.items()):
         raise CodedHTTPException(
@@ -183,3 +214,35 @@ async def update_plugin(
 
     [response] = await _overview(db, current_user, [plugin], HEALTH_MAX_AGE)
     return response
+
+
+@router.post("/{name}/key", response_model=PluginKeyCreated, status_code=status.HTTP_201_CREATED)
+async def create_plugin_key(
+    name: str,
+    data: PluginKeyRequest,
+    db: DbSession,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> PluginKeyCreated:
+    """Create the plugin's API key and hand it to the plugin."""
+    plugin = _find(name, current_user)
+    # Locked, so that a double click does not leave a second key behind.
+    await db.refresh(current_user, ["disabled_plugins"], with_for_update=True)
+    if name in current_user.disabled_plugins:
+        raise CodedHTTPException(
+            status.HTTP_409_CONFLICT, "PLUGIN_SWITCHED_OFF", "The plugin is switched off"
+        )
+    service = ApiKeyService(db)
+    if any(key.plugin == name for key in await service.active_for_plugins(current_user.id)):
+        raise CodedHTTPException(
+            status.HTTP_409_CONFLICT, "PLUGIN_KEY_EXISTS", "The plugin already has an API key"
+        )
+    _, token = await service.create(
+        current_user.id,
+        ApiKeyCreateRequest(name=plugin.title or plugin.name, plugin=name, **data.model_dump()),
+    )
+    # Committed first, because the plugin may use the key at once.
+    await db.commit()
+
+    handed_over = await _hand_over(plugin, current_user, token)
+    [response] = await _overview(db, current_user, [plugin], HEALTH_MAX_AGE)
+    return PluginKeyCreated(plugin=response, token=None if handed_over else token)

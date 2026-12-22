@@ -57,7 +57,7 @@ async def update_api_key(
     current_user: Annotated[User, Depends(get_current_user)],
 ) -> ApiKeyResponse:
     _check_plugin(request.plugin, current_user)
-    api_key = await ApiKeyService(db).set_plugin(current_user.id, key_id, request.plugin)
+    api_key = await ApiKeyService(db).update(current_user.id, key_id, request)
     if api_key is None:
         raise CodedHTTPException(
             status.HTTP_404_NOT_FOUND, "API_KEY_NOT_FOUND", "API key not found"

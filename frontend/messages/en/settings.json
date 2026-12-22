@@ -127,7 +127,36 @@
       "removeBackground": "Have photo backgrounds removed",
       "answerAi": "Read photos and suggest outfits in place of the app’s own AI"
     },
-    "settingError": "Could not save the choice"
+    "settingError": "Could not save the choice",
+    "key": {
+      "missing": "Key missing",
+      "missingHint": "Without it, the plugin cannot reach your clothes.",
+      "notNeeded": "Needs no key",
+      "notNeededHint": "The app sends the plugin everything it needs.",
+      "active": "Key active",
+      "paused": "Key paused",
+      "rights": "{count, plural, one {# permission} other {# permissions}}",
+      "neverExpires": "does not expire",
+      "expires": "valid until {date}",
+      "edit": "Change permissions",
+      "block": "Revoke",
+      "createTitle": "Key for “{plugin}”",
+      "createHint": "Preset to fit this plugin",
+      "editTitle": "Change permissions",
+      "editHint": "Applies at once. The key stays the same.",
+      "withoutGeneric": "The plugin is set up for this permission and cannot do everything without it.",
+      "notUsed": "This plugin does not need it.",
+      "costs": "Can cost money.",
+      "validity": "Valid for",
+      "forever": "Unlimited",
+      "oneYear": "1 year",
+      "ninetyDays": "90 days",
+      "save": "Save",
+      "handedOver": "Key created and handed to the plugin",
+      "manualTitle": "Enter the key yourself",
+      "manualHint": "The plugin did not take the key. Copy it now and enter it in the plugin. It will not be shown again.",
+      "updateError": "Could not change the permissions"
+    }
   },
   "appearance": {
     "accent": "Accent color",

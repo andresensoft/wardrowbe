@@ -1,4 +1,5 @@
 import base64
+import json
 from unittest.mock import patch
 
 import pytest
@@ -262,3 +263,119 @@ class TestPluginKeys:
         headers = {"Authorization": f"Bearer {key['token']}"}
         assert (await client.get("/api/v1/plugins", headers=headers)).status_code == 401
         assert (await _switch(client, headers, name, True)).status_code == 401
+
+
+def _keeping(received: list[dict], answer: bytes = b'{"stored": true}'):
+    class Handler(_replying()):
+        def do_POST(self):
+            received.append(json.loads(self.rfile.read(int(self.headers["content-length"]))))
+            self.send_response(200)
+            self.send_header("content-length", str(len(answer)))
+            self.end_headers()
+            self.wfile.write(answer)
+
+    return Handler
+
+
+class TestKeyButton:
+    async def _create(self, client, headers, name, **data):
+        return await client.post(
+            f"/api/v1/plugins/{name}/key", headers=headers, json={"scopes": ["items:read"], **data}
+        )
+
+    @pytest.mark.asyncio
+    async def test_the_key_goes_straight_to_the_plugin(
+        self,
+        client,
+        auth_headers,
+        test_user,
+        install,
+        serve,  # noqa: F811
+    ):
+        received = []
+        [name] = install(
+            {
+                "name": "helper",
+                "title": "Helper",
+                "url": serve(_keeping(received)),
+                "key_scopes": [{"scope": "items:read", "without": "Finds nothing."}],
+            }
+        )
+        [before] = await _list(client, auth_headers)
+        assert before["keys"] == []
+        assert before["key_scopes"] == [{"scope": "items:read", "without": "Finds nothing."}]
+
+        response = await self._create(client, auth_headers, name)
+        assert response.status_code == 201, response.text
+        assert response.json()["token"] is None
+        assert "wrb_" not in response.text
+        [key] = response.json()["plugin"]["keys"]
+        assert key["scopes"] == ["items:read"]
+
+        [message] = [m for m in received if m["type"] == "key.created"]
+        assert message["data"]["user_id"] == str(test_user.id)
+        plugin_headers = {"Authorization": f"Bearer {message['data']['key']}"}
+        assert (await client.get("/api/v1/items", headers=plugin_headers)).status_code == 200
+
+        again = await self._create(client, auth_headers, name)
+        assert again.status_code == 409
+        assert again.json()["error_code"] == "PLUGIN_KEY_EXISTS"
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("answer", [b"{}", b"", b'{"stored": "yes"}', b"[1]"])
+    async def test_a_plugin_that_does_not_confirm_leaves_the_key_to_the_person(
+        self,
+        client,
+        auth_headers,
+        install,
+        serve,  # noqa: F811
+        answer,
+        caplog,
+    ):
+        [name] = install({"name": "old", "url": serve(_keeping([], answer))})
+        response = await self._create(client, auth_headers, name)
+        assert response.json()["token"].startswith("wrb_")
+        assert response.json()["token"] not in caplog.text
+
+    @pytest.mark.asyncio
+    async def test_an_unreachable_plugin_leaves_the_key_to_the_person(
+        self, client, auth_headers, install
+    ):
+        [name] = install({"name": "down"})
+        assert (await self._create(client, auth_headers, name)).json()["token"].startswith("wrb_")
+
+    @pytest.mark.asyncio
+    async def test_it_refuses_a_plugin_that_is_off_or_hidden_and_a_key_without_permissions(
+        self, client, auth_headers, install
+    ):
+        off, hidden = install({"name": "off"}, {"name": "hidden", "users": ["other@example.com"]})
+        assert (await self._create(client, auth_headers, off, scopes=[])).status_code == 422
+        assert (await self._create(client, auth_headers, hidden)).status_code == 404
+        await _switch(client, auth_headers, off, False)
+        refused = await self._create(client, auth_headers, off)
+        assert refused.status_code == 409
+        assert refused.json()["error_code"] == "PLUGIN_SWITCHED_OFF"
+
+    @pytest.mark.asyncio
+    async def test_permissions_change_while_key_and_plugin_stay(
+        self, client, auth_headers, install
+    ):
+        [name] = install({"name": "helper"})
+        token = (await self._create(client, auth_headers, name)).json()["token"]
+        [plugin] = await _list(client, auth_headers)
+        url = f"{KEYS}/{plugin['keys'][0]['id']}"
+        headers = {"Authorization": f"Bearer {token}"}
+
+        changed = await client.patch(url, headers=auth_headers, json={"scopes": ["outfits:read"]})
+        assert changed.json()["scopes"] == ["outfits:read"]
+        assert changed.json()["plugin"] == name
+        assert (await client.get("/api/v1/items", headers=headers)).status_code == 401
+
+        await client.patch(url, headers=auth_headers, json={"scopes": ["items:read"]})
+        assert (await client.get("/api/v1/items", headers=headers)).status_code == 200
+        for scopes in ([], None, ["items:read", "items:read"], ["admin"]):
+            refused = await client.patch(url, headers=auth_headers, json={"scopes": scopes})
+            assert refused.status_code == 422
+        assert (
+            await client.patch(url, headers=headers, json={"scopes": ["ai:use"]})
+        ).status_code == 401

@@ -12,7 +12,7 @@ from sqlalchemy.orm import attributes
 
 from app.models.api_key import ApiKey
 from app.models.user import User
-from app.schemas.api_key import ApiKeyCreateRequest
+from app.schemas.api_key import ApiKeyCreateRequest, ApiKeyUpdateRequest
 
 API_KEY_PREFIX = "wrb_"
 
@@ -44,19 +44,36 @@ class ApiKeyService:
         await self.db.refresh(api_key)
         return api_key, token
 
+    async def active_for_plugins(self, user_id: UUID) -> list[ApiKey]:
+        """The user's working keys that belong to a plugin, oldest first."""
+        result = await self.db.execute(
+            select(ApiKey)
+            .where(
+                ApiKey.user_id == user_id,
+                ApiKey.plugin.is_not(None),
+                ApiKey.revoked_at.is_(None),
+                or_(ApiKey.expires_at.is_(None), ApiKey.expires_at > datetime.now(UTC)),
+            )
+            .order_by(ApiKey.created_at)
+        )
+        return list(result.scalars().all())
+
     async def list_for_user(self, user_id: UUID) -> list[ApiKey]:
         result = await self.db.execute(
             select(ApiKey).where(ApiKey.user_id == user_id).order_by(ApiKey.created_at.desc())
         )
         return list(result.scalars().all())
 
-    async def set_plugin(self, user_id: UUID, key_id: UUID, plugin: str | None) -> ApiKey | None:
+    async def update(
+        self, user_id: UUID, key_id: UUID, request: ApiKeyUpdateRequest
+    ) -> ApiKey | None:
         result = await self.db.execute(
             select(ApiKey).where(ApiKey.id == key_id, ApiKey.user_id == user_id)
         )
         api_key = result.scalar_one_or_none()
         if api_key is not None:
-            api_key.plugin = plugin
+            for field, value in request.model_dump(exclude_unset=True).items():
+                setattr(api_key, field, value)
             await self.db.flush()
         return api_key
 

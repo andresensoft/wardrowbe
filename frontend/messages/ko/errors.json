@@ -156,5 +156,7 @@
   "PLUGIN_NOT_FOUND": "이 플러그인은 더 이상 존재하지 않습니다.",
   "PLUGIN_SETTING_INVALID": "이 플러그인에서 제공하지 않는 선택입니다.",
   "AI_DISABLED": "AI가 꺼져 있습니다.",
-  "AI_TOO_MANY_IMAGES": "요청당 이미지는 최대 {max}장까지 가능합니다."
+  "AI_TOO_MANY_IMAGES": "요청당 이미지는 최대 {max}장까지 가능합니다.",
+  "PLUGIN_KEY_EXISTS": "이 플러그인에는 이미 키가 있습니다.",
+  "PLUGIN_SWITCHED_OFF": "먼저 플러그인을 켜세요."
 }

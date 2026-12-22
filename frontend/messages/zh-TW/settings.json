@@ -127,7 +127,36 @@
       "removeBackground": "移除照片背景",
       "answerAi": "代替應用程式內建的 AI 辨識照片並推薦穿搭"
     },
-    "settingError": "無法儲存選擇"
+    "settingError": "無法儲存選擇",
+    "key": {
+      "missing": "缺少金鑰",
+      "missingHint": "沒有金鑰，外掛無法存取你的衣物。",
+      "notNeeded": "不需要金鑰",
+      "notNeededHint": "應用程式會將所需的一切傳送給外掛。",
+      "active": "金鑰有效",
+      "paused": "金鑰已暫停",
+      "rights": "{count, plural, other {# 項權限}}",
+      "neverExpires": "永不過期",
+      "expires": "有效期限至 {date}",
+      "edit": "變更權限",
+      "block": "撤銷",
+      "createTitle": "「{plugin}」的金鑰",
+      "createHint": "已依此外掛預設",
+      "editTitle": "變更權限",
+      "editHint": "立即生效，金鑰保持不變。",
+      "withoutGeneric": "此外掛需要該權限，缺少時部分功能無法使用。",
+      "notUsed": "此外掛不需要。",
+      "costs": "可能產生費用。",
+      "validity": "有效期限",
+      "forever": "無限期",
+      "oneYear": "1 年",
+      "ninetyDays": "90 天",
+      "save": "儲存",
+      "handedOver": "金鑰已建立並交給外掛",
+      "manualTitle": "自行填入金鑰",
+      "manualHint": "外掛未接收金鑰。請立即複製並填入外掛，之後不會再次顯示。",
+      "updateError": "無法變更權限"
+    }
   },
   "appearance": {
     "accent": "強調色",

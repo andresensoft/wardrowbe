@@ -127,7 +127,36 @@
       "removeBackground": "Faire supprimer l’arrière-plan des photos",
       "answerAi": "Analyser les photos et suggérer des tenues à la place de l’IA de l’application"
     },
-    "settingError": "Impossible d’enregistrer ce choix"
+    "settingError": "Impossible d’enregistrer ce choix",
+    "key": {
+      "missing": "Clé manquante",
+      "missingHint": "Sans elle, le plugin n’a pas accès à vos vêtements.",
+      "notNeeded": "Aucune clé nécessaire",
+      "notNeededHint": "L’application envoie au plugin tout ce dont il a besoin.",
+      "active": "Clé active",
+      "paused": "Clé en pause",
+      "rights": "{count, plural, one {# autorisation} other {# autorisations}}",
+      "neverExpires": "n’expire pas",
+      "expires": "valable jusqu’au {date}",
+      "edit": "Modifier les autorisations",
+      "block": "Révoquer",
+      "createTitle": "Clé pour « {plugin} »",
+      "createHint": "Préréglée pour ce plugin",
+      "editTitle": "Modifier les autorisations",
+      "editHint": "Prend effet immédiatement. La clé reste la même.",
+      "withoutGeneric": "Le plugin est prévu pour cette autorisation et ne peut pas tout faire sans elle.",
+      "notUsed": "Ce plugin n’en a pas besoin.",
+      "costs": "Peut entraîner des frais.",
+      "validity": "Validité",
+      "forever": "Illimitée",
+      "oneYear": "1 an",
+      "ninetyDays": "90 jours",
+      "save": "Enregistrer",
+      "handedOver": "Clé créée et transmise au plugin",
+      "manualTitle": "Saisir la clé vous-même",
+      "manualHint": "Le plugin n’a pas repris la clé. Copiez-la maintenant et saisissez-la dans le plugin. Elle ne sera plus affichée.",
+      "updateError": "Impossible de modifier les autorisations"
+    }
   },
   "appearance": {
     "accent": "Couleur d'accent",

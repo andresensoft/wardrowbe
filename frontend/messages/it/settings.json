@@ -127,7 +127,36 @@
       "removeBackground": "Far rimuovere lo sfondo delle foto",
       "answerAi": "Analizzare le foto e suggerire outfit al posto dell’IA dell’app"
     },
-    "settingError": "Impossibile salvare la scelta"
+    "settingError": "Impossibile salvare la scelta",
+    "key": {
+      "missing": "Chiave mancante",
+      "missingHint": "Senza di essa il plugin non può accedere ai tuoi vestiti.",
+      "notNeeded": "Nessuna chiave necessaria",
+      "notNeededHint": "L’app invia al plugin tutto ciò che serve.",
+      "active": "Chiave attiva",
+      "paused": "Chiave in pausa",
+      "rights": "{count, plural, one {# autorizzazione} other {# autorizzazioni}}",
+      "neverExpires": "non scade",
+      "expires": "valida fino al {date}",
+      "edit": "Modifica autorizzazioni",
+      "block": "Revoca",
+      "createTitle": "Chiave per “{plugin}”",
+      "createHint": "Preimpostata per questo plugin",
+      "editTitle": "Modifica autorizzazioni",
+      "editHint": "Ha effetto subito. La chiave resta la stessa.",
+      "withoutGeneric": "Il plugin è configurato per questa autorizzazione e senza non può fare tutto.",
+      "notUsed": "Questo plugin non ne ha bisogno.",
+      "costs": "Può comportare costi.",
+      "validity": "Validità",
+      "forever": "Illimitata",
+      "oneYear": "1 anno",
+      "ninetyDays": "90 giorni",
+      "save": "Salva",
+      "handedOver": "Chiave creata e consegnata al plugin",
+      "manualTitle": "Inserisci tu la chiave",
+      "manualHint": "Il plugin non ha acquisito la chiave. Copiala ora e inseriscila nel plugin. Non verrà mostrata di nuovo.",
+      "updateError": "Impossibile modificare le autorizzazioni"
+    }
   },
   "appearance": {
     "accent": "Colore di accento",

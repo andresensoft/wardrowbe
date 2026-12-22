@@ -1,10 +1,10 @@
 """API key request and response schemas."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 PLUGIN_NAME_MAX_LENGTH = 50
 
@@ -13,22 +13,33 @@ ApiKeyScope = Literal[
 ]
 
 
-class ApiKeyCreateRequest(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
-    scopes: list[ApiKeyScope] = Field(min_length=1)
-    plugin: str | None = Field(default=None, max_length=PLUGIN_NAME_MAX_LENGTH)
+def _unique_scopes(value: list[ApiKeyScope]) -> list[ApiKeyScope]:
+    if len(value) != len(set(value)):
+        raise ValueError("scopes must be unique")
+    return value
+
+
+ApiKeyScopes = Annotated[list[ApiKeyScope], Field(min_length=1), AfterValidator(_unique_scopes)]
+
+
+class PluginKeyRequest(BaseModel):
+    scopes: ApiKeyScopes
     expires_at: datetime | None = None
 
-    @field_validator("scopes")
-    @classmethod
-    def scopes_must_be_unique(cls, value: list[ApiKeyScope]) -> list[ApiKeyScope]:
-        if len(value) != len(set(value)):
-            raise ValueError("scopes must be unique")
-        return value
+
+class ApiKeyCreateRequest(PluginKeyRequest):
+    name: str = Field(min_length=1, max_length=100)
+    plugin: str | None = Field(default=None, max_length=PLUGIN_NAME_MAX_LENGTH)
 
 
 class ApiKeyUpdateRequest(BaseModel):
-    plugin: str | None = Field(max_length=PLUGIN_NAME_MAX_LENGTH)
+    """Only the fields that are sent change."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    plugin: str | None = Field(default=None, max_length=PLUGIN_NAME_MAX_LENGTH)
+    # A default instead of None, because a key without any permission is refused.
+    scopes: ApiKeyScopes = []
 
 
 class ApiKeyResponse(BaseModel):

@@ -6,6 +6,7 @@
       "description": "Keeps outfits warm enough and puts a top under every sweater",
       "url": "http://layer-rules:8080/",
       "secret": "whsec_REPLACE_ME",
+      "key_scopes": [],
       "hooks": ["outfit.prepare", "outfit.check"],
       "events": ["item.created", "item.analyzed", "outfit.created", "outfit.accepted"]
     }

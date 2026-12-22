@@ -52,6 +52,7 @@ To offer other models, change the `options` in `plugins.json`. The value is the 
 | `users` | Optional list of account ids or email addresses. Without it the plugin applies to everyone |
 | `settings` | Optional list of choices each account can make for this plugin, see below |
 | `settings_title` | Optional heading above the choices, up to 60 characters |
+| `key_scopes` | Optional list of the permissions the plugin's API key needs, see [API keys](#calling-the-api-from-a-plugin). Empty for a plugin that needs no key |
 | `off_note` | Optional sentence shown while an account has the plugin switched off, up to 200 characters |
 | `failure_note` | Optional sentence shown while the plugin does not answer, up to 200 characters |
 
@@ -195,7 +196,32 @@ Events are sent by the worker, in the same queue as AI tagging, so they can arri
 
 ## Calling the API from a plugin
 
-Create a key under Settings > API keys and give it only the permissions the plugin needs. Choose the plugin under "Belongs to plugin", so that the overview shows these permissions and the key pauses together with the plugin; existing keys can be assigned later. Send the key as `Authorization: Bearer wrb_…` to `http://backend:8000`.
+List the permissions the plugin needs in `plugins.json`. `without` is optional and tells people what stops working when they leave a permission out:
+
+```json
+"key_scopes": [
+  { "scope": "items:read", "without": "The plugin cannot find new items." },
+  { "scope": "images:process" }
+]
+```
+
+Each account then creates its key with the button next to the plugin under Settings > Plugins. The listed permissions are preset, and the person can change them, now or later. The key belongs to the plugin, so it pauses together with it.
+
+Keys can also be created under Settings > API keys, for example for a program that is not a plugin. Choose the plugin under "Belongs to plugin" there to assign a key to it.
+
+### `key.created`
+
+Sent once when someone creates a key with the button:
+
+```json
+{ "user_id": "…", "key": "wrb_…" }
+```
+
+To take the key, store it for this `user_id`, replace an older one, and answer `{ "stored": true }`. Keep it in a file or volume that only the plugin can read, and never log it. Any other answer means that the plugin did not take the key, and the app shows it to the person once, to be entered by hand.
+
+Wardrowbe does not ask the plugin for confirmation later. After a 401, wait for the next `key.created` instead of trying again and again: the key may be revoked, expired, paused or missing a permission.
+
+Send the key as `Authorization: Bearer wrb_…` to `http://backend:8000`.
 
 | Permission | Allows |
 | --- | --- |

@@ -156,5 +156,7 @@
   "PLUGIN_NOT_FOUND": "Dieses Plugin gibt es nicht mehr.",
   "PLUGIN_SETTING_INVALID": "Diese Auswahl bietet das Plugin nicht an.",
   "AI_DISABLED": "Die KI ist ausgeschaltet.",
-  "AI_TOO_MANY_IMAGES": "Pro Anfrage sind höchstens {max} Bilder möglich."
+  "AI_TOO_MANY_IMAGES": "Pro Anfrage sind höchstens {max} Bilder möglich.",
+  "PLUGIN_KEY_EXISTS": "Dieses Plugin hat schon einen Schlüssel.",
+  "PLUGIN_SWITCHED_OFF": "Schalte das Plugin zuerst ein."
 }

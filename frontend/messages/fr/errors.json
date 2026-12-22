@@ -156,5 +156,7 @@
   "PLUGIN_NOT_FOUND": "Ce plugin n’existe plus.",
   "PLUGIN_SETTING_INVALID": "Le plugin ne propose pas ce choix.",
   "AI_DISABLED": "L’IA est désactivée.",
-  "AI_TOO_MANY_IMAGES": "{max} images au maximum par requête."
+  "AI_TOO_MANY_IMAGES": "{max} images au maximum par requête.",
+  "PLUGIN_KEY_EXISTS": "Ce plugin a déjà une clé.",
+  "PLUGIN_SWITCHED_OFF": "Activez d’abord le plugin."
 }

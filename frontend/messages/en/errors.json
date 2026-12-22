@@ -156,5 +156,7 @@
   "PLUGIN_NOT_FOUND": "This plugin no longer exists.",
   "PLUGIN_SETTING_INVALID": "The plugin does not offer this choice.",
   "AI_DISABLED": "The AI is switched off.",
-  "AI_TOO_MANY_IMAGES": "At most {max} pictures per request are possible."
+  "AI_TOO_MANY_IMAGES": "At most {max} pictures per request are possible.",
+  "PLUGIN_KEY_EXISTS": "This plugin already has a key.",
+  "PLUGIN_SWITCHED_OFF": "Switch the plugin on first."
 }

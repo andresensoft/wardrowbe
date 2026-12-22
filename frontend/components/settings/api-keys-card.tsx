@@ -7,6 +7,7 @@ import { Copy, KeyRound, Loader2, Plus, ShieldOff, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
+import { SCOPE_OPTIONS, type ApiKeyScope } from '@/lib/api-key-scopes';
 import { queryKeys } from '@/lib/hooks/query-keys';
 import { usePlugins, type Plugin } from '@/lib/hooks/use-plugins';
 import { applySessionToken } from '@/lib/hooks/use-session-token';
@@ -23,14 +24,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 
-type ApiKeyScope =
-  | 'items:read'
-  | 'items:write'
-  | 'images:read'
-  | 'images:process'
-  | 'outfits:read'
-  | 'ai:use';
-
 interface ApiKeyRecord {
   id: string;
   name: string;
@@ -45,15 +38,6 @@ interface ApiKeyRecord {
 interface ApiKeyCreated extends ApiKeyRecord {
   token: string;
 }
-
-const SCOPE_OPTIONS: Array<{ value: ApiKeyScope; messageKey: string }> = [
-  { value: 'items:read', messageKey: 'itemsRead' },
-  { value: 'items:write', messageKey: 'itemsWrite' },
-  { value: 'images:read', messageKey: 'imagesRead' },
-  { value: 'images:process', messageKey: 'imagesProcess' },
-  { value: 'outfits:read', messageKey: 'outfitsRead' },
-  { value: 'ai:use', messageKey: 'aiUse' },
-];
 
 // The select cannot hold an empty value, and no plugin can have this name.
 const NO_PLUGIN = '_none';

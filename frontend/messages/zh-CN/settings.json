@@ -127,7 +127,36 @@
       "removeBackground": "移除照片背景",
       "answerAi": "代替应用自带的 AI 识别照片并推荐穿搭"
     },
-    "settingError": "无法保存选择"
+    "settingError": "无法保存选择",
+    "key": {
+      "missing": "缺少密钥",
+      "missingHint": "没有密钥，插件无法访问你的衣物。",
+      "notNeeded": "无需密钥",
+      "notNeededHint": "应用会向插件发送所需的一切。",
+      "active": "密钥有效",
+      "paused": "密钥已暂停",
+      "rights": "{count, plural, other {# 项权限}}",
+      "neverExpires": "永不过期",
+      "expires": "有效期至 {date}",
+      "edit": "更改权限",
+      "block": "撤销",
+      "createTitle": "“{plugin}”的密钥",
+      "createHint": "已按此插件预设",
+      "editTitle": "更改权限",
+      "editHint": "立即生效，密钥保持不变。",
+      "withoutGeneric": "此插件需要该权限，缺少时部分功能无法使用。",
+      "notUsed": "此插件不需要。",
+      "costs": "可能产生费用。",
+      "validity": "有效期",
+      "forever": "无限期",
+      "oneYear": "1 年",
+      "ninetyDays": "90 天",
+      "save": "保存",
+      "handedOver": "密钥已创建并交给插件",
+      "manualTitle": "自行填写密钥",
+      "manualHint": "插件未接收密钥。请立即复制并填入插件，之后不会再次显示。",
+      "updateError": "无法更改权限"
+    }
   },
   "appearance": {
     "accent": "强调色",

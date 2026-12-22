@@ -18,6 +18,7 @@ from pydantic import (
 )
 
 from app.config import get_settings
+from app.schemas.api_key import ApiKeyScope
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +67,16 @@ class PluginSetting(BaseModel):
         return any(option.value == value for option in self.options)
 
 
+class SuggestedScope(BaseModel):
+    """A permission the plugin's API key needs. The person sees it preset and can change it."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    scope: ApiKeyScope
+    # What people read when they leave the permission out.
+    without: str | None = Field(default=None, min_length=1, max_length=120)
+
+
 class PluginConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
 
@@ -77,6 +88,8 @@ class PluginConfig(BaseModel):
     secret: SecretStr
     hooks: frozenset[HookName] = frozenset()
     events: frozenset[EventName] = frozenset()
+    # Empty for a plugin that needs no API key, None when the operator did not say.
+    key_scopes: tuple[SuggestedScope, ...] | None = None
     settings_title: str | None = Field(default=None, min_length=1, max_length=60)
     settings: Annotated[tuple[PluginSetting, ...], Field(max_length=20)] = ()
     # What people read while the plugin is switched off or does not answer.
@@ -118,6 +131,16 @@ class PluginConfig(BaseModel):
         keys = [setting.key for setting in value]
         if len(keys) != len(set(keys)):
             raise ValueError("every setting needs its own key")
+        return value
+
+    @field_validator("key_scopes")
+    @classmethod
+    def _unique_scopes(
+        cls, value: tuple[SuggestedScope, ...] | None
+    ) -> tuple[SuggestedScope, ...] | None:
+        scopes = [suggested.scope for suggested in value or ()]
+        if len(scopes) != len(set(scopes)):
+            raise ValueError("every scope can be listed only once")
         return value
 
     @field_validator("users")

@@ -127,7 +127,36 @@
       "removeBackground": "Fotos freistellen lassen",
       "answerAi": "Fotos erkennen und Outfits vorschlagen, anstelle der eingestellten KI"
     },
-    "settingError": "Die Auswahl konnte nicht gespeichert werden"
+    "settingError": "Die Auswahl konnte nicht gespeichert werden",
+    "key": {
+      "missing": "Schlüssel fehlt",
+      "missingHint": "Ohne ihn kommt das Plugin nicht an deine Kleidung.",
+      "notNeeded": "Braucht keinen Schlüssel",
+      "notNeededHint": "Die App schickt dem Plugin alles Nötige mit.",
+      "active": "Schlüssel aktiv",
+      "paused": "Schlüssel pausiert",
+      "rights": "{count, plural, one {# Recht} other {# Rechte}}",
+      "neverExpires": "läuft nicht ab",
+      "expires": "gültig bis {date}",
+      "edit": "Rechte ändern",
+      "block": "Sperren",
+      "createTitle": "Schlüssel für „{plugin}“",
+      "createHint": "Passend für dieses Plugin voreingestellt",
+      "editTitle": "Rechte ändern",
+      "editHint": "Gilt sofort. Der Schlüssel bleibt derselbe.",
+      "withoutGeneric": "Das Plugin ist für dieses Recht eingerichtet und kann ohne es nicht alles.",
+      "notUsed": "Braucht dieses Plugin nicht.",
+      "costs": "Kann Geld kosten.",
+      "validity": "Gültig",
+      "forever": "Unbegrenzt",
+      "oneYear": "1 Jahr",
+      "ninetyDays": "90 Tage",
+      "save": "Speichern",
+      "handedOver": "Schlüssel erstellt und an das Plugin übergeben",
+      "manualTitle": "Schlüssel selbst eintragen",
+      "manualHint": "Das Plugin hat den Schlüssel nicht übernommen. Kopiere ihn jetzt und trage ihn beim Plugin ein. Er wird nicht noch einmal angezeigt.",
+      "updateError": "Die Rechte konnten nicht geändert werden"
+    }
   },
   "appearance": {
     "accent": "Akzentfarbe",

@@ -127,7 +127,36 @@
       "removeBackground": "写真の背景を削除する",
       "answerAi": "アプリのAIの代わりに写真を分析し、コーディネートを提案する"
     },
-    "settingError": "選択を保存できませんでした"
+    "settingError": "選択を保存できませんでした",
+    "key": {
+      "missing": "キーがありません",
+      "missingHint": "キーがないと、プラグインは服の情報を利用できません。",
+      "notNeeded": "キーは不要です",
+      "notNeededHint": "必要な情報はアプリがプラグインに送ります。",
+      "active": "キーは有効です",
+      "paused": "キーは一時停止中です",
+      "rights": "{count, plural, other {権限#件}}",
+      "neverExpires": "無期限",
+      "expires": "{date}まで有効",
+      "edit": "権限を変更",
+      "block": "無効化",
+      "createTitle": "「{plugin}」のキー",
+      "createHint": "このプラグインに合わせて設定済みです",
+      "editTitle": "権限を変更",
+      "editHint": "すぐに反映されます。キーは変わりません。",
+      "withoutGeneric": "このプラグインはこの権限を前提としており、ないと一部の機能が使えません。",
+      "notUsed": "このプラグインには不要です。",
+      "costs": "料金が発生する場合があります。",
+      "validity": "有効期間",
+      "forever": "無期限",
+      "oneYear": "1年",
+      "ninetyDays": "90日",
+      "save": "保存",
+      "handedOver": "キーを作成し、プラグインに渡しました",
+      "manualTitle": "キーを自分で入力",
+      "manualHint": "プラグインがキーを受け取りませんでした。今すぐコピーして、プラグインに入力してください。再表示されません。",
+      "updateError": "権限を変更できませんでした"
+    }
   },
   "appearance": {
     "accent": "アクセントカラー",

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import React from 'react'
@@ -19,6 +19,8 @@ function plugin(overrides: Partial<Plugin> = {}): Plugin {
     hooks: ['outfit.prepare', 'outfit.check'],
     events: [],
     scopes: [],
+    keys: [],
+    key_scopes: [],
     status: 'ok',
     status_since: '2026-09-17T08:00:00Z',
     checked_at: '2026-09-17T08:00:00Z',
@@ -131,6 +133,89 @@ describe('plugin settings', () => {
     fireEvent.click(screen.getByRole('switch'))
     expect(await screen.findByText('The other AI does the work.')).toBeInTheDocument()
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+  })
+})
+
+describe('plugin key', () => {
+  const key = { id: 'k1', scopes: ['items:read' as const], expires_at: null }
+  const helper = plugin({
+    name: 'helper',
+    title: 'Helper',
+    hooks: [],
+    key_scopes: [
+      { scope: 'items:read', without: 'Finds nothing.' },
+      { scope: 'items:write', without: null },
+    ],
+  })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(global.fetch).mockReset()
+  })
+
+  function sent(method: string) {
+    const call = vi.mocked(global.fetch).mock.calls.find(([, init]) => init?.method === method)
+    return { url: call?.[0], body: JSON.parse(String(call?.[1]?.body ?? 'null')) }
+  }
+
+  it('offers no key to a plugin that needs none', async () => {
+    show(response([plugin()]))
+    expect(await screen.findByText('plugins.key.notNeeded')).toBeInTheDocument()
+    expect(screen.queryByText('apiKeys.createKey')).not.toBeInTheDocument()
+  })
+
+  it('creates a key with the preset permissions, changed by the person', async () => {
+    const toastSuccess = vi.spyOn(toast, 'success').mockImplementation(() => '')
+    const withKey = { ...helper, keys: [key] }
+    show(response([helper]), response({ plugin: withKey, token: null }, 201), response([withKey]))
+
+    fireEvent.click(await screen.findByText('apiKeys.createKey'))
+    expect(screen.getByLabelText('apiKeys.scopes.itemsRead')).toBeChecked()
+    expect(screen.getByLabelText('apiKeys.scopes.outfitsRead')).not.toBeChecked()
+    fireEvent.click(screen.getByLabelText('apiKeys.scopes.itemsWrite'))
+    expect(screen.getByText('plugins.key.withoutGeneric')).toBeInTheDocument()
+    fireEvent.click(screen.getByLabelText('apiKeys.scopes.outfitsRead'))
+    expect(screen.getByText('plugins.key.notUsed')).toBeInTheDocument()
+    fireEvent.click(within(screen.getByRole('dialog')).getByText('apiKeys.createKey'))
+
+    expect(await screen.findByText('plugins.key.active')).toBeInTheDocument()
+    expect(toastSuccess).toHaveBeenCalledWith('plugins.key.handedOver')
+    expect(sent('POST')).toEqual({
+      url: '/api/v1/plugins/helper/key',
+      body: { scopes: ['items:read', 'outfits:read'], expires_at: null },
+    })
+  })
+
+  it('shows the key once when the plugin did not take it', async () => {
+    show(
+      response([helper]),
+      response({ plugin: helper, token: 'wrb_secret' }, 201),
+      response([{ ...helper, keys: [key] }])
+    )
+    fireEvent.click(await screen.findByText('apiKeys.createKey'))
+    fireEvent.click(within(screen.getByRole('dialog')).getByText('apiKeys.createKey'))
+    expect(await screen.findByText('wrb_secret')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('apiKeys.done'))
+    expect(screen.queryByText('wrb_secret')).not.toBeInTheDocument()
+  })
+
+  it('changes the permissions of the same key', async () => {
+    show(response([{ ...helper, keys: [key] }]), response(key), response([helper]))
+    fireEvent.click(await screen.findByText('plugins.key.edit'))
+    fireEvent.click(screen.getByLabelText('apiKeys.scopes.itemsWrite'))
+    fireEvent.click(screen.getByText('plugins.key.save'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(sent('PATCH')).toEqual({
+      url: '/api/v1/auth/api-keys/k1',
+      body: { scopes: ['items:read', 'items:write'] },
+    })
+  })
+
+  it('cannot save a key without permissions', async () => {
+    show(response([{ ...helper, keys: [key] }]))
+    fireEvent.click(await screen.findByText('plugins.key.edit'))
+    fireEvent.click(screen.getByLabelText('apiKeys.scopes.itemsRead'))
+    expect(screen.getByText('plugins.key.save').closest('button')).toBeDisabled()
   })
 })
 
