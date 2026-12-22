@@ -21,15 +21,15 @@ const current = ({ isActive }: NavEntry) => (isActive ? 'page' : undefined);
 
 function TabsNav({ entries }: { entries: NavEntry[] }) {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background lg:hidden">
-      <div className="flex h-16 items-center justify-around">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background pb-[var(--tab-bar-inset)] lg:hidden">
+      <div className="flex h-16 items-center px-3">
         {entries.map((item) => (
           <Link
             key={item.href}
             href={item.href}
             aria-current={current(item)}
             className={cn(
-              'flex min-w-0 flex-col items-center gap-1 px-1 py-2 text-xs',
+              'flex min-w-0 flex-1 flex-col items-center gap-1 px-px py-2 text-[10.5px] tracking-tight',
               item.isActive ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
             )}
           >
@@ -66,7 +66,7 @@ function TextNav({ entries }: { entries: NavEntry[] }) {
 
 function PillNav({ entries }: { entries: NavEntry[] }) {
   return (
-    <nav className="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 gap-1 rounded-control bg-foreground p-1 text-background shadow-lg lg:hidden">
+    <nav className="fixed bottom-[var(--tab-bar-inset)] left-1/2 z-50 flex -translate-x-1/2 gap-1 rounded-control bg-foreground p-1 text-background shadow-lg lg:hidden">
       {entries.map((item) => (
         <Link
           key={item.href}
@@ -111,7 +111,7 @@ function ThumbNav({ entries }: { entries: NavEntry[] }) {
           aria-hidden="true"
         />
       )}
-      <nav className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-2.5">
+      <nav className="fixed bottom-[var(--tab-bar-inset)] right-4 z-50 flex flex-col items-end gap-2.5">
         {open &&
           entries.map((item) => (
             <Link
@@ -144,7 +144,7 @@ function ThumbNav({ entries }: { entries: NavEntry[] }) {
 
 function ProfileNav({ entries }: { entries: NavEntry[] }) {
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-card pb-[var(--tab-bar-inset)] lg:hidden">
       <div className="mx-auto grid h-[4.5rem] max-w-xl grid-cols-4">
         {entries.map((item) => (
           <Link

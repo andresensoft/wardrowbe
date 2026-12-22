@@ -51,7 +51,20 @@
     "notSet": "尚未設定位置",
     "setDescription": "在設定中設定位置以獲得天氣相關建議"
   },
-  "loveIt": "超喜歡",
+  "look": {
+    "anotherLook": "換一套",
+    "chooseFailed": "無法將此造型選為今天的穿搭，請再試一次。",
+    "chosen": "已選為今天的造型",
+    "defaultName": "{date}的造型",
+    "findAnother": "尋找其他造型",
+    "newLooks": "3 套新造型",
+    "notForMe": "不喜歡",
+    "save": "儲存至造型冊",
+    "saveFailed": "無法儲存造型，請再試一次。",
+    "saved": "已儲存至造型冊",
+    "title": "今天的造型",
+    "wearToday": "今天穿"
+  },
   "occasionPrompt": "什麼場合？",
   "options": {
     "allOptions": "全部對比",
@@ -82,7 +95,6 @@
   "startOver": "重新開始",
   "subtitle": "為你的一天找到完美穿搭",
   "tip": "提示：",
-  "tryAnother": "試試其他",
   "weather": {
     "feelsLike": "體感 {temp}°",
     "feelsLikeInline": "（體感 {temp}°）",

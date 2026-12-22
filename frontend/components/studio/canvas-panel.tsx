@@ -34,9 +34,9 @@ export function CanvasPanel({ items, onRemove }: CanvasPanelProps) {
 
   return (
     <div className="rounded-lg border bg-muted/10 p-4">
-      <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-3 gap-4 sm:flex sm:flex-wrap sm:gap-3">
         {items.map((item) => (
-          <div key={item.id} className="relative w-24 shrink-0">
+          <div key={item.id} className="relative min-w-0 sm:w-24 sm:shrink-0">
             <button
               type="button"
               onClick={() => onRemove(item.id)}

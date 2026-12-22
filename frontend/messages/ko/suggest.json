@@ -51,7 +51,20 @@
     "notSet": "위치가 설정되지 않았어요",
     "setDescription": "설정에서 위치를 등록하면 날씨 기반 추천을 받을 수 있어요"
   },
-  "loveIt": "마음에 들어요",
+  "look": {
+    "anotherLook": "다른 룩",
+    "chooseFailed": "오늘 입을 룩으로 선택하지 못했습니다. 다시 시도해 주세요.",
+    "chosen": "오늘 입을 룩으로 선택됨",
+    "defaultName": "{date} 룩",
+    "findAnother": "다른 룩 찾기",
+    "newLooks": "새로운 룩 3개",
+    "notForMe": "마음에 안 들어요",
+    "save": "룩북에 저장",
+    "saveFailed": "룩을 저장하지 못했습니다. 다시 시도해 주세요.",
+    "saved": "룩북에 저장됨",
+    "title": "오늘의 룩",
+    "wearToday": "오늘 입기"
+  },
   "occasionPrompt": "어떤 상황인가요?",
   "options": {
     "allOptions": "모두 비교",
@@ -82,7 +95,6 @@
   "startOver": "처음부터 다시",
   "subtitle": "오늘 하루에 딱 맞는 코디를 찾아볼까요",
   "tip": "팁:",
-  "tryAnother": "다른 코디",
   "weather": {
     "feelsLike": "체감 {temp}°",
     "feelsLikeInline": "(체감 {temp}°)",

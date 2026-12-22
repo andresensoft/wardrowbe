@@ -103,7 +103,7 @@ export function GeneratePairingsDialog({
                 />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium truncate">{item.name || typeLabel(item.type)}</p>
+                <p className="font-medium line-clamp-2 break-words">{item.name || typeLabel(item.type)}</p>
                 {item.primary_color && (
                   <p className="text-sm text-muted-foreground">
                     {t('colorAndType', { color: colorLabel(item.primary_color), type: typeLabel(item.type) })}

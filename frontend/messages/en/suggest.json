@@ -51,7 +51,20 @@
     "notSet": "Location not set",
     "setDescription": "Set your location in settings for weather-aware suggestions"
   },
-  "loveIt": "Love it",
+  "look": {
+    "anotherLook": "Another look",
+    "chooseFailed": "Could not choose this look for today. Please try again.",
+    "chosen": "Chosen for today",
+    "defaultName": "Look from {date}",
+    "findAnother": "Find another look",
+    "newLooks": "3 new looks",
+    "notForMe": "Not for me",
+    "save": "Save to lookbook",
+    "saveFailed": "Could not save the look. Please try again.",
+    "saved": "Saved to lookbook",
+    "title": "Your look for today",
+    "wearToday": "Wear today"
+  },
   "occasionPrompt": "What's the occasion?",
   "options": {
     "allOptions": "Compare All",
@@ -82,7 +95,6 @@
   "startOver": "Start over",
   "subtitle": "Let's find the perfect outfit for your day",
   "tip": "Tip:",
-  "tryAnother": "Try Another",
   "weather": {
     "feelsLike": "Feels {temp}°",
     "feelsLikeInline": "(feels {temp}°)",

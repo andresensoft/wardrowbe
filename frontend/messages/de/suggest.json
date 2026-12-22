@@ -51,7 +51,20 @@
     "notSet": "Standort nicht festgelegt",
     "setDescription": "Lege deinen Standort in den Einstellungen fest, um wetterbasierte Vorschläge zu erhalten"
   },
-  "loveIt": "Gefällt mir",
+  "look": {
+    "anotherLook": "Anderer Look",
+    "chooseFailed": "Der Look konnte nicht für heute ausgewählt werden. Bitte versuche es noch einmal.",
+    "chosen": "Für heute ausgewählt",
+    "defaultName": "Look vom {date}",
+    "findAnother": "Anderen Look suchen",
+    "newLooks": "3 neue Looks",
+    "notForMe": "Gefällt mir nicht",
+    "save": "Im Lookbook speichern",
+    "saveFailed": "Speichern hat nicht geklappt. Bitte versuche es noch einmal.",
+    "saved": "Im Lookbook gespeichert",
+    "title": "Dein Look für heute",
+    "wearToday": "Heute anziehen"
+  },
   "occasionPrompt": "Was ist der Anlass?",
   "options": {
     "allOptions": "Alle vergleichen",
@@ -82,7 +95,6 @@
   "startOver": "Neu beginnen",
   "subtitle": "Finden wir das perfekte Outfit für deinen Tag",
   "tip": "Tipp:",
-  "tryAnother": "Anderes versuchen",
   "weather": {
     "feelsLike": "Gefühlt {temp}°",
     "feelsLikeInline": "(gefühlt {temp}°)",

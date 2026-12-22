@@ -85,6 +85,11 @@
     "title": "快捷操作"
   },
   "subtitle": "你的衣橱近况如下",
+  "todayLook": {
+    "change": "更改",
+    "title": "今天的造型",
+    "view": "查看"
+  },
   "userFallback": "用户",
   "weather": {
     "feelsLike": "体感温度 {temp}",

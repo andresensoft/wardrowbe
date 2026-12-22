@@ -85,6 +85,11 @@
     "title": "Schnellzugriff"
   },
   "subtitle": "Hier siehst du, was in deinem Kleiderschrank passiert",
+  "todayLook": {
+    "change": "Ändern",
+    "title": "Dein Look für heute",
+    "view": "Ansehen"
+  },
   "userFallback": "Benutzer",
   "weather": {
     "feelsLike": "gefühlt {temp}",

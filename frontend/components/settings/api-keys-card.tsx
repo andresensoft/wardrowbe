@@ -203,7 +203,7 @@ export function ApiKeysCard() {
             <p className="text-sm font-medium">{t('apiKeys.tokenCreated')}</p>
             <p className="text-sm text-muted-foreground">{t('apiKeys.tokenWarning')}</p>
             <code className="block break-all rounded bg-background p-3 text-sm">{createdToken.token}</code>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" onClick={() => void copyToken()}>
                 <Copy className="mr-2 h-4 w-4" />
                 {t('apiKeys.copy')}
@@ -259,7 +259,7 @@ export function ApiKeysCard() {
               />
             )}
             {createKey.isError && <p className="text-sm text-destructive">{t('apiKeys.createError')}</p>}
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button
                 onClick={() => createKey.mutate()}
                 disabled={!name.trim() || scopes.length === 0 || createKey.isPending}

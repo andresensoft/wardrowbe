@@ -32,6 +32,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { HomeHero } from '@/components/home/home-hero';
 import { useLayout } from '@/lib/hooks/use-layout';
+import { TodayLookCard } from '@/components/today-look-card';
 import { useAnalytics } from '@/lib/hooks/use-analytics';
 import { useAnalyticsInsightLines } from '@/lib/hooks/use-insight-text';
 import { useWeather } from '@/lib/hooks/use-weather';
@@ -656,6 +657,8 @@ export default function DashboardPage() {
           {t('subtitle')}
         </p>
       </div>
+
+      <TodayLookCard />
 
       {/* Top row - Weather + Pending + Next Scheduled */}
       <div className={`grid gap-4 md:grid-cols-2 ${scheduledOutfits === false ? '' : 'lg:grid-cols-3'}`}>

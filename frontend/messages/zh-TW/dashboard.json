@@ -85,6 +85,11 @@
     "title": "快速操作"
   },
   "subtitle": "以下是你衣櫥的最新動態",
+  "todayLook": {
+    "change": "變更",
+    "title": "今天的造型",
+    "view": "查看"
+  },
   "userFallback": "使用者",
   "weather": {
     "feelsLike": "體感 {temp}",

@@ -2,8 +2,8 @@
 
 import { useState, useEffect, Suspense } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -48,9 +48,11 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
+import { LookActions } from '@/components/look-actions';
 import { ItemPicker } from '@/components/shared/item-picker';
 import { OccasionChips } from '@/components/shared/occasion-chips';
 import { useOccasionLabel, useWeatherConditionLabel, useTypeLabel } from '@/lib/hooks/use-translated-constants';
+import { invalidateOutfitCaches } from '@/lib/hooks/cache-invalidation';
 import { useItem } from '@/lib/hooks/use-items';
 import { api } from '@/lib/api';
 import { useDescribeError } from '@/lib/errors';
@@ -60,6 +62,7 @@ import { useWeather } from '@/lib/hooks/use-weather';
 import { usePreferences } from '@/lib/hooks/use-preferences';
 import { cn, formatShortDate } from '@/lib/utils';
 import { TempUnit, formatTemp, displayValue, toF, toCelsius } from '@/lib/temperature';
+import { ItemLink } from '@/lib/item-dialog-context';
 
 type Translator = (key: string, values?: Record<string, string | number>) => string;
 
@@ -298,7 +301,7 @@ function OutfitCard({
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <Sparkles className="h-5 w-5 text-primary flex-shrink-0" />
-            <h3 className="font-semibold text-base truncate">
+            <h3 className="font-semibold text-base line-clamp-2 break-words">
               {outfit.reasoning || (badgeLabel ?? t('yourOutfit'))}
             </h3>
           </div>
@@ -325,9 +328,9 @@ function OutfitCard({
           {outfit.items.map((item) => {
             const isBase = !!baseItemId && item.id === baseItemId;
             return (
-              <Link
+              <ItemLink
                 key={item.id}
-                href={`/dashboard/wardrobe?item=${item.id}`}
+                itemId={item.id}
                 className={cn(
                   'group relative rounded-xl border overflow-hidden bg-muted/30 hover:shadow-md transition-all',
                   isBase && 'border-primary/60 ring-2 ring-primary/20'
@@ -354,7 +357,7 @@ function OutfitCard({
                   )}
                 </div>
                 <div className="p-2">
-                  <p className="text-xs sm:text-sm font-medium truncate">
+                  <p className="text-xs sm:text-sm font-medium line-clamp-2 break-words">
                     {item.name || typeLabel(item.type)}
                   </p>
                   {item.layer_type && (
@@ -363,7 +366,7 @@ function OutfitCard({
                     </Badge>
                   )}
                 </div>
-              </Link>
+              </ItemLink>
             );
           })}
         </div>
@@ -402,6 +405,7 @@ function OutfitCard({
 
 function OutfitResultsView({
   outfits,
+  chosenId,
   occasion,
   temperatureUnit,
   baseItemId,
@@ -416,6 +420,7 @@ function OutfitResultsView({
   t,
 }: {
   outfits: Outfit[];
+  chosenId: string | null;
   occasion: string;
   temperatureUnit: TempUnit;
   baseItemId?: string;
@@ -423,7 +428,7 @@ function OutfitResultsView({
   onSelectOption: (index: number) => void;
   isCompareAll: boolean;
   onToggleCompareAll: () => void;
-  onAccept: (outfit?: Outfit) => void;
+  onAccept: (outfit?: Outfit) => Promise<void>;
   onReject: (outfit?: Outfit) => void;
   onTryAnother: () => void;
   onNewRequest: () => void;
@@ -433,9 +438,12 @@ function OutfitResultsView({
   const conditionLabel = useWeatherConditionLabel();
   const occasionLabel = useOccasionLabel();
   const currentOutfit = outfits[activeOptionIndex] || outfits[0];
+  const chosen = currentOutfit?.id === chosenId;
 
   return (
     <div className="space-y-6">
+      {chosen && <h2 className="text-xl font-semibold text-heading">{t('look.title')}</h2>}
+
       {/* Header with occasion and start over */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -547,20 +555,15 @@ function OutfitResultsView({
             showActions={false}
           />
 
-          {/* Action buttons */}
-          <div className="flex gap-3 justify-center">
-            <Button variant="outline" size="lg" onClick={onTryAnother} className="gap-2">
-              <RefreshCw className="h-4 w-4" />
-              {outfits.length > 1 ? t('options.generateNew') : t('tryAnother')}
-            </Button>
-            <Button size="lg" onClick={() => onAccept(currentOutfit)} className="gap-2">
-              <ThumbsUp className="h-4 w-4" />
-              {t('loveIt')}
-            </Button>
-            <Button variant="ghost" size="lg" onClick={() => onReject(currentOutfit)} className="px-3" aria-label={t('dismissOutfit')}>
-              <ThumbsDown className="h-4 w-4" />
-            </Button>
-          </div>
+          <LookActions
+            key={currentOutfit.id}
+            outfit={currentOutfit}
+            chosen={chosen}
+            hasAlternatives={outfits.length > 1}
+            onWearToday={() => onAccept(currentOutfit)}
+            onReject={() => onReject(currentOutfit)}
+            onFindOther={onTryAnother}
+          />
         </div>
       )}
     </div>
@@ -569,7 +572,7 @@ function OutfitResultsView({
 
 // suggest-options materialises all three looks up front, so any the user walks away from
 // would otherwise sit in history as pending forever.
-async function discardAlternatives(outfits: Outfit[], keepId?: string) {
+async function discardAlternatives(outfits: Outfit[], keepId?: string | null) {
   await Promise.allSettled(
     outfits
       .filter((o) => o.id !== keepId)
@@ -591,6 +594,7 @@ function SuggestContent() {
   const preselectedItemId = searchParams.get('item');
   const { data: preselectedItem } = useItem(preselectedItemId || '');
   const { data: session } = useSession();
+  const queryClient = useQueryClient();
   const { data: weather, isLoading: weatherLoading } = useWeather();
   const { data: prefs } = usePreferences();
   const temperatureUnit: TempUnit = prefs?.temperature_unit === 'fahrenheit' ? 'fahrenheit' : 'celsius';
@@ -602,6 +606,8 @@ function SuggestContent() {
   const [filterType, setFilterType] = useState<string | undefined>(undefined);
   const [isGenerating, setIsGenerating] = useState(false);
   const [outfits, setOutfits] = useState<Outfit[]>([]);
+  // The look chosen for today stays on the page and must never be skipped with the others.
+  const [chosenId, setChosenId] = useState<string | null>(null);
   const [activeOptionIndex, setActiveOptionIndex] = useState<number>(0);
   const [isCompareAll, setIsCompareAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -666,16 +672,22 @@ function SuggestContent() {
       // than rejected: rejecting would auto-exclude their items from today's suggestions,
       // and those items mostly overlap with the outfit just accepted.
       await discardAlternatives(outfits, outfitToAccept.id);
-      setOutfits([]);
-      setSelectedOccasion(null);
+      setOutfits([outfitToAccept]);
+      setChosenId(outfitToAccept.id);
+      setActiveOptionIndex(0);
+      setIsCompareAll(false);
+      setError(null);
+      invalidateOutfitCaches(queryClient, outfitToAccept.id);
     } catch (err) {
+      setError(describeError(err, t('look.chooseFailed')));
       console.error('Accept error:', err);
     }
   };
 
   const handleTryAnother = async () => {
-    await discardAlternatives(outfits);
+    await discardAlternatives(outfits, chosenId);
     setOutfits([]);
+    setChosenId(null);
     handleGenerate();
   };
 
@@ -702,8 +714,9 @@ function SuggestContent() {
   };
 
   const handleNewRequest = async () => {
-    await discardAlternatives(outfits);
+    await discardAlternatives(outfits, chosenId);
     setOutfits([]);
+    setChosenId(null);
     setActiveOptionIndex(0);
     setIsCompareAll(false);
     setSelectedOccasion(null);
@@ -766,13 +779,13 @@ function SuggestContent() {
                   <Button
                     type="button"
                     variant="outline"
-                    className="w-full h-16 border-dashed border-2 flex items-center justify-center gap-3 hover:border-primary/60 hover:bg-primary/5 transition-all text-muted-foreground hover:text-foreground"
+                    className="w-full h-auto min-h-16 whitespace-normal px-4 py-3 border-dashed border-2 flex items-center justify-start sm:justify-center gap-3 hover:border-primary/60 hover:bg-primary/5 transition-all text-muted-foreground hover:text-foreground"
                     onClick={() => setIsItemPickerOpen(true)}
                   >
                     <div className="p-2 rounded-full bg-muted">
                       <Plus className="h-4 w-4" />
                     </div>
-                    <div className="text-left">
+                    <div className="min-w-0 text-left">
                       <span className="text-sm font-medium block text-foreground">
                         {t('baseItem.chooseItem')}
                       </span>
@@ -808,7 +821,7 @@ function SuggestContent() {
                             {typeLabel(selectedItem.type)}
                           </Badge>
                         </div>
-                        <p className="text-sm font-medium truncate">
+                        <p className="text-sm font-medium line-clamp-2 break-words">
                           {selectedItem.name || typeLabel(selectedItem.type)}
                         </p>
                         {selectedItem.primary_color && (
@@ -879,6 +892,7 @@ function SuggestContent() {
       ) : (
         <OutfitResultsView
           outfits={outfits}
+          chosenId={chosenId}
           activeOptionIndex={activeOptionIndex}
           onSelectOption={setActiveOptionIndex}
           isCompareAll={isCompareAll}

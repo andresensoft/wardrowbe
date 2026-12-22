@@ -21,6 +21,7 @@ import { SourceBadge } from '@/components/shared/source-badge';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { useDescribeError } from '@/lib/errors';
+import { ItemLink } from '@/lib/item-dialog-context';
 import { StarRatingDisplay } from '@/components/shared/star-rating';
 
 interface OutfitHistoryCardProps {
@@ -251,7 +252,7 @@ export function OutfitHistoryCard({ outfit, onFeedback, onPreview }: OutfitHisto
             <DialogTitle>{previewItem?.name || previewItem?.type || t('itemFallback')}</DialogTitle>
           </DialogHeader>
           <div className="relative bg-muted">
-            <Link href={`/dashboard/wardrobe?item=${previewItem?.id}`} className="block">
+            <ItemLink itemId={previewItem?.id ?? ''} className="block">
               <div className="relative aspect-square w-full max-h-[350px]">
                 {previewItem?.thumbnail_url ? (
                   <Image
@@ -267,17 +268,17 @@ export function OutfitHistoryCard({ outfit, onFeedback, onPreview }: OutfitHisto
                   </div>
                 )}
               </div>
-            </Link>
+            </ItemLink>
           </div>
           <div className="p-4 pt-2 space-y-3">
             <Badge variant="secondary" className="capitalize">
               {previewItem?.type}
             </Badge>
             <Button variant="outline" size="sm" className="w-full h-8 text-xs gap-1.5" asChild>
-              <Link href={`/dashboard/wardrobe?item=${previewItem?.id}`}>
+              <ItemLink itemId={previewItem?.id ?? ''}>
                 <ExternalLink className="h-3 w-3" />
                 {t('viewItemDetails')}
-              </Link>
+              </ItemLink>
             </Button>
           </div>
         </DialogContent>

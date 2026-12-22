@@ -34,6 +34,7 @@ import { useOutfitTitle } from '@/lib/hooks/use-outfit-title';
 import { useOccasionLabel, useTypeLabel } from '@/lib/hooks/use-translated-constants';
 import { useDescribeError } from '@/lib/errors';
 import { formatDate, formatRelativeDate } from '@/lib/utils';
+import { ItemLink } from '@/lib/item-dialog-context';
 
 export default function OutfitDetailPage() {
   const typeLabel = useTypeLabel();
@@ -99,7 +100,7 @@ export default function OutfitDetailPage() {
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <Button variant="ghost" size="sm" asChild>
           <Link href="/dashboard/outfits">
             <ChevronLeft className="h-4 w-4 mr-1" />
@@ -164,9 +165,9 @@ export default function OutfitDetailPage() {
           </h2>
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
             {outfit.items.map((item) => (
-              <Link
+              <ItemLink
                 key={item.id}
-                href={`/dashboard/wardrobe?item=${item.id}`}
+                itemId={item.id}
                 className="group"
               >
                 <div className="relative aspect-square rounded-lg overflow-hidden border bg-white">
@@ -189,7 +190,7 @@ export default function OutfitDetailPage() {
                 <p className="text-xs text-muted-foreground mt-1 truncate">
                   {item.name || typeLabel(item.type)}
                 </p>
-              </Link>
+              </ItemLink>
             ))}
           </div>
         </CardContent>

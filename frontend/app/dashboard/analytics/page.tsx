@@ -18,6 +18,7 @@ import { AcceptanceTrendChart } from '@/components/acceptance-trend-chart';
 import { useColorLabel, useTypeLabel } from '@/lib/hooks/use-translated-constants';
 import { useAnalyticsInsightLines } from '@/lib/hooks/use-insight-text';
 import { colorSwatch } from '@/lib/colors';
+import { ItemLink } from '@/lib/item-dialog-context';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -121,8 +122,8 @@ function ItemCard({ item }: { item: { id: string; name: string | null; type: str
   const typeLabel = useTypeLabel();
   const t = useTranslations('analytics');
   return (
-    <Link
-      href={`/dashboard/wardrobe?item=${item.id}`}
+    <ItemLink
+      itemId={item.id}
       className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted transition-colors"
     >
       <div className="w-12 h-12 rounded bg-muted overflow-hidden relative flex-shrink-0">
@@ -141,11 +142,11 @@ function ItemCard({ item }: { item: { id: string; name: string | null; type: str
         )}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="font-medium truncate">{item.name || typeLabel(item.type)}</p>
+        <p className="font-medium line-clamp-2 break-words">{item.name || typeLabel(item.type)}</p>
         <p className="text-sm text-muted-foreground capitalize">{typeLabel(item.type)}</p>
       </div>
       <Badge variant="secondary">{t('wearCount', { count: item.wear_count })}</Badge>
-    </Link>
+    </ItemLink>
   );
 }
 

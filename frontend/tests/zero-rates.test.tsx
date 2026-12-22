@@ -36,6 +36,7 @@ vi.mock('@/lib/hooks/use-notifications', () => ({
   useNotificationSettings: () => ({ data: undefined, isLoading: false }),
 }))
 vi.mock('@/lib/hooks/use-family', () => ({ useFamily: () => ({ data: null, isLoading: false }) }))
+vi.mock('@/components/today-look-card', () => ({ TodayLookCard: () => null }))
 vi.mock('@/lib/hooks/use-user', () => ({ useUserTimezone: () => 'UTC' }))
 vi.mock('@/lib/hooks/use-layout', () => ({
   useLayout: () => ({ home: 'cards', closet: 'cards', navigation: 'tabs' }),

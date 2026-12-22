@@ -57,7 +57,7 @@ export function MobileSidebar({ open, onClose }: MobileSidebarProps) {
       {/* Backdrop */}
       <div
         className={cn(
-          'fixed inset-0 z-50 bg-black/50 transition-opacity duration-300',
+          'fixed inset-0 z-[55] bg-black/50 transition-opacity duration-300',
           open ? 'opacity-100' : 'opacity-0'
         )}
         onClick={onClose}
@@ -66,7 +66,7 @@ export function MobileSidebar({ open, onClose }: MobileSidebarProps) {
       {/* Sidebar panel */}
       <div
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-72 bg-card transition-transform duration-300 ease-in-out',
+          'fixed inset-y-0 left-0 z-[60] w-72 bg-card transition-transform duration-300 ease-in-out',
           open ? 'translate-x-0' : '-translate-x-full'
         )}
       >

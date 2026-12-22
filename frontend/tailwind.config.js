@@ -32,6 +32,8 @@ const SYSTEM_FONTS = [
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   darkMode: ['class'],
+  // A tap on a touch screen must not leave hover styles behind, and iOS would need a second tap.
+  future: { hoverOnlyWhenSupported: true },
   content: [
     './pages/**/*.{ts,tsx}',
     './components/**/*.{ts,tsx}',

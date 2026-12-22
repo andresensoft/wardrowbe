@@ -51,7 +51,20 @@
     "notSet": "位置情報が未設定",
     "setDescription": "設定で位置情報を設定すると、天気に合った提案が届きます"
   },
-  "loveIt": "最高",
+  "look": {
+    "anotherLook": "別のコーデ",
+    "chooseFailed": "今日のコーデに選べませんでした。もう一度お試しください。",
+    "chosen": "今日のコーデに決定",
+    "defaultName": "{date}のコーデ",
+    "findAnother": "別のコーデを探す",
+    "newLooks": "新しいコーデ3件",
+    "notForMe": "好みではない",
+    "save": "ルックブックに保存",
+    "saveFailed": "コーデを保存できませんでした。もう一度お試しください。",
+    "saved": "ルックブックに保存済み",
+    "title": "今日のコーデ",
+    "wearToday": "今日着る"
+  },
   "occasionPrompt": "どんなシーンですか？",
   "options": {
     "allOptions": "すべて比較",
@@ -82,7 +95,6 @@
   "startOver": "最初から",
   "subtitle": "今日にぴったりのコーデを見つけましょう",
   "tip": "ヒント：",
-  "tryAnother": "別のコーデ",
   "weather": {
     "feelsLike": "体感 {temp}°",
     "feelsLikeInline": "（体感 {temp}°）",

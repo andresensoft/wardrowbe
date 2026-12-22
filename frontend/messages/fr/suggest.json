@@ -51,7 +51,20 @@
     "notSet": "Localisation non définie",
     "setDescription": "Définissez votre localisation dans les paramètres pour des suggestions adaptées à la météo"
   },
-  "loveIt": "J'adore",
+  "look": {
+    "anotherLook": "Autre look",
+    "chooseFailed": "Impossible de choisir ce look pour aujourd'hui. Veuillez réessayer.",
+    "chosen": "Choisi pour aujourd'hui",
+    "defaultName": "Look du {date}",
+    "findAnother": "Chercher un autre look",
+    "newLooks": "3 nouveaux looks",
+    "notForMe": "Pas pour moi",
+    "save": "Sauvegarder dans le lookbook",
+    "saveFailed": "Impossible de sauvegarder le look. Veuillez réessayer.",
+    "saved": "Sauvegardé dans le lookbook",
+    "title": "Votre look du jour",
+    "wearToday": "Porter aujourd'hui"
+  },
   "occasionPrompt": "Quelle est l'occasion ?",
   "options": {
     "allOptions": "Tout comparer",
@@ -82,7 +95,6 @@
   "startOver": "Recommencer",
   "subtitle": "Trouvons la tenue parfaite pour votre journée",
   "tip": "Conseil :",
-  "tryAnother": "Essayer une autre",
   "weather": {
     "feelsLike": "Ressenti {temp}°",
     "feelsLikeInline": "(ressenti {temp}°)",

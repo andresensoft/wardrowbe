@@ -85,6 +85,11 @@
     "title": "빠른 작업"
   },
   "subtitle": "옷장 현황을 확인해 보세요",
+  "todayLook": {
+    "change": "변경",
+    "title": "오늘의 룩",
+    "view": "보기"
+  },
   "userFallback": "사용자",
   "weather": {
     "feelsLike": "체감 {temp}",

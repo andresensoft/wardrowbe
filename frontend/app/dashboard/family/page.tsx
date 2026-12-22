@@ -126,7 +126,7 @@ function NoFamilyView() {
                     onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
                   />
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button
                     onClick={handleCreate}
                     disabled={!familyName.trim() || createFamily.isPending}
@@ -169,7 +169,7 @@ function NoFamilyView() {
                     className="font-mono uppercase"
                   />
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <Button
                     onClick={handleJoin}
                     disabled={!inviteCode.trim() || joinFamily.isPending}

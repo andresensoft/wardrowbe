@@ -85,6 +85,11 @@
     "title": "クイックアクション"
   },
   "subtitle": "ワードローブの最新情報",
+  "todayLook": {
+    "change": "変更",
+    "title": "今日のコーデ",
+    "view": "見る"
+  },
   "userFallback": "ユーザー",
   "weather": {
     "feelsLike": "体感 {temp}",

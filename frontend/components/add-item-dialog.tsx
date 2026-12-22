@@ -476,7 +476,7 @@ export function AddItemDialog({ open, onOpenChange }: AddItemDialogProps) {
                               type="button"
                               variant="destructive"
                               size="icon"
-                              className="absolute top-1 right-1 h-5 w-5 opacity-0 group-hover:opacity-100 transition-opacity"
+                              className="absolute top-1 right-1 h-5 w-5 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 transition-opacity"
                               onClick={() => removeBulkFile(f.id)}
                               aria-label={t('bulk.removeImage', { name: f.file.name })}
                             >

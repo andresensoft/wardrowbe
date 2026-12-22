@@ -90,7 +90,7 @@ export function PairingCard({ pairing, onFeedback, onPreview }: PairingCardProps
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">
+                <p className="text-sm font-medium line-clamp-2 break-words">
                   {pairing.source_item.name || pairing.source_item.type}
                 </p>
                 {pairing.source_item.primary_color && (

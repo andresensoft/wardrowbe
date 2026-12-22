@@ -85,6 +85,11 @@
     "title": "Azioni rapide"
   },
   "subtitle": "Ecco cosa succede con il tuo guardaroba",
+  "todayLook": {
+    "change": "Cambia",
+    "title": "Il tuo look di oggi",
+    "view": "Vedi"
+  },
   "userFallback": "Utente",
   "weather": {
     "feelsLike": "percepita {temp}",

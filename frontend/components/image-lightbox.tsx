@@ -9,6 +9,7 @@ import "yet-another-react-lightbox/plugins/counter.css";
 import Link from "next/link";
 import { Shirt, ChevronRight } from "lucide-react";
 import { useLightbox } from "@/lib/lightbox-context";
+import { ItemLink } from "@/lib/item-dialog-context";
 import { useTranslations } from 'next-intl';
 
 export function ImageLightbox() {
@@ -45,9 +46,9 @@ export function ImageLightbox() {
       toolbar={{
         buttons: [
           showChip && current?.itemId ? (
-            <Link
+            <ItemLink
               key="open-in-wardrobe"
-              href={`/dashboard/wardrobe?item=${current.itemId}`}
+              itemId={current.itemId}
               onClick={close}
               className="yarl__button"
               style={{
@@ -67,7 +68,7 @@ export function ImageLightbox() {
               <Shirt size={16} />
               {t('openInWardrobe')}
               <ChevronRight size={16} />
-            </Link>
+            </ItemLink>
           ) : null,
           "close",
         ].filter(Boolean) as React.ReactNode[],

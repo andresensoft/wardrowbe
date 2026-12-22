@@ -343,8 +343,8 @@ export default function StudioEditorPage() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="sticky top-0 z-10 bg-background border-b px-4 py-3 flex items-center justify-between">
-        <Button variant="ghost" size="sm" asChild>
+      <div className="sticky top-0 z-10 -mx-4 grid grid-cols-[1fr_auto_1fr] items-center gap-y-2.5 border-b bg-background px-4 py-3 sm:mx-0 sm:flex sm:justify-between">
+        <Button variant="ghost" size="sm" className="justify-self-start px-0 sm:px-3" asChild>
           <Link href={cancelHref}>
             <ChevronLeft className="h-4 w-4 mr-1" />
             {tc('cancel')}
@@ -353,8 +353,8 @@ export default function StudioEditorPage() {
         <h1 className="text-lg font-semibold">
           {isEditMode ? t('new.editOutfit') : t('new.studio')}
         </h1>
-        <div className="flex flex-col items-end">
-          <div className="flex gap-2">
+        <div className="col-span-full flex flex-col sm:items-end">
+          <div className="grid auto-cols-fr grid-flow-col gap-2.5 [&>button]:h-11 sm:flex sm:gap-2 sm:[&>button]:h-9">
             {!isEditMode && (
               <Button
                 variant="outline"
@@ -380,7 +380,7 @@ export default function StudioEditorPage() {
             </Button>
           </div>
           {!canSave && !mutationPending && (
-            <p className="text-xs text-muted-foreground mt-1 text-right">
+            <p className="mt-1 text-center text-xs text-muted-foreground sm:text-right">
               {state.items.length === 0 && state.occasion === null
                 ? t('new.validation.needItemAndOccasion')
                 : state.items.length === 0
@@ -398,7 +398,7 @@ export default function StudioEditorPage() {
           <p className="text-sm text-blue-900">
             {t('new.draft.found')}
           </p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={handleDiscardDraft}>
               {t('new.draft.startFresh')}
             </Button>

@@ -85,6 +85,11 @@
     "title": "Actions rapides"
   },
   "subtitle": "Voici les dernières nouvelles de votre garde-robe",
+  "todayLook": {
+    "change": "Changer",
+    "title": "Votre look du jour",
+    "view": "Voir"
+  },
   "userFallback": "Utilisateur",
   "weather": {
     "feelsLike": "ressenti {temp}",

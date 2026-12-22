@@ -33,6 +33,7 @@ vi.mock('@/lib/hooks/use-notifications', () => {
     useDeleteSchedule: mutation,
   }
 })
+vi.mock('@/components/today-look-card', () => ({ TodayLookCard: () => null }))
 vi.mock('@/lib/hooks/use-user', () => ({
   useUserProfile: () => ({ data: undefined }),
   useUserTimezone: () => 'UTC',

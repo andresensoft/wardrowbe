@@ -154,7 +154,7 @@ export function ItemPicker({
                   </div>
                 )}
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-1.5">
-                  <span className="text-[10px] sm:text-xs text-white font-medium truncate block">
+                  <span className="text-[10px] sm:text-xs text-white font-medium line-clamp-2 break-words">
                     {item.name ?? item.type}
                   </span>
                 </div>

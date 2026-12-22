@@ -19,6 +19,7 @@ import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatShortDate } from '@/lib/utils';
 import { useOccasionLabel, useSubtypeLabel, useTypeLabel } from '@/lib/hooks/use-translated-constants';
+import { ItemLink } from '@/lib/item-dialog-context';
 
 export type OutfitPreview = Pick<
   Outfit,
@@ -119,7 +120,7 @@ export function OutfitPreviewDialog({ outfit, open, onClose, isOwner = true }: O
         <div className="flex-1 overflow-y-auto overscroll-contain">
           {/* Main image area */}
           <div className="relative bg-muted">
-            <Link href={`/dashboard/wardrobe?item=${currentItem.id}`} className="block">
+            <ItemLink itemId={currentItem.id} className="block">
               {/* Image - smaller on mobile */}
               <div className="relative aspect-square w-full max-h-[280px] sm:max-h-[350px]">
                 {currentItem.image_url ? (
@@ -138,7 +139,7 @@ export function OutfitPreviewDialog({ outfit, open, onClose, isOwner = true }: O
                   </div>
                 )}
               </div>
-            </Link>
+            </ItemLink>
 
             {/* Navigation arrows */}
             {items.length > 1 && (
@@ -228,10 +229,10 @@ export function OutfitPreviewDialog({ outfit, open, onClose, isOwner = true }: O
               <p className="font-medium break-words">{currentItem.name}</p>
             )}
             <Button variant="outline" size="sm" className="h-7 text-xs gap-1.5 mt-1" asChild>
-              <Link href={`/dashboard/wardrobe?item=${currentItem.id}`}>
+              <ItemLink itemId={currentItem.id}>
                 <ExternalLink className="h-3 w-3" />
                 {t('viewItemDetails')}
-              </Link>
+              </ItemLink>
             </Button>
           </div>
 

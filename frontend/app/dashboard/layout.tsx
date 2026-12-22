@@ -21,11 +21,11 @@ import { cn } from '@/lib/utils';
 
 // Room for the navigation that floats over the end of the page. The text menu sits above it instead.
 const MAIN_PADDING: Record<Layout['navigation'], string> = {
-  tabs: 'pb-20',
+  tabs: 'pb-[calc(var(--above-tab-bar)+1rem)]',
   text: 'pb-6',
-  pill: 'pb-24',
-  thumb: 'pb-24',
-  profile: 'pb-24 max-lg:pt-[max(1.5rem,env(safe-area-inset-top))]',
+  pill: 'pb-[calc(var(--above-tab-bar)+1rem)]',
+  thumb: 'pb-[calc(var(--above-tab-bar)+1rem)]',
+  profile: 'pb-[calc(var(--above-tab-bar)+1rem)] max-lg:pt-[max(1.5rem,env(safe-area-inset-top))]',
 };
 
 export default function DashboardLayout({

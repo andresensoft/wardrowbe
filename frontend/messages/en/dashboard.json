@@ -85,6 +85,11 @@
     "title": "Quick Actions"
   },
   "subtitle": "Here's what's happening with your wardrobe",
+  "todayLook": {
+    "change": "Change",
+    "title": "Your look for today",
+    "view": "View"
+  },
   "userFallback": "User",
   "weather": {
     "feelsLike": "feels {temp}",

@@ -63,7 +63,7 @@ export function ChannelCard({
           </div>
           <Switch checked={setting.enabled} onCheckedChange={onToggle} />
         </div>
-        <div className="flex items-center gap-2 mt-4">
+        <div className="flex flex-wrap items-center gap-2 mt-4">
           <Button
             variant="outline"
             size="sm"
