@@ -35,6 +35,7 @@ API_KEY_ROUTES: tuple[tuple[str, re.Pattern[str], str], ...] = (
     ("GET", re.compile(r"/api/v1/outfits/" + _UUID), "outfits:read"),
     ("PATCH", re.compile(_ITEM_PATH), "items:write"),
     ("POST", re.compile(_ITEM_PATH + r"/remove-background"), "images:process"),
+    ("POST", re.compile(r"/api/v1/ai/chat/completions"), "ai:use"),
 )
 
 

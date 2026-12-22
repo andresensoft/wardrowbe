@@ -23,6 +23,10 @@ function plugin(overrides: Partial<Plugin> = {}): Plugin {
     status_since: '2026-09-17T08:00:00Z',
     checked_at: '2026-09-17T08:00:00Z',
     last_called_at: null,
+    settings_title: null,
+    settings: [],
+    off_note: null,
+    failure_note: null,
     ...overrides,
   }
 }
@@ -82,7 +86,63 @@ describe('PluginsCard', () => {
   })
 })
 
+describe('plugin settings', () => {
+  const options = [
+    { value: 'small', title: 'Small', hint: 'cheapest', description: 'Fast' },
+    { value: 'large', title: 'Large', hint: null, description: null },
+  ]
+  const ai = (overrides: Partial<Plugin> = {}) =>
+    plugin({
+      name: 'ai',
+      hooks: ['ai.complete'],
+      settings_title: 'Which AI?',
+      settings: [{ key: 'photos', title: 'Photos', description: 'Colors', value: 'small', options }],
+      off_note: 'The other AI does the work.',
+      failure_note: 'The other AI steps in.',
+      ...overrides,
+    })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(global.fetch).mockReset()
+    // jsdom has none, and the open list scrolls to the chosen option
+    Element.prototype.scrollIntoView = vi.fn()
+  })
+
+  it('shows what is chosen and saves another choice', async () => {
+    const saved = ai()
+    saved.settings[0] = { ...saved.settings[0], value: 'large' }
+    show(response([ai()]), response(saved))
+    const control = await screen.findByRole('combobox', { name: 'Photos' })
+    expect(control).toHaveTextContent('Small · cheapest')
+    expect(control).toHaveAccessibleDescription('Colors')
+
+    fireEvent.keyDown(control, { key: 'Enter' })
+    fireEvent.keyDown(await screen.findByRole('option', { name: 'Large' }), { key: 'Enter' })
+    await waitFor(() => expect(control).toHaveTextContent('Large'))
+    const [url, init] = vi.mocked(global.fetch).mock.calls[1]
+    expect(url).toBe('/api/v1/plugins/ai')
+    expect(JSON.parse(String(init?.body))).toEqual({ settings: { photos: 'large' } })
+  })
+
+  it('says who does the work when the plugin does not', async () => {
+    show(response([ai({ status: 'error' })]), response(ai({ enabled: false })))
+    expect(await screen.findByText('The other AI steps in.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('switch'))
+    expect(await screen.findByText('The other AI does the work.')).toBeInTheDocument()
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+  })
+})
+
 describe('pluginAccess', () => {
+  it('says that an AI plugin sees photos and measurements', () => {
+    expect(pluginAccess(plugin({ hooks: ['ai.complete'] }))).toEqual({
+      may: ['answerAi'],
+      sees: ['itemBasics', 'photos', 'context', 'measurements'],
+      doesNotSee: ['outfits', 'identity'],
+    })
+  })
+
   it('lists what outfit rules involve', () => {
     expect(pluginAccess(plugin())).toEqual({
       may: ['exclude', 'note', 'change'],

@@ -8,7 +8,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 PLUGIN_NAME_MAX_LENGTH = 50
 
-ApiKeyScope = Literal["items:read", "items:write", "images:read", "images:process", "outfits:read"]
+ApiKeyScope = Literal[
+    "items:read", "items:write", "images:read", "images:process", "outfits:read", "ai:use"
+]
 
 
 class ApiKeyCreateRequest(BaseModel):

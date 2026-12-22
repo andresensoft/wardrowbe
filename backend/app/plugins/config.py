@@ -1,13 +1,21 @@
 import base64
 import binascii
 import logging
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 
 from app.config import get_settings
 
@@ -16,12 +24,46 @@ logger = logging.getLogger(__name__)
 SECRET_PREFIX = "whsec_"
 MIN_SECRET_BYTES = 24
 
-HookName = Literal["outfit.prepare", "outfit.check"]
+HookName = Literal["outfit.prepare", "outfit.check", "ai.complete"]
 EventName = Literal["item.created", "item.analyzed", "outfit.created", "outfit.accepted"]
 
 
 def signing_key(secret: str) -> bytes:
     return base64.b64decode(secret.removeprefix(SECRET_PREFIX), validate=True)
+
+
+class SettingOption(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    value: str = Field(min_length=1, max_length=100)
+    title: str = Field(min_length=1, max_length=60)
+    # Shown next to the title once chosen; the description shows in the open list.
+    hint: str | None = Field(default=None, min_length=1, max_length=30)
+    description: str | None = Field(default=None, min_length=1, max_length=120)
+
+
+class PluginSetting(BaseModel):
+    """A choice each account makes for itself in the settings."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    key: str = Field(pattern=r"^[a-z][a-z0-9_]{0,49}$")
+    title: str = Field(min_length=1, max_length=60)
+    description: str | None = Field(default=None, min_length=1, max_length=200)
+    options: Annotated[tuple[SettingOption, ...], Field(min_length=2, max_length=20)]
+    default: str
+
+    @model_validator(mode="after")
+    def _known_default(self) -> "PluginSetting":
+        values = [option.value for option in self.options]
+        if len(values) != len(set(values)):
+            raise ValueError("every option of a setting needs its own value")
+        if self.default not in values:
+            raise ValueError("default must be the value of one of the options")
+        return self
+
+    def accepts(self, value: object) -> bool:
+        return any(option.value == value for option in self.options)
 
 
 class PluginConfig(BaseModel):
@@ -35,6 +77,11 @@ class PluginConfig(BaseModel):
     secret: SecretStr
     hooks: frozenset[HookName] = frozenset()
     events: frozenset[EventName] = frozenset()
+    settings_title: str | None = Field(default=None, min_length=1, max_length=60)
+    settings: Annotated[tuple[PluginSetting, ...], Field(max_length=20)] = ()
+    # What people read while the plugin is switched off or does not answer.
+    off_note: str | None = Field(default=None, min_length=1, max_length=200)
+    failure_note: str | None = Field(default=None, min_length=1, max_length=200)
     # Account ids or email addresses; None applies the plugin to every account.
     users: Annotated[frozenset[str], Field(min_length=1)] | None = None
 
@@ -65,6 +112,14 @@ class PluginConfig(BaseModel):
             )
         return value
 
+    @field_validator("settings")
+    @classmethod
+    def _unique_keys(cls, value: tuple[PluginSetting, ...]) -> tuple[PluginSetting, ...]:
+        keys = [setting.key for setting in value]
+        if len(keys) != len(set(keys)):
+            raise ValueError("every setting needs its own key")
+        return value
+
     @field_validator("users")
     @classmethod
     def _lowercase_users(cls, value: frozenset[str] | None) -> frozenset[str] | None:
@@ -72,6 +127,13 @@ class PluginConfig(BaseModel):
 
     def applies_to(self, user_id: object, email: str | None, disabled: Iterable[str]) -> bool:
         return self.name not in disabled and self.available_to(user_id, email)
+
+    def settings_of(self, chosen: Mapping[str, Mapping[str, str]]) -> dict[str, str]:
+        """An account's choices, with the default for what it never chose or is gone by now."""
+        mine = chosen.get(self.name, {})
+        return {
+            s.key: mine[s.key] if s.accepts(mine.get(s.key)) else s.default for s in self.settings
+        }
 
     def available_to(self, user_id: object, email: str | None) -> bool:
         if self.users is None:

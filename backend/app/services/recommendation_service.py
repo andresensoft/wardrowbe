@@ -23,6 +23,7 @@ from app.models.outfit import (
 )
 from app.models.preference import UserPreference
 from app.models.user import User
+from app.plugins.ai import AIPlugins
 from app.plugins.events import emit_event
 from app.plugins.outfit_rules import OutfitRules
 from app.services.ai_service import AIResponseTruncatedError, AIService, require_internal_ai
@@ -840,7 +841,7 @@ class RecommendationService:
         ai_endpoints = None
         if preferences and preferences.ai_endpoints:
             ai_endpoints = preferences.ai_endpoints
-        ai_service = AIService(endpoints=ai_endpoints)
+        ai_service = AIService(endpoints=ai_endpoints, plugins=AIPlugins.for_user(user))
 
         # Get candidate items (hard exclusions only)
         candidates = await self.get_candidate_items(

@@ -13,6 +13,7 @@ from app.database import DbSession
 from app.models.item import ClothingItem, ItemStatus
 from app.models.preference import UserPreference
 from app.models.user import User
+from app.plugins.ai import AIPlugins
 from app.plugins.events import emit_event
 from app.schemas.item import ItemCreate
 from app.services.ai_service import AIDisabledError, AIService, require_internal_ai
@@ -105,7 +106,8 @@ async def detect_garments(
         )
     ).scalar_one_or_none()
     try:
-        garments = await AIService(endpoints=ai_endpoints).detect_garments(image_path)
+        ai_service = AIService(endpoints=ai_endpoints, plugins=AIPlugins.for_user(current_user))
+        garments = await ai_service.detect_garments(image_path)
     except Exception as e:
         logger.error(f"Garment detection failed for item {item_id}: {e}")
         raise CodedHTTPException(

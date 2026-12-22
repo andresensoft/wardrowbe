@@ -1,4 +1,4 @@
-"""The plugins that apply to the signed-in user, and the switch to turn them off."""
+"""The plugins that apply to the signed-in user, with their switch and their settings."""
 
 import asyncio
 from datetime import UTC, datetime, timedelta
@@ -14,7 +14,7 @@ from app.database import DbSession
 from app.models.api_key import ApiKey
 from app.models.user import User
 from app.plugins.client import PluginError, call_plugin
-from app.plugins.config import PluginConfig, get_plugins
+from app.plugins.config import PluginConfig, SettingOption, get_plugins
 from app.plugins.health import PluginStatus, read_health
 from app.services.suggestion_cache import clear_suggestions
 from app.utils.auth import get_current_user
@@ -24,6 +24,14 @@ from app.utils.garment_vocabulary import OCCASIONS
 router = APIRouter(prefix="/plugins", tags=["Plugins"])
 
 HEALTH_MAX_AGE = timedelta(minutes=5)
+
+
+class PluginSettingResponse(BaseModel):
+    key: str
+    title: str
+    description: str | None
+    value: str
+    options: list[SettingOption]
 
 
 class PluginResponse(BaseModel):
@@ -39,14 +47,33 @@ class PluginResponse(BaseModel):
     status_since: datetime | None
     checked_at: datetime | None
     last_called_at: datetime | None
+    settings_title: str | None
+    settings: list[PluginSettingResponse]
+    off_note: str | None
+    failure_note: str | None
 
 
 class PluginUpdate(BaseModel):
-    enabled: bool
+    enabled: bool | None = None
+    settings: dict[str, str] = {}
 
 
 def _available(user: User) -> list[PluginConfig]:
     return [p for p in get_plugins() if p.available_to(user.id, user.email)]
+
+
+def _settings(plugin: PluginConfig, user: User) -> list[PluginSettingResponse]:
+    chosen = plugin.settings_of(user.plugin_settings)
+    return [
+        PluginSettingResponse(
+            key=s.key,
+            title=s.title,
+            description=s.description,
+            value=chosen[s.key],
+            options=list(s.options),
+        )
+        for s in plugin.settings
+    ]
 
 
 async def _ping(plugin: PluginConfig) -> None:
@@ -98,6 +125,10 @@ async def _overview(
             status_since=health.since if health else None,
             checked_at=health.checked_at if health else None,
             last_called_at=last_call,
+            settings_title=plugin.settings_title,
+            settings=_settings(plugin, user),
+            off_note=plugin.off_note,
+            failure_note=plugin.failure_note,
         )
         for plugin, (health, last_call) in zip(plugins, states, strict=True)
     ]
@@ -128,12 +159,24 @@ async def update_plugin(
     if plugin is None:
         raise CodedHTTPException(status.HTTP_404_NOT_FOUND, "PLUGIN_NOT_FOUND", "Plugin not found")
 
-    # Locked, so that two switches flipped at the same time are both kept.
-    await db.refresh(current_user, ["disabled_plugins"], with_for_update=True)
-    disabled = set(current_user.disabled_plugins) - {name}
-    if not data.enabled:
-        disabled.add(name)
-    current_user.disabled_plugins = sorted(disabled)
+    known = {setting.key: setting for setting in plugin.settings}
+    if not all(key in known and known[key].accepts(value) for key, value in data.settings.items()):
+        raise CodedHTTPException(
+            status.HTTP_422_UNPROCESSABLE_ENTITY,
+            "PLUGIN_SETTING_INVALID",
+            "The plugin does not offer this setting",
+        )
+
+    # Locked, so that two changes made at the same time are both kept.
+    await db.refresh(current_user, ["disabled_plugins", "plugin_settings"], with_for_update=True)
+    if data.enabled is not None:
+        disabled = set(current_user.disabled_plugins) - {name}
+        if not data.enabled:
+            disabled.add(name)
+        current_user.disabled_plugins = sorted(disabled)
+    if data.settings:
+        chosen = {**current_user.plugin_settings.get(name, {}), **data.settings}
+        current_user.plugin_settings = {**current_user.plugin_settings, name: chosen}
     await db.commit()
     # Suggestions waiting in the cache were chosen under the previous rules.
     await asyncio.gather(*(clear_suggestions(current_user.id, o) for o in OCCASIONS))

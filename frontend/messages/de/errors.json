@@ -153,5 +153,8 @@
   "API_KEY_ACTIVE": "Widerrufe diesen API-Schlüssel, bevor du ihn löschst.",
   "ITEM_CHANGED": "Dieses Kleidungsstück wurde inzwischen geändert. Lade es neu und versuche es erneut.",
   "OUTFIT_REJECTED_BY_PLUGINS": "Keiner der Vorschläge hat die Regeln deiner Plugins erfüllt. Bitte versuche es erneut.",
-  "PLUGIN_NOT_FOUND": "Dieses Plugin gibt es nicht mehr."
+  "PLUGIN_NOT_FOUND": "Dieses Plugin gibt es nicht mehr.",
+  "PLUGIN_SETTING_INVALID": "Diese Auswahl bietet das Plugin nicht an.",
+  "AI_DISABLED": "Die KI ist ausgeschaltet.",
+  "AI_TOO_MANY_IMAGES": "Pro Anfrage sind höchstens {max} Bilder möglich."
 }

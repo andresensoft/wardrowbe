@@ -18,6 +18,7 @@ from app.models.outfit import (
     OutfitStatus,
 )
 from app.models.user import User
+from app.plugins.ai import AIPlugins
 from app.services.ai_service import AIResponseTruncatedError, AIService, require_internal_ai
 from app.services.item_scorer import season_for_user
 from app.utils.clothing import covered_regions, deduplicate_by_body_slot
@@ -205,7 +206,7 @@ class PairingService:
         ai_endpoints = None
         if preferences and preferences.ai_endpoints:
             ai_endpoints = preferences.ai_endpoints
-        ai_service = AIService(endpoints=ai_endpoints)
+        ai_service = AIService(endpoints=ai_endpoints, plugins=AIPlugins.for_user(user))
 
         # Format items for prompt
         source_desc, items_text, source_num, number_map = self._format_items_for_prompt(

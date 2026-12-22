@@ -153,5 +153,8 @@
   "API_KEY_ACTIVE": "Revoca questa chiave API prima di eliminarla.",
   "ITEM_CHANGED": "Questo capo è stato modificato nel frattempo. Ricaricalo e riprova.",
   "OUTFIT_REJECTED_BY_PLUGINS": "Nessuno degli outfit proposti rispetta le regole dei tuoi plugin. Riprova.",
-  "PLUGIN_NOT_FOUND": "Questo plugin non esiste più."
+  "PLUGIN_NOT_FOUND": "Questo plugin non esiste più.",
+  "PLUGIN_SETTING_INVALID": "Il plugin non offre questa scelta.",
+  "AI_DISABLED": "L’IA è disattivata.",
+  "AI_TOO_MANY_IMAGES": "Sono possibili al massimo {max} immagini per richiesta."
 }

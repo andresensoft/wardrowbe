@@ -28,7 +28,8 @@ type ApiKeyScope =
   | 'items:write'
   | 'images:read'
   | 'images:process'
-  | 'outfits:read';
+  | 'outfits:read'
+  | 'ai:use';
 
 interface ApiKeyRecord {
   id: string;
@@ -51,6 +52,7 @@ const SCOPE_OPTIONS: Array<{ value: ApiKeyScope; messageKey: string }> = [
   { value: 'images:read', messageKey: 'imagesRead' },
   { value: 'images:process', messageKey: 'imagesProcess' },
   { value: 'outfits:read', messageKey: 'outfitsRead' },
+  { value: 'ai:use', messageKey: 'aiUse' },
 ];
 
 // The select cannot hold an empty value, and no plugin can have this name.

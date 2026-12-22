@@ -297,6 +297,9 @@ async def test_tag_item_image_runs_ai_when_enabled(monkeypatch):
         async def execute(self, *args, **kwargs):
             return _Result()
 
+        async def get(self, *args, **kwargs):
+            return None
+
         async def commit(self):
             return None
 

@@ -1,0 +1,37 @@
+# Adds the plugin that does the app's AI work with Claude. From the repository root:
+#   docker compose -f docker-compose.yml -f examples/plugins/docker-compose.claude-ai.yml up -d --build
+# Paths are relative to the first compose file. docs/plugins.md explains each part.
+
+services:
+  backend:
+    environment:
+      PLUGINS_FILE: /etc/wardrowbe/plugins.json
+    volumes:
+      - ./plugins.json:/etc/wardrowbe/plugins.json:ro
+    networks: [default, plugins]
+
+  worker:
+    environment:
+      PLUGINS_FILE: /etc/wardrowbe/plugins.json
+    volumes:
+      - ./plugins.json:/etc/wardrowbe/plugins.json:ro
+    networks: [default, plugins]
+
+  claude-ai:
+    build: ./examples/plugins/claude-ai
+    environment:
+      PLUGIN_SECRET: ${CLAUDE_AI_SECRET:?set it to the secret from plugins.json}
+      # Without a key the plugin reports an error and the app uses its own AI endpoint.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    # The second network is only for reaching the Claude API: no database and no Redis on either.
+    networks: [plugins, claude-internet]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    restart: unless-stopped
+
+networks:
+  plugins:
+    internal: true
+  claude-internet:

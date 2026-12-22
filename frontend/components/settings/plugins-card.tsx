@@ -6,8 +6,22 @@ import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { usePlugins, useCheckPlugins, useSwitchPlugin, type Plugin } from '@/lib/hooks/use-plugins';
+import {
+  usePlugins,
+  useCheckPlugins,
+  useUpdatePlugin,
+  type Plugin,
+  type PluginSetting,
+} from '@/lib/hooks/use-plugins';
 import { cn } from '@/lib/utils';
 
 function formatMoment(value: string, locale: string): string {
@@ -25,11 +39,13 @@ export function pluginAccess({ hooks, events, scopes }: Pick<Plugin, 'hooks' | '
   const pick = (entries: Array<[boolean, string]>) =>
     entries.filter(([applies]) => applies).map(([, key]) => key);
   const readsItems = ['items:read', 'items:write'].some((scope) => scopes.includes(scope));
-  const readsPhotos = scopes.includes('images:read');
+  const doesAiWork = hooks.includes('ai.complete');
+  const readsPhotos = doesAiWork || scopes.includes('images:read');
   const readsOutfits = scopes.includes('outfits:read');
 
   return {
     may: pick([
+      [doesAiWork, 'answerAi'],
       [hooks.includes('outfit.prepare'), 'exclude'],
       [hooks.includes('outfit.prepare'), 'note'],
       [hooks.includes('outfit.check'), 'change'],
@@ -42,6 +58,7 @@ export function pluginAccess({ hooks, events, scopes }: Pick<Plugin, 'hooks' | '
       [readsPhotos, 'photos'],
       [readsOutfits, 'outfits'],
       [hooks.length > 0, 'context'],
+      [doesAiWork, 'measurements'],
       [events.includes('item.created'), 'itemAdded'],
       [events.includes('item.analyzed'), 'itemAnalyzed'],
       [events.includes('outfit.created'), 'outfitCreated'],
@@ -50,7 +67,7 @@ export function pluginAccess({ hooks, events, scopes }: Pick<Plugin, 'hooks' | '
     doesNotSee: pick([
       [!readsPhotos, 'photos'],
       [!readsOutfits, 'outfits'],
-      [true, 'personal'],
+      [true, doesAiWork ? 'identity' : 'personal'],
     ]),
   };
 }
@@ -107,14 +124,72 @@ function PluginStatus({ plugin }: { plugin: Plugin }) {
   );
 }
 
+function PluginSettingSelect({
+  id,
+  setting,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  setting: PluginSetting;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}) {
+  const chosen = setting.options.find((option) => option.value === setting.value);
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id} className="block">{setting.title}</Label>
+      {setting.description && (
+        <p id={`${id}-hint`} className="text-sm text-muted-foreground">
+          {setting.description}
+        </p>
+      )}
+      <Select value={setting.value} disabled={disabled} onValueChange={onChange}>
+        <SelectTrigger
+          id={id}
+          className="h-11"
+          aria-describedby={setting.description ? `${id}-hint` : undefined}
+        >
+          <SelectValue>
+            {chosen?.title}
+            {chosen?.hint && <span className="text-muted-foreground"> · {chosen.hint}</span>}
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {setting.options.map((option) => (
+            <SelectItem
+              key={option.value}
+              value={option.value}
+              textValue={option.title}
+              className="items-start py-2 [&>span:first-child]:mt-[3px]"
+            >
+              {option.title}
+              {option.description && (
+                <span className="block text-xs text-muted-foreground">{option.description}</span>
+              )}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
 function PluginRow({ plugin }: { plugin: Plugin }) {
   const t = useTranslations('settings');
   const locale = useLocale();
   const [open, setOpen] = useState(false);
-  const switchPlugin = useSwitchPlugin();
+  const update = useUpdatePlugin();
   const access = pluginAccess(plugin);
-  const hasRules = plugin.hooks.length > 0;
+  const hasRules = plugin.hooks.some((hook) => hook.startsWith('outfit.'));
+  const doesAiWork = plugin.hooks.includes('ai.complete');
   const failing = plugin.enabled && (plugin.status === 'unreachable' || plugin.status === 'error');
+  let note: string | null = null;
+  if (!plugin.enabled) {
+    note = plugin.off_note ?? t(hasRules ? 'plugins.offRules' : 'plugins.offOther');
+  } else if (failing) {
+    note = plugin.failure_note ?? t(hasRules ? 'plugins.failRules' : 'plugins.failOther');
+  }
   const titleId = `plugin-${plugin.name}`;
   const detailsId = `${titleId}-details`;
 
@@ -130,10 +205,10 @@ function PluginRow({ plugin }: { plugin: Plugin }) {
           </div>
           <Switch
             checked={plugin.enabled}
-            disabled={switchPlugin.isPending}
+            disabled={update.isPending}
             aria-labelledby={titleId}
             onCheckedChange={(enabled) =>
-              switchPlugin.mutate(
+              update.mutate(
                 { name: plugin.name, enabled },
                 { onError: () => toast.error(t('plugins.switchError')) }
               )
@@ -141,19 +216,38 @@ function PluginRow({ plugin }: { plugin: Plugin }) {
           />
         </div>
         <PluginStatus plugin={plugin} />
-        {(failing || !plugin.enabled) && (
+        {note && (
           <p
             className={cn(
               'rounded-md p-3 text-sm',
               failing ? 'bg-orange-500/10' : 'bg-muted'
             )}
           >
-            {plugin.enabled
-              ? t(hasRules ? 'plugins.failRules' : 'plugins.failOther')
-              : t(hasRules ? 'plugins.offRules' : 'plugins.offOther')}
+            {note}
           </p>
         )}
       </div>
+      {plugin.enabled && plugin.settings.length > 0 && (
+        <div className="space-y-4 border-b px-4 pb-4 pt-2">
+          {plugin.settings_title && (
+            <p className="text-sm font-semibold">{plugin.settings_title}</p>
+          )}
+          {plugin.settings.map((setting) => (
+            <PluginSettingSelect
+              key={setting.key}
+              id={`${titleId}-${setting.key}`}
+              setting={setting}
+              disabled={update.isPending}
+              onChange={(value) =>
+                update.mutate(
+                  { name: plugin.name, settings: { [setting.key]: value } },
+                  { onError: () => toast.error(t('plugins.settingError')) }
+                )
+              }
+            />
+          ))}
+        </div>
+      )}
       <button
         type="button"
         className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-4 text-left text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -186,7 +280,7 @@ function PluginRow({ plugin }: { plugin: Plugin }) {
             entries={access.doesNotSee.map((key) => t(`plugins.data.${key}`))}
             denied
           />
-          {plugin.scopes.length === 0 && (
+          {plugin.scopes.length === 0 && !doesAiWork && (
             <p className="text-muted-foreground">{t('plugins.noKey')}</p>
           )}
           {plugin.last_called_at && (

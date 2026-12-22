@@ -65,7 +65,8 @@
       "imagesRead": "读取图片",
       "itemsRead": "读取物品",
       "itemsWrite": "更新物品",
-      "outfitsRead": "读取穿搭"
+      "outfitsRead": "读取穿搭",
+      "aiUse": "使用 AI"
     },
     "scopesLabel": "权限",
     "title": "API 密钥",
@@ -114,15 +115,19 @@
       "itemDetails": "衣物的所有信息",
       "photos": "衣物的照片",
       "outfits": "已保存的穿搭",
-      "personal": "你的姓名、邮箱、位置和身体尺寸"
+      "personal": "你的姓名、邮箱、位置和身体尺寸",
+      "measurements": "你的身体尺寸（如已填写）",
+      "identity": "你的姓名、邮箱和位置"
     },
     "abilities": {
       "exclude": "从推荐中排除衣物",
       "note": "给 AI 一条简短提示",
       "change": "更改或拒绝推荐的穿搭",
       "editItems": "编辑物品",
-      "removeBackground": "移除照片背景"
-    }
+      "removeBackground": "移除照片背景",
+      "answerAi": "代替应用自带的 AI 识别照片并推荐穿搭"
+    },
+    "settingError": "无法保存选择"
   },
   "appearance": {
     "accent": "强调色",

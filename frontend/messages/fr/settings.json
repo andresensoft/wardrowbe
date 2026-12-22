@@ -65,7 +65,8 @@
       "imagesRead": "Lire les images",
       "itemsRead": "Lire les articles",
       "itemsWrite": "Modifier les articles",
-      "outfitsRead": "Lire les tenues"
+      "outfitsRead": "Lire les tenues",
+      "aiUse": "Utiliser l’IA"
     },
     "scopesLabel": "Autorisations",
     "title": "Clés API",
@@ -114,15 +115,19 @@
       "itemDetails": "Toutes les informations sur vos vêtements",
       "photos": "Photos de vos vêtements",
       "outfits": "Tenues enregistrées",
-      "personal": "Votre nom, e-mail, lieu et mensurations"
+      "personal": "Votre nom, e-mail, lieu et mensurations",
+      "measurements": "Vos mensurations, si vous les avez saisies",
+      "identity": "Votre nom, e-mail et lieu"
     },
     "abilities": {
       "exclude": "Écarter des pièces des suggestions",
       "note": "Donner une courte consigne à l’IA",
       "change": "Modifier ou refuser les tenues suggérées",
       "editItems": "Modifier les articles",
-      "removeBackground": "Faire supprimer l’arrière-plan des photos"
-    }
+      "removeBackground": "Faire supprimer l’arrière-plan des photos",
+      "answerAi": "Analyser les photos et suggérer des tenues à la place de l’IA de l’application"
+    },
+    "settingError": "Impossible d’enregistrer ce choix"
   },
   "appearance": {
     "accent": "Couleur d'accent",

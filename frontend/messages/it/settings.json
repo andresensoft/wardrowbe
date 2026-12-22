@@ -65,7 +65,8 @@
       "imagesRead": "Leggi immagini",
       "itemsRead": "Leggi elementi",
       "itemsWrite": "Aggiorna elementi",
-      "outfitsRead": "Leggere gli outfit"
+      "outfitsRead": "Leggere gli outfit",
+      "aiUse": "Usare l’IA"
     },
     "scopesLabel": "Autorizzazioni",
     "title": "Chiavi API",
@@ -114,15 +115,19 @@
       "itemDetails": "Tutti i dettagli dei tuoi vestiti",
       "photos": "Foto dei tuoi vestiti",
       "outfits": "Outfit salvati",
-      "personal": "Nome, e-mail, località e misure corporee"
+      "personal": "Nome, e-mail, località e misure corporee",
+      "measurements": "Le tue misure corporee, se inserite",
+      "identity": "Nome, e-mail e località"
     },
     "abilities": {
       "exclude": "Escludere capi dai suggerimenti",
       "note": "Dare una breve indicazione all’IA",
       "change": "Modificare o rifiutare gli outfit suggeriti",
       "editItems": "Modificare i capi",
-      "removeBackground": "Far rimuovere lo sfondo delle foto"
-    }
+      "removeBackground": "Far rimuovere lo sfondo delle foto",
+      "answerAi": "Analizzare le foto e suggerire outfit al posto dell’IA dell’app"
+    },
+    "settingError": "Impossibile salvare la scelta"
   },
   "appearance": {
     "accent": "Colore di accento",

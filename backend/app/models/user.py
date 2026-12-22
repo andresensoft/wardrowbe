@@ -57,6 +57,10 @@ class User(Base):
     disabled_plugins: Mapped[list[str]] = mapped_column(
         JSONB, default=list, server_default="[]", nullable=False
     )
+    # What this user chose in the settings of each plugin: {plugin: {key: value}}.
+    plugin_settings: Mapped[dict[str, dict[str, str]]] = mapped_column(
+        JSONB, default=dict, server_default="{}", nullable=False
+    )
 
     # Location for weather
     location_lat: Mapped[Decimal | None] = mapped_column(Numeric(10, 8))

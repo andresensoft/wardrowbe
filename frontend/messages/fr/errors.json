@@ -153,5 +153,8 @@
   "API_KEY_ACTIVE": "Révoquez cette clé API avant de la supprimer.",
   "ITEM_CHANGED": "Cet article a été modifié entre-temps. Rechargez-le et réessayez.",
   "OUTFIT_REJECTED_BY_PLUGINS": "Aucune des tenues proposées ne respecte les règles de vos plugins. Veuillez réessayer.",
-  "PLUGIN_NOT_FOUND": "Ce plugin n’existe plus."
+  "PLUGIN_NOT_FOUND": "Ce plugin n’existe plus.",
+  "PLUGIN_SETTING_INVALID": "Le plugin ne propose pas ce choix.",
+  "AI_DISABLED": "L’IA est désactivée.",
+  "AI_TOO_MANY_IMAGES": "{max} images au maximum par requête."
 }

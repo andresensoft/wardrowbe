@@ -21,6 +21,7 @@ from app.utils.clothing import (
 logger = logging.getLogger(__name__)
 
 MAX_NOTE_LENGTH = 500
+OUTFIT_HOOKS: frozenset[HookName] = frozenset({"outfit.prepare", "outfit.check"})
 WEATHER_FIELDS = (
     "temperature",
     "feels_like",
@@ -117,7 +118,8 @@ class OutfitRules:
             plugins=[
                 p
                 for p in get_plugins()
-                if p.hooks and p.applies_to(user.id, user.email, user.disabled_plugins)
+                if not OUTFIT_HOOKS.isdisjoint(p.hooks)
+                and p.applies_to(user.id, user.email, user.disabled_plugins)
             ],
             context={
                 "user_id": str(user.id),

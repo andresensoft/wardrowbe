@@ -153,5 +153,8 @@
   "API_KEY_ACTIVE": "このAPIキーを削除する前に無効化してください。",
   "ITEM_CHANGED": "このアイテムは変更されています。再読み込みしてもう一度お試しください。",
   "OUTFIT_REJECTED_BY_PLUGINS": "提案されたコーディネートはどれもプラグインのルールを満たしませんでした。もう一度お試しください。",
-  "PLUGIN_NOT_FOUND": "このプラグインはもう存在しません。"
+  "PLUGIN_NOT_FOUND": "このプラグインはもう存在しません。",
+  "PLUGIN_SETTING_INVALID": "このプラグインにその選択肢はありません。",
+  "AI_DISABLED": "AIはオフになっています。",
+  "AI_TOO_MANY_IMAGES": "1回のリクエストで送れる画像は{max}枚までです。"
 }

@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter
 
+from app.api.ai import router as ai_router
 from app.api.analytics import router as analytics_router
 from app.api.api_keys import router as api_keys_router
 from app.api.auth import router as auth_router
@@ -26,6 +27,7 @@ api_router.include_router(health_router, tags=["health"])
 api_router.include_router(auth_router)
 api_router.include_router(api_keys_router)
 api_router.include_router(plugins_router)
+api_router.include_router(ai_router)
 api_router.include_router(users_router)
 api_router.include_router(items_router)
 api_router.include_router(split_router)

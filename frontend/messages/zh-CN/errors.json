@@ -153,5 +153,8 @@
   "API_KEY_ACTIVE": "请先撤销此 API 密钥，然后再删除。",
   "ITEM_CHANGED": "此单品已被更改。请重新加载后重试。",
   "OUTFIT_REJECTED_BY_PLUGINS": "没有推荐的穿搭符合您插件的规则。请重试。",
-  "PLUGIN_NOT_FOUND": "此插件已不存在。"
+  "PLUGIN_NOT_FOUND": "此插件已不存在。",
+  "PLUGIN_SETTING_INVALID": "该插件不提供此选项。",
+  "AI_DISABLED": "AI 已关闭。",
+  "AI_TOO_MANY_IMAGES": "每次请求最多 {max} 张图片。"
 }

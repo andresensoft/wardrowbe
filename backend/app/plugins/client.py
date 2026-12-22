@@ -35,13 +35,13 @@ def signature_headers(plugin: PluginConfig, message_id: str, body: bytes) -> dic
     }
 
 
-async def _post(plugin: PluginConfig, headers: dict[str, str], body: bytes) -> bytes:
+async def _post(
+    plugin: PluginConfig, headers: dict[str, str], body: bytes, timeout: float
+) -> bytes:
     # No redirects and no proxy from the environment: the wardrobe data goes to the address the
     # operator wrote down and nowhere else.
     async with (
-        httpx.AsyncClient(
-            timeout=TIMEOUT_SECONDS, follow_redirects=False, trust_env=False
-        ) as client,
+        httpx.AsyncClient(timeout=timeout, follow_redirects=False, trust_env=False) as client,
         client.stream("POST", plugin.url, content=body, headers=headers) as response,
     ):
         if not response.is_success:
@@ -55,8 +55,13 @@ async def _post(plugin: PluginConfig, headers: dict[str, str], body: bytes) -> b
 
 
 async def call_plugin(
-    plugin: PluginConfig, message_type: str, data: dict[str, Any], message_id: str | None = None
+    plugin: PluginConfig,
+    message_type: str,
+    data: dict[str, Any],
+    message_id: str | None = None,
+    timeout: float | None = None,
 ) -> bytes:
+    timeout = timeout or TIMEOUT_SECONDS
     message_id = message_id or str(uuid4())
     body = json.dumps({"version": API_VERSION, "type": message_type, "data": data}).encode()
     headers = {
@@ -67,9 +72,9 @@ async def call_plugin(
     try:
         # httpx limits each read, not the whole call, so a plugin that trickles its answer
         # would otherwise hold the request open.
-        answer = await asyncio.wait_for(_post(plugin, headers, body), TIMEOUT_SECONDS)
+        answer = await asyncio.wait_for(_post(plugin, headers, body, timeout), timeout)
     except TimeoutError:
-        status, error = "unreachable", PluginError(f"no answer within {TIMEOUT_SECONDS:g} seconds")
+        status, error = "unreachable", PluginError(f"no answer within {timeout:g} seconds")
     except (httpx.HTTPError, httpx.InvalidURL) as e:
         status, error = "unreachable", PluginError(type(e).__name__)
     except PluginError as e:

@@ -65,7 +65,8 @@
       "imagesRead": "画像を読み取る",
       "itemsRead": "アイテムを読み取る",
       "itemsWrite": "アイテムを更新する",
-      "outfitsRead": "コーディネートを読み取る"
+      "outfitsRead": "コーディネートを読み取る",
+      "aiUse": "AIを使う"
     },
     "scopesLabel": "権限",
     "title": "APIキー",
@@ -114,15 +115,19 @@
       "itemDetails": "服に関するすべての情報",
       "photos": "服の写真",
       "outfits": "保存したコーディネート",
-      "personal": "名前、メールアドレス、所在地、体のサイズ"
+      "personal": "名前、メールアドレス、所在地、体のサイズ",
+      "measurements": "体のサイズ（入力した場合）",
+      "identity": "名前、メールアドレス、所在地"
     },
     "abilities": {
       "exclude": "提案からアイテムを除外する",
       "note": "AIに短い指示を渡す",
       "change": "提案されたコーディネートを変更または却下する",
       "editItems": "アイテムを編集する",
-      "removeBackground": "写真の背景を削除する"
-    }
+      "removeBackground": "写真の背景を削除する",
+      "answerAi": "アプリのAIの代わりに写真を分析し、コーディネートを提案する"
+    },
+    "settingError": "選択を保存できませんでした"
   },
   "appearance": {
     "accent": "アクセントカラー",

@@ -65,7 +65,8 @@
       "imagesRead": "Bilder lesen",
       "itemsRead": "Artikel lesen",
       "itemsWrite": "Artikel aktualisieren",
-      "outfitsRead": "Outfits lesen"
+      "outfitsRead": "Outfits lesen",
+      "aiUse": "KI benutzen"
     },
     "scopesLabel": "Berechtigungen",
     "title": "API-Schlüssel",
@@ -114,15 +115,19 @@
       "itemDetails": "Alle Angaben zu deiner Kleidung",
       "photos": "Fotos deiner Kleidung",
       "outfits": "Gespeicherte Outfits",
-      "personal": "Deinen Namen, E-Mail, Wohnort und Körpermaße"
+      "personal": "Deinen Namen, E-Mail, Wohnort und Körpermaße",
+      "measurements": "Deine Körpermaße, falls eingetragen",
+      "identity": "Deinen Namen, E-Mail und Wohnort"
     },
     "abilities": {
       "exclude": "Teile von Vorschlägen ausschließen",
       "note": "Der KI einen kurzen Hinweis geben",
       "change": "Vorgeschlagene Outfits ändern oder ablehnen",
       "editItems": "Kleidungsstücke bearbeiten",
-      "removeBackground": "Fotos freistellen lassen"
-    }
+      "removeBackground": "Fotos freistellen lassen",
+      "answerAi": "Fotos erkennen und Outfits vorschlagen, anstelle der eingestellten KI"
+    },
+    "settingError": "Die Auswahl konnte nicht gespeichert werden"
   },
   "appearance": {
     "accent": "Akzentfarbe",

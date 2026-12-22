@@ -1,6 +1,6 @@
 # Plugins
 
-A plugin is a separate service that you run next to Wardrowbe, in any language. Wardrowbe calls it over HTTP to ask for outfit rules and to report events. The plugin and the app can be changed and updated independently of each other.
+A plugin is a separate service that you run next to Wardrowbe, in any language. Wardrowbe calls it over HTTP to ask for outfit rules, to have AI work done and to report events. The plugin and the app can be changed and updated independently of each other.
 
 Without `PLUGINS_FILE`, Wardrowbe calls nothing and behaves as if plugins did not exist. Plugins cannot be installed from inside the app; only whoever runs the server can add one. Everyone sees the plugins that apply to them under Settings > Plugins, and can switch them off there.
 
@@ -21,6 +21,23 @@ After a change to `plugins.json`, restart `backend` and `worker`. After a change
 
 With `docker-compose.prod.yml`, keep the networks that file already gives `backend` and `worker`, and add `plugins` to them.
 
+## Use Claude for the AI work
+
+[`examples/plugins/claude-ai`](../examples/plugins/claude-ai/plugin.py) answers every AI request of the app with [Claude](https://platform.claude.com/docs): reading photos, suggesting outfits and pairings, and requests other plugins make through the app. Each account chooses the model for each of these tasks under Settings > Plugins.
+
+1. Add the entry from `examples/plugins/claude-ai/plugins.example.json` to your `plugins.json`, with a secret as above. Its texts are shown in the settings as they are, so translate them if you like.
+2. Put the secret, as `CLAUDE_AI_SECRET`, into `.env`.
+3. Create a key in the [Claude Console](https://platform.claude.com/keys/api-keys), limited to one workspace, and put it into `.env` as `ANTHROPIC_API_KEY`. Usage is billed by Anthropic. Set a spending limit in the Console.
+4. Start everything:
+
+   ```bash
+   docker compose -f docker-compose.yml -f examples/plugins/docker-compose.claude-ai.yml up -d --build
+   ```
+
+Keep the `AI_*` settings of the app: that endpoint steps in whenever Claude gives no answer, and does all the work for accounts that switch the plugin off. The plugin logs the model and the tokens of each request.
+
+To offer other models, change the `options` in `plugins.json`. The value is the model id of the Claude API. The plugin needs a model that supports `effort`, which Haiku 4.5, for example, does not.
+
 ## Configuration
 
 | Field | Meaning |
@@ -30,9 +47,30 @@ With `docker-compose.prod.yml`, keep the networks that file already gives `backe
 | `description` | Optional sentence shown below the title, up to 200 characters |
 | `url` | Where Wardrowbe sends every request. Redirects are not followed |
 | `secret` | `whsec_` and at least 24 base64-encoded bytes, used to sign requests |
-| `hooks` | `outfit.prepare`, `outfit.check`, or both |
+| `hooks` | Any of `outfit.prepare`, `outfit.check` and `ai.complete` |
 | `events` | Any of the events below |
 | `users` | Optional list of account ids or email addresses. Without it the plugin applies to everyone |
+| `settings` | Optional list of choices each account can make for this plugin, see below |
+| `settings_title` | Optional heading above the choices, up to 60 characters |
+| `off_note` | Optional sentence shown while an account has the plugin switched off, up to 200 characters |
+| `failure_note` | Optional sentence shown while the plugin does not answer, up to 200 characters |
+
+Each entry in `settings` becomes a list to choose from in the settings overview:
+
+```json
+{
+  "key": "photo_model",
+  "title": "Reading photos",
+  "description": "Type, color, material and description",
+  "default": "small",
+  "options": [
+    { "value": "small", "title": "Small", "hint": "cheapest", "description": "Fast and cheapest" },
+    { "value": "large", "title": "Large" }
+  ]
+}
+```
+
+`hint` is shown next to the chosen option, `description` in the open list. Both are optional. The choices of the account are sent with `ai.complete`. An account that has not chosen, or whose choice is no longer offered, gets the default.
 
 An unreadable or invalid file stops the backend and the worker at startup, with the reason in the log.
 
@@ -48,7 +86,7 @@ Every request is a `POST` with this body:
 
 Requests are signed as described by [Standard Webhooks](https://www.standardwebhooks.com/), in the headers `webhook-id`, `webhook-timestamp` and `webhook-signature`. Check the signature and refuse timestamps older than five minutes. Libraries exist for most languages, and the example does it in a few lines.
 
-Answer with a 2xx status and JSON of at most 256 KB, within 3 seconds.
+Answer with a 2xx status and JSON of at most 256 KB, within 3 seconds. Only `ai.complete` may take longer.
 
 ### `ping`
 
@@ -60,16 +98,16 @@ The overview lists each plugin with its state, what it may do and what it gets t
 
 The switch applies to one account only. While a plugin is switched off for an account:
 
-- it is not asked for rules, gets no events and no `ping` on behalf of that account
+- it is not asked for rules or AI answers, gets no events and no `ping` on behalf of that account
 - API keys of that account that are assigned to it are refused with 401
 
 The plugin itself keeps running and still works for the other accounts. A key that is not assigned to the plugin is not affected.
 
 ## Outfit rules
 
-Both hooks receive `user_id`, `occasion`, `time_of_day`, `date`, `season`, `weather`, `required_item_ids` (pieces the person picked themselves) and `items`. An item has `id`, `type`, `subtype`, `name`, `description`, `primary_color`, `colors`, `pattern`, `material`, `style`, `formality`, `season`, `fit` and `last_worn_at`.
+`outfit.prepare` and `outfit.check` receive `user_id`, `occasion`, `time_of_day`, `date`, `season`, `weather`, `required_item_ids` (pieces the person picked themselves) and `items`. An item has `id`, `type`, `subtype`, `name`, `description`, `primary_color`, `colors`, `pattern`, `material`, `style`, `formality`, `season`, `fit` and `last_worn_at`.
 
-Names, email addresses, locations, body measurements and photos are never sent. Item names and descriptions are, because rules often need them.
+Names, email addresses, locations, body measurements and photos are never sent with these two hooks. Item names and descriptions are, because rules often need them.
 
 ### `outfit.prepare`
 
@@ -113,6 +151,35 @@ If a plugin is down, too slow or sends an invalid answer, Wardrowbe logs a warni
 
 The rules cover suggestions made by the built-in AI. Pairings, outfits built by hand and suggestions written by an external agent are not checked.
 
+## AI answers
+
+### `ai.complete`
+
+Called for each request the app would otherwise send to its own AI endpoint:
+
+```json
+{
+  "user_id": "…",
+  "task": "photo",
+  "settings": { "photo_model": "small" },
+  "messages": [{ "role": "user", "content": [{ "type": "text", "text": "…" }] }],
+  "max_tokens": 2000,
+  "json": false
+}
+```
+
+- `task` is `photo` (read a photo), `outfits` (put outfits or pairings together) or `assistant` (a request of another plugin). More can be added.
+- `messages` has the format of an OpenAI chat request. Images are `data:` URLs.
+- `json` says that the answer has to be JSON.
+
+Answer with `{ "content": "…", "model": "…" }` within `AI_TIMEOUT`. `model` is optional and only logged.
+
+Several plugins are asked in the order of the file until one answers. When none does, the app goes on to the AI endpoint from its own configuration, so stop trying in time and answer with an error status when you cannot help. An empty answer counts as none.
+
+`AI_INTERNAL_ENABLED=false` and the switches below it also stop these requests.
+
+This hook sees more than the others: photos, and everything the app puts into its AI prompts, such as body measurements and style preferences. The names, email addresses and location of the account are not part of it. A plugin that passes requests on to an AI provider sends all of this to that provider.
+
 ## Events
 
 | Event | Sent when | Data |
@@ -137,10 +204,17 @@ Create a key under Settings > API keys and give it only the permissions the plug
 | `images:read` | `GET /api/v1/images/…`, and image links in other answers |
 | `images:process` | `POST /api/v1/items/{id}/remove-background` |
 | `outfits:read` | `GET /api/v1/outfits/{id}`, without the ratings of family members |
+| `ai:use` | `POST /api/v1/ai/chat/completions` |
 
 A key belongs to one account and is refused on every other route. It can be revoked at any time.
 
 A plugin that changes an item on `item.created` or `item.analyzed` should check first whether the change is still needed, because events can repeat.
+
+### Using the app's AI
+
+With `ai:use`, a plugin can have the app's AI answer instead of bringing its own key. The route takes OpenAI chat requests, so an OpenAI client works with the base URL `http://backend:8000/api/v1/ai` and the `wrb_…` key. An AI plugin such as the one for Claude answers these requests as the task `assistant`, and the app's own endpoint steps in here too.
+
+Only `messages` and `response_format` (`text` or `json_object`) are used; the model is the choice of the account. Up to 5 images are possible, as `data:` URLs. Streaming is not supported. The limit is 60 requests per minute and account.
 
 ## Security
 
@@ -148,7 +222,8 @@ Treat a plugin you did not write like any other program you install on your serv
 
 - **Network:** Give plugins their own network, as the example does. Never attach a plugin to the network of the database and Redis. In the default compose file neither is protected against a container next to it.
 - **Published ports:** The default compose file also publishes the database and Redis ports on the host, and the database has a default password. Set `POSTGRES_PASSWORD`, and remove both `ports` entries if you don't need them.
-- **Internet:** `internal: true` cuts the plugin off from the internet, so it cannot pass wardrobe data on. Remove it only for a plugin that needs a service outside.
+- **Internet:** `internal: true` cuts the plugin off from the internet, so it cannot pass wardrobe data on. Give a plugin that needs a service outside a second network for that, as the example for Claude does.
+- **AI:** A plugin with `ai.complete` reads every AI prompt and writes every answer. Use one only if you trust it, and the AI provider behind it, with the photos.
 - **Storage:** Don't mount the `wardrobe_data` volume into a plugin.
 - **Sign-in:** In development mode (`DEBUG=true` without a sign-in provider) anyone who can reach the backend can sign in as anyone, without a key. The permissions above protect nothing there. Set up sign-in before you run a plugin you did not write.
 - **Notes:** A plugin's note becomes part of the AI prompt. It can steer which outfit is chosen, but Wardrowbe still only accepts pieces from the person's own wardrobe.

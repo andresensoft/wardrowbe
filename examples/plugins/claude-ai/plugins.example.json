@@ -1,0 +1,50 @@
+{
+  "plugins": [
+    {
+      "name": "claude-ai",
+      "title": "AI by Claude",
+      "description": "Does the AI work instead of the app's own AI endpoint",
+      "url": "http://claude-ai:8080/",
+      "secret": "whsec_REPLACE_ME",
+      "hooks": ["ai.complete"],
+      "off_note": "The app's own AI endpoint does the work.",
+      "failure_note": "The app's own AI endpoint steps in until Claude answers again.",
+      "settings_title": "Which AI for which task?",
+      "settings": [
+        {
+          "key": "photo_model",
+          "title": "Reading photos",
+          "description": "Type, color, material and description",
+          "default": "claude-haiku-5-5",
+          "options": [
+            { "value": "claude-haiku-5-5", "title": "Haiku 5.5", "hint": "cheapest", "description": "Fast and cheapest" },
+            { "value": "claude-sonnet-5-6", "title": "Sonnet 5.6", "hint": "balanced", "description": "More sense of style, medium price" },
+            { "value": "claude-opus-5-6", "title": "Opus 5.6", "hint": "most capable", "description": "Most thorough and most expensive" }
+          ]
+        },
+        {
+          "key": "outfits_model",
+          "title": "Suggesting outfits",
+          "description": "Suggestions and pairings",
+          "default": "claude-sonnet-5-6",
+          "options": [
+            { "value": "claude-haiku-5-5", "title": "Haiku 5.5", "hint": "cheapest", "description": "Fast and cheapest" },
+            { "value": "claude-sonnet-5-6", "title": "Sonnet 5.6", "hint": "balanced", "description": "More sense of style, medium price" },
+            { "value": "claude-opus-5-6", "title": "Opus 5.6", "hint": "most capable", "description": "Most thorough and most expensive" }
+          ]
+        },
+        {
+          "key": "assistant_model",
+          "title": "Requests of other plugins",
+          "description": "For plugins that use the app's AI",
+          "default": "claude-haiku-5-5",
+          "options": [
+            { "value": "claude-haiku-5-5", "title": "Haiku 5.5", "hint": "cheapest", "description": "Fast and cheapest" },
+            { "value": "claude-sonnet-5-6", "title": "Sonnet 5.6", "hint": "balanced", "description": "More sense of style, medium price" },
+            { "value": "claude-opus-5-6", "title": "Opus 5.6", "hint": "most capable", "description": "Most thorough and most expensive" }
+          ]
+        }
+      ]
+    }
+  ]
+}

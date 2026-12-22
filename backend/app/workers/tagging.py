@@ -13,6 +13,7 @@ from app.config import get_settings
 from app.models.item import TAG_COLUMNS, ClothingItem, ItemStatus, TaggedBy, TaggingStatus
 from app.models.preference import UserPreference
 from app.models.user import User
+from app.plugins.ai import AIPlugins
 from app.plugins.events import emit_event
 from app.services.ai_service import (
     AIDisabledError,
@@ -67,6 +68,8 @@ def _tagging_call_budget(ai_service: AIService) -> float:
     # job_timeout kill, since that kill does not retry the job at all.
     settings = get_settings()
     endpoint_count = len(getattr(ai_service, "_endpoints", None) or [None])
+    if getattr(ai_service, "_plugins", None):
+        endpoint_count += 1
     raw = endpoint_count * settings.ai_max_retries * 2 * settings.ai_timeout
     return max(
         MIN_CALL_BUDGET_SECONDS,
@@ -267,6 +270,7 @@ async def tag_item_image(
     try:
         # Get user's AI endpoints from preferences, and mark this attempt as started
         ai_endpoints = None
+        ai_plugins = None
         locale = DEFAULT_LOCALE
         db = get_db_session(ctx)
         try:
@@ -288,8 +292,10 @@ async def tag_item_image(
                 await update_item_status_to_error(ctx, item_id, dict(MISSING_PHOTO_FAILURE))
                 return {"status": "error", "error": "Image not found"}
 
-            locale_result = await db.execute(select(User.locale).where(User.id == item.user_id))
-            locale = locale_result.scalar_one_or_none() or DEFAULT_LOCALE
+            owner = await db.get(User, item.user_id)
+            if owner:
+                locale = owner.locale or DEFAULT_LOCALE
+                ai_plugins = AIPlugins.for_user(owner)
 
             # Overwritten on every attempt (not set-once), so a retry's backoff wait
             # reads as "queued for retry," not "still analyzing."
@@ -314,7 +320,7 @@ async def tag_item_image(
             await db.close()
 
         # Analyze with AI (uses custom endpoints if available)
-        ai_service = AIService(endpoints=ai_endpoints)
+        ai_service = AIService(endpoints=ai_endpoints, plugins=ai_plugins)
         tags = await asyncio.wait_for(
             ai_service.analyze_image(path, locale=locale), timeout=_tagging_call_budget(ai_service)
         )

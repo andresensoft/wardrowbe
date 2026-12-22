@@ -167,6 +167,53 @@ class TestSwitch:
         assert test_user.disabled_plugins == []
 
 
+def _setting(key: str) -> dict:
+    options = [{"value": v, "title": v.title()} for v in ("small", "large")]
+    return {"key": key, "title": key.title(), "options": options, "default": "small"}
+
+
+class TestSettings:
+    @pytest.mark.asyncio
+    async def test_a_choice_is_kept_next_to_the_others_and_the_switch(
+        self, client, auth_headers, db_session, test_user, install
+    ):
+        one, two = install(
+            {"name": "one", "settings": [_setting("photos"), _setting("outfits")]},
+            {"name": "two", "settings": [_setting("photos")]},
+        )
+
+        async def change(name, body):
+            return await client.patch(f"/api/v1/plugins/{name}", headers=auth_headers, json=body)
+
+        async def values() -> list[list[str]]:
+            return [[s["value"] for s in p["settings"]] for p in await _list(client, auth_headers)]
+
+        assert await values() == [["small", "small"], ["small"]]
+        response = await change(one, {"settings": {"photos": "large"}})
+        assert response.status_code == 200
+        assert response.json()["enabled"] is True
+        await change(one, {"settings": {"outfits": "large"}})
+        await change(two, {"enabled": False})
+        assert await values() == [["large", "large"], ["small"]]
+        await db_session.refresh(test_user)
+        assert test_user.disabled_plugins == [two]
+        assert test_user.plugin_settings == {one: {"photos": "large", "outfits": "large"}}
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("settings", [{"photos": "huge"}, {"unknown": "small"}])
+    async def test_only_what_the_plugin_offers_is_accepted(
+        self, client, auth_headers, db_session, test_user, install, settings
+    ):
+        [name] = install({"name": "one", "settings": [_setting("photos")]})
+        response = await client.patch(
+            f"/api/v1/plugins/{name}", headers=auth_headers, json={"settings": settings}
+        )
+        assert response.status_code == 422
+        assert response.json()["error_code"] == "PLUGIN_SETTING_INVALID"
+        await db_session.refresh(test_user)
+        assert test_user.plugin_settings == {}
+
+
 class TestPluginKeys:
     @pytest.mark.asyncio
     async def test_a_key_shows_in_the_overview_and_pauses_with_its_plugin(

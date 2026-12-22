@@ -65,7 +65,8 @@
       "imagesRead": "Read images",
       "itemsRead": "Read items",
       "itemsWrite": "Update items",
-      "outfitsRead": "Read outfits"
+      "outfitsRead": "Read outfits",
+      "aiUse": "Use the AI"
     },
     "scopesLabel": "Permissions",
     "title": "API Keys",
@@ -114,15 +115,19 @@
       "itemDetails": "All details about your clothes",
       "photos": "Photos of your clothes",
       "outfits": "Saved outfits",
-      "personal": "Your name, email, location and body measurements"
+      "personal": "Your name, email, location and body measurements",
+      "measurements": "Your body measurements, if you entered any",
+      "identity": "Your name, email and location"
     },
     "abilities": {
       "exclude": "Leave pieces out of suggestions",
       "note": "Give the AI a short note",
       "change": "Change or reject suggested outfits",
       "editItems": "Edit items",
-      "removeBackground": "Have photo backgrounds removed"
-    }
+      "removeBackground": "Have photo backgrounds removed",
+      "answerAi": "Read photos and suggest outfits in place of the app’s own AI"
+    },
+    "settingError": "Could not save the choice"
   },
   "appearance": {
     "accent": "Accent color",

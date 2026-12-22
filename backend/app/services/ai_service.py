@@ -13,6 +13,7 @@ from PIL import Image, ImageOps
 from pydantic import BaseModel
 
 from app.config import get_settings
+from app.plugins.ai import AIPlugins, AITask
 from app.services.garment_detector import DETECTION_EXAMPLE, DetectedGarment, parse_detection
 from app.utils.errors import Coded
 from app.utils.garment_vocabulary import (
@@ -271,13 +272,15 @@ class AIEndpointConfig:
 class AIService:
     """Service for AI-powered image analysis and text generation."""
 
-    def __init__(self, endpoints: list[dict] | None = None):
+    def __init__(self, endpoints: list[dict] | None = None, plugins: AIPlugins | None = None):
         """
         Initialize AI service with optional custom endpoints.
 
         Args:
             endpoints: List of endpoint configs from user preferences.
                       If None or empty, uses default from settings.
+            plugins: The user's AI plugins. They are asked first, and the endpoints
+                      answer only what no plugin did.
 
         Raises:
             AIDisabledError: backstop when internal AI is disabled; call sites
@@ -288,6 +291,7 @@ class AIService:
             raise AIDisabledError("Internal AI is disabled; defer to an external agent.")
         self.timeout = self.settings.ai_timeout
         self.api_key = self.settings.ai_api_key
+        self._plugins = plugins
 
         # Build endpoint list
         self._endpoints: list[AIEndpointConfig] = []
@@ -446,7 +450,16 @@ class AIService:
         task_name: str,
         use_vision_model: bool = True,
         request_logprobs: bool = False,
+        plugin_task: AITask = "photo",
+        as_json: bool = False,
     ) -> tuple[str | None, Exception | None, list | None]:
+        if self._plugins:
+            answer = await self._plugins.complete(
+                plugin_task, messages, self.settings.ai_max_tokens, as_json=as_json
+            )
+            if answer:
+                return answer.content, None, None
+
         last_error = None
         every_endpoint_repeats = True
 
@@ -467,6 +480,8 @@ class AIService:
                             "stream": False,
                             "max_tokens": self.settings.ai_max_tokens,
                         }
+                        if as_json:
+                            request_body["response_format"] = {"type": "json_object"}
                         if use_logprobs:
                             request_body["logprobs"] = True
                             request_body["top_logprobs"] = 3
@@ -686,6 +701,21 @@ class AIService:
             raise error or AIUnusableResponseError("AI returned nothing usable")
         return parse_detection(content)
 
+    async def answer_plugin(
+        self, messages: list[dict], *, has_images: bool, as_json: bool = False
+    ) -> str:
+        """Answer a request another plugin made on the user's behalf."""
+        content, error, _ = await self._call_with_fallback(
+            messages,
+            "plugin request",
+            use_vision_model=has_images,
+            plugin_task="assistant",
+            as_json=as_json,
+        )
+        if content is None:
+            raise error or AIUnusableResponseError("AI returned nothing usable")
+        return content
+
     async def check_health(self) -> dict:
         """Check health of all configured AI endpoints."""
         endpoints_health = []
@@ -765,6 +795,15 @@ class AIService:
         if system_prompt:
             messages.append({"role": "system", "content": system_prompt})
         messages.append({"role": "user", "content": prompt})
+
+        if self._plugins:
+            answer = await self._plugins.complete("outfits", messages, self.settings.ai_max_tokens)
+            if answer:
+                if return_metadata:
+                    return TextGenerationResult(
+                        content=answer.content, model=answer.model, endpoint=answer.plugin
+                    )
+                return answer.content
 
         last_error = None
 

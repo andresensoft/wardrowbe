@@ -40,6 +40,20 @@ def _plugin(**overrides) -> PluginConfig:
     )
 
 
+def _option(value: str) -> dict:
+    return {"value": value, "title": value.title()}
+
+
+def _setting(**overrides) -> dict:
+    return {
+        "key": "model",
+        "title": "Model",
+        "options": [_option("one"), _option("two")],
+        "default": "one",
+        **overrides,
+    }
+
+
 def _item(kind: str, **fields) -> ClothingItem:
     return ClothingItem(id=uuid4(), type=kind, image_path="x.jpg", **fields)
 
@@ -123,11 +137,18 @@ class TestConfig:
         assert get_plugins() == ()
         get_plugins.cache_clear()
 
-    def test_the_shipped_example_is_valid_once_it_has_a_secret(self, plugins_file):
-        example = (EXAMPLES / "plugins.example.json").read_text()
+    @pytest.mark.parametrize(
+        ("path", "name"),
+        [
+            ("plugins.example.json", "layer-rules"),
+            ("claude-ai/plugins.example.json", "claude-ai"),
+        ],
+    )
+    def test_the_shipped_examples_are_valid_once_they_have_a_secret(self, plugins_file, path, name):
+        example = (EXAMPLES / path).read_text()
         plugins_file(example.replace("whsec_REPLACE_ME", SECRET))
         [plugin] = get_plugins()
-        assert plugin.name == "layer-rules"
+        assert plugin.name == name
 
     @pytest.mark.parametrize(
         "change",
@@ -140,6 +161,9 @@ class TestConfig:
             {"name": "Not Valid"},
             {"users": []},
             {"unknown_field": 1},
+            {"settings": [_setting(default="gone")]},
+            {"settings": [_setting(options=[_option("one"), _option("one")])]},
+            {"settings": [_setting(), _setting()]},
         ],
     )
     def test_a_bad_entry_stops_startup_without_printing_the_secret(self, plugins_file, change):
@@ -154,6 +178,13 @@ class TestConfig:
         plugins_file({"plugins": [entry, entry]})
         with pytest.raises(RuntimeError, match="its own name"):
             get_plugins()
+
+    def test_a_choice_that_is_no_longer_offered_falls_back_to_the_default(self):
+        plugin = _plugin(settings=[_setting()])
+        assert plugin.settings_of({}) == {"model": "one"}
+        assert plugin.settings_of({"rules": {"model": "two"}}) == {"model": "two"}
+        assert plugin.settings_of({"rules": {"model": "gone", "old": "x"}}) == {"model": "one"}
+        assert plugin.settings_of({"other": {"model": "two"}}) == {"model": "one"}
 
     def test_users_limit_a_plugin_by_email_or_id(self):
         user_id = uuid4()
