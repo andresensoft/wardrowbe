@@ -210,10 +210,16 @@ Adding a language: add its code to `backend/app/data/locales.json`, run
 ### Colour themes
 
 Theme ids live in `backend/app/data/themes.json`. To add a theme, add its id there, run
-`cd frontend && npm run vocab:gen`, add a light and a dark block to `frontend/app/themes.css` and its
-name under `settings.appearance.themes` in every locale. `frontend/tests/themes.test.ts` fails when a
+`cd frontend && npm run vocab:gen`, add a light and a dark block to `frontend/app/themes.css`, its
+layout to `LAYOUT_OF_THEME` in `frontend/lib/themes.ts` and its name under `settings.appearance.themes` in every locale. `frontend/tests/themes.test.ts` fails when a
 variable is missing or a text colour is too faint. Components should use the semantic Tailwind
 colours (`bg-card`, `text-primary` and so on) so that every theme reaches them.
+
+A layout picks one view each for the home page (`frontend/components/home/`), the wardrobe
+(`frontend/components/closet/`) and the navigation on phones (`frontend/components/mobile-nav.tsx`),
+and a user can swap any of the three. To add a view, add its id under `layouts` in `themes.json`, run
+`npm run vocab:gen`, and let the type checker name the map it is missing from. Its label goes under
+`settings.appearance.layout.views` in every locale.
 
 ### Garment vocabulary
 

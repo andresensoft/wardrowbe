@@ -12,6 +12,28 @@
   "layout": {
     "loading": "옷장을 불러오는 중..."
   },
+  "looks": {
+    "another": "다른 코디",
+    "chosen": "오늘의 코디",
+    "loadFailed": "코디를 불러오지 못했어요",
+    "more": "다른 코디 더 보기",
+    "noneTitle": "아직 코디가 없어요",
+    "notToday": "오늘은 안 입기",
+    "question": "뭐 입을까요?",
+    "rehang": "다른 코디 걸기",
+    "skipped": "오늘은 넘겼어요",
+    "swap": "바꾸기",
+    "swapFailed": "아이템을 바꾸지 못했어요",
+    "swapHint": "옷장에서 대신 입을 아이템을 고르세요.",
+    "swapTitle": "{name} 바꾸기",
+    "wear": "입기",
+    "wearToday": "오늘 입기",
+    "weatherHigh": "최고",
+    "weatherLow": "최저",
+    "weatherNow": "지금",
+    "weatherRain": "비",
+    "worn": "멋진 하루 보내세요!"
+  },
   "nextScheduled": {
     "comingUp": "예정",
     "dayAtTime": "{day} {time}",

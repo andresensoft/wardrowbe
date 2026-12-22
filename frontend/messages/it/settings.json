@@ -143,6 +143,38 @@
       "terracotta": "Terracotta"
     },
     "description": "Salvato nel tuo account e applicato subito",
+    "layout": {
+      "asTheme": "Come nel tema ({view})",
+      "hint": "Ogni tema ha la propria disposizione. Qui puoi cambiarne singole parti; scegliendo un tema torna la sua.",
+      "parts": {
+        "closet": "Guardaroba",
+        "home": "Pagina iniziale",
+        "navigation": "Navigazione sul telefono"
+      },
+      "title": "Disposizione",
+      "views": {
+        "closet": {
+          "cards": "Schede",
+          "grid": "Griglia",
+          "large": "Immagini grandi",
+          "list": "Elenco",
+          "rail": "Appendiabiti"
+        },
+        "home": {
+          "boutique": "Boutique",
+          "cards": "Schede",
+          "magazine": "Rivista",
+          "plan": "Piano del giorno",
+          "stack": "Mazzo di carte"
+        },
+        "navigation": {
+          "pill": "Barra fluttuante",
+          "tabs": "Barra in basso",
+          "text": "Menu di testo in alto",
+          "thumb": "Pulsante per il pollice"
+        }
+      }
+    },
     "mode": "Modalità",
     "modeHint": "La modalità viene ricordata solo su questo dispositivo.",
     "modes": {
@@ -153,9 +185,13 @@
     "theme": "Tema",
     "themes": {
       "bordeaux": "Bordeaux",
+      "boutique": "Boutique",
+      "compact": "Compatto",
+      "magazine": "Rivista",
       "midnight": "Blu notte",
       "original": "Originale",
-      "sage": "Salvia"
+      "sage": "Salvia",
+      "stack": "Mazzo di carte"
     },
     "title": "Aspetto"
   },

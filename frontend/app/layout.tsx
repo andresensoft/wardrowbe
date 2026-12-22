@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Lora, Manrope, Playfair_Display } from 'next/font/google';
+import { Bodoni_Moda, Inter, Lora, Manrope, Marcellus, Outfit, Playfair_Display } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { cookies } from 'next/headers';
 import { getLocale, getMessages } from 'next-intl/server';
 import './globals.css';
 import './themes.css';
+import './layouts.css';
 import { Providers } from './providers';
 import { APPEARANCE_COOKIE, appearanceAttributes, parseAppearance } from '@/lib/themes';
 import { LOCALE_METADATA, type SupportedLocale } from '@/lib/i18n/locales';
@@ -21,8 +22,17 @@ const playfair = Playfair_Display({
   display: 'swap',
   preload: false,
 });
+const bodoni = Bodoni_Moda({ subsets: ['latin', 'latin-ext'], variable: '--font-bodoni', display: 'swap', preload: false });
+const marcellus = Marcellus({
+  subsets: ['latin', 'latin-ext'],
+  weight: '400',
+  variable: '--font-marcellus',
+  display: 'swap',
+  preload: false,
+});
+const outfit = Outfit({ subsets: ['latin', 'latin-ext'], variable: '--font-outfit', display: 'swap', preload: false });
 // On <html> because themes.css resolves the fonts there.
-const fontVariables = [inter, lora, manrope, playfair].map((font) => font.variable).join(' ');
+const fontVariables = [inter, lora, manrope, playfair, bodoni, marcellus, outfit].map((font) => font.variable).join(' ');
 
 export const metadata: Metadata = {
   title: 'Wardrowbe',

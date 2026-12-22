@@ -112,13 +112,16 @@ function renderPreferenceDefaults(defaults) {
   return ['export const PREFERENCE_DEFAULTS = {', ...entries, '} as const;'];
 }
 
-function renderThemes({ default: defaultTheme, supported }) {
+function renderThemes({ default: defaultTheme, supported, layouts }) {
   if (!supported.includes(defaultTheme)) {
     throw new Error(`themes.json: default '${defaultTheme}' is not in supported`);
   }
   return [
     `export const SUPPORTED_THEMES = ${list(supported)};`,
     `export const DEFAULT_THEME = ${quote(defaultTheme)} as const;`,
+    'export const THEME_LAYOUTS = {',
+    ...Object.entries(layouts).map(([part, views]) => `  ${key(part)}: ${list(views)},`),
+    '} as const;',
   ];
 }
 

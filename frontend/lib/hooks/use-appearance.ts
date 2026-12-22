@@ -9,7 +9,7 @@ import { applySessionToken } from '@/lib/hooks/use-session-token';
 import { useUserProfile, type UserProfile, type UserProfileUpdate } from '@/lib/hooks/use-user';
 import { toAppearance, type Appearance } from '@/lib/themes';
 
-type AppearanceUpdate = Pick<UserProfileUpdate, 'color_theme' | 'accent_color'>;
+type AppearanceUpdate = Pick<UserProfileUpdate, 'color_theme' | 'accent_color' | 'theme_layout'>;
 
 const APPEARANCE_MUTATION = ['save-appearance'];
 
@@ -68,6 +68,6 @@ export function useAppearance() {
     [queryClient, save],
   );
 
-  const appearance: Appearance = toAppearance(profile?.color_theme, profile?.accent_color);
+  const appearance: Appearance = toAppearance(profile?.color_theme, profile?.accent_color, profile?.theme_layout);
   return { ...appearance, change };
 }

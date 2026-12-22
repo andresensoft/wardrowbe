@@ -197,6 +197,16 @@ export function useRejectOutfit() {
   });
 }
 
+/** "Not today": unlike a rejection it says nothing against the outfit. */
+export function useSkipOutfit() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (outfitId: string) => api.post<Outfit>(`/outfits/${outfitId}/skip`),
+    onSettled: (_data, _error, outfitId) => invalidateOutfitCaches(queryClient, outfitId),
+  });
+}
+
 export function useSubmitFeedback() {
   const queryClient = useQueryClient();
 

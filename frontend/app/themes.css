@@ -2,8 +2,8 @@
  * Colour themes. Each one sets the same variables as globals.css, once for light and once for dark.
  *
  * To add a theme: add its id to backend/app/data/themes.json, run `npm run vocab:gen`, add its two
- * blocks here and its name under settings.appearance.themes in every locale. The tests fail on a
- * missing variable or on text that is too faint to read.
+ * blocks here, its layout in lib/themes.ts and its name under settings.appearance.themes in every
+ * locale. The tests fail on a missing variable or on text that is too faint to read.
  *
  * The attribute also works on any element inside the page, which is how the gallery previews a
  * theme that is not the active one.
@@ -144,6 +144,186 @@
   --heading: 212 75% 82%;
 }
 
+[data-color-theme='magazine'] {
+  --background: 0 0% 100%;
+  --foreground: 300 5% 7.5%;
+  --card: 30 19% 93.7%;
+  --card-foreground: 300 5% 7.5%;
+  --popover: 30 19% 93.7%;
+  --popover-foreground: 300 5% 7.5%;
+  --primary: 346 83% 41.8%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 300 3% 93.5%;
+  --secondary-foreground: 300 5% 7.5%;
+  --muted: 300 3% 93.5%;
+  --muted-foreground: 300 1% 37.1%;
+  --accent: 352 39% 87.8%;
+  --accent-foreground: 347 81% 37.6%;
+  --border: 0 0% 85.1%;
+  --input: 300 1% 77.8%;
+  --ring: 346 83% 41.8%;
+  --heading: 300 5% 7.5%;
+  --radius: 0rem;
+  --font-heading: var(--font-bodoni);
+}
+
+.dark[data-color-theme='magazine'],
+.dark [data-color-theme='magazine'] {
+  --background: 300 6% 6.7%;
+  --foreground: 22 31% 94.9%;
+  --card: 315 6% 12.2%;
+  --card-foreground: 22 31% 94.9%;
+  --popover: 315 6% 12.2%;
+  --popover-foreground: 22 31% 94.9%;
+  --primary: 347 70% 62.4%;
+  --primary-foreground: 0 0% 2%;
+  --secondary: 320 4% 15.5%;
+  --secondary-foreground: 22 31% 94.9%;
+  --muted: 320 4% 15.5%;
+  --muted-foreground: 12 3% 66.9%;
+  --accent: 345 28% 21.8%;
+  --accent-foreground: 348 67% 71.4%;
+  --border: 330 2% 20.8%;
+  --input: 340 2% 28%;
+  --ring: 347 70% 62.4%;
+  --heading: 22 31% 94.9%;
+}
+
+[data-color-theme='boutique'] {
+  --background: 31 40% 89.6%;
+  --foreground: 20 21% 13.9%;
+  --card: 35 60% 96.1%;
+  --card-foreground: 20 21% 13.9%;
+  --popover: 35 60% 96.1%;
+  --popover-foreground: 20 21% 13.9%;
+  --primary: 345 63% 29.4%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 30 25% 84.3%;
+  --secondary-foreground: 20 21% 13.9%;
+  --muted: 30 25% 84.3%;
+  --muted-foreground: 25 10% 34.7%;
+  --accent: 9 33% 88.8%;
+  --accent-foreground: 345 63% 29.4%;
+  --border: 30 18% 77.6%;
+  --input: 30 14% 71.4%;
+  --ring: 345 63% 29.4%;
+  --heading: 20 21% 13.9%;
+  --radius: 0.375rem;
+  --font-heading: var(--font-marcellus);
+}
+
+.dark[data-color-theme='boutique'],
+.dark [data-color-theme='boutique'] {
+  --background: 18 19% 10.2%;
+  --foreground: 31 45% 90%;
+  --card: 21 18% 15.3%;
+  --card-foreground: 31 45% 90%;
+  --popover: 21 18% 15.3%;
+  --popover-foreground: 31 45% 90%;
+  --primary: 347 51% 69.6%;
+  --primary-foreground: 20 20% 2.9%;
+  --secondary: 22 12% 18.2%;
+  --secondary-foreground: 31 45% 90%;
+  --muted: 22 12% 18.2%;
+  --muted-foreground: 28 10% 64.5%;
+  --accent: 0 17% 26.9%;
+  --accent-foreground: 351 49% 76.1%;
+  --border: 20 10% 23.1%;
+  --input: 23 9% 29.2%;
+  --ring: 347 51% 69.6%;
+  --heading: 31 45% 90%;
+}
+
+[data-color-theme='stack'] {
+  --background: 42 100% 68%;
+  --foreground: 266 39% 17.3%;
+  --card: 0 0% 100%;
+  --card-foreground: 266 39% 17.3%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 266 39% 17.3%;
+  --primary: 340 67% 38.8%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 43 100% 90.4%;
+  --secondary-foreground: 266 39% 17.3%;
+  --muted: 43 100% 90.4%;
+  --muted-foreground: 20 20% 34.5%;
+  --accent: 340 68% 93.9%;
+  --accent-foreground: 338 65% 43.1%;
+  --border: 41 66% 60.4%;
+  --input: 40 54% 56.7%;
+  --ring: 340 67% 38.8%;
+  --heading: 266 39% 17.3%;
+  --radius: 1.5rem;
+  --font-heading: var(--font-outfit);
+}
+
+.dark[data-color-theme='stack'],
+.dark [data-color-theme='stack'] {
+  --background: 266 39% 17.3%;
+  --foreground: 39 100% 93.1%;
+  --card: 264 34% 25.7%;
+  --card-foreground: 39 100% 93.1%;
+  --popover: 264 34% 25.7%;
+  --popover-foreground: 39 100% 93.1%;
+  --primary: 340 100% 73.9%;
+  --primary-foreground: 270 38% 5.1%;
+  --secondary: 270 22% 24.7%;
+  --secondary-foreground: 39 100% 93.1%;
+  --muted: 270 22% 24.7%;
+  --muted-foreground: 17 12% 69.8%;
+  --accent: 295 28% 32%;
+  --accent-foreground: 348 100% 83.9%;
+  --border: 275 16% 29%;
+  --input: 282 11% 34.9%;
+  --ring: 340 100% 73.9%;
+  --heading: 39 100% 93.1%;
+}
+
+[data-color-theme='compact'] {
+  --background: 220 14% 95.9%;
+  --foreground: 218 16% 9.8%;
+  --card: 0 0% 100%;
+  --card-foreground: 218 16% 9.8%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 218 16% 9.8%;
+  --primary: 224 76% 48%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 210 8% 89.8%;
+  --secondary-foreground: 218 16% 9.8%;
+  --muted: 210 8% 89.8%;
+  --muted-foreground: 220 3% 37.3%;
+  --accent: 224 69% 93.7%;
+  --accent-foreground: 224 76% 48%;
+  --border: 210 4% 82%;
+  --input: 225 3% 75.3%;
+  --ring: 224 76% 48%;
+  --heading: 218 16% 9.8%;
+  --radius: 0.75rem;
+  --font-heading: var(--font-inter);
+}
+
+.dark[data-color-theme='compact'],
+.dark [data-color-theme='compact'] {
+  --background: 220 17% 7.1%;
+  --foreground: 220 21% 94.5%;
+  --card: 222 16% 12.5%;
+  --card-foreground: 220 21% 94.5%;
+  --popover: 222 16% 12.5%;
+  --popover-foreground: 220 21% 94.5%;
+  --primary: 222 100% 74.9%;
+  --primary-foreground: 210 20% 2%;
+  --secondary: 220 8% 15.7%;
+  --secondary-foreground: 220 21% 94.5%;
+  --muted: 220 8% 15.7%;
+  --muted-foreground: 220 4% 66.7%;
+  --accent: 222 27% 25.1%;
+  --accent-foreground: 222 98% 76.1%;
+  --border: 220 6% 21.2%;
+  --input: 220 4% 28.2%;
+  --ring: 222 100% 74.9%;
+  --heading: 220 21% 94.5%;
+}
+
 /*
  * The user's own accent, on <html> only, so that gallery previews keep their own colours. The
  * --custom-* values are computed in lib/themes.ts.
@@ -166,4 +346,9 @@ html.dark[data-accent] {
   --heading: var(--custom-dark-heading);
   --ring: var(--custom-dark-primary);
   --secondary-foreground: var(--foreground);
+}
+
+/* Marcellus has a single weight, and the bold a browser fakes from it looks smudged. */
+[data-color-theme='boutique'] :is(h1, h2, h3, .font-heading) {
+  font-synthesis: none;
 }

@@ -12,6 +12,28 @@
   "layout": {
     "loading": "Caricamento del guardaroba..."
   },
+  "looks": {
+    "another": "Un altro look",
+    "chosen": "Il look di oggi",
+    "loadFailed": "Impossibile caricare i tuoi look",
+    "more": "Altri look",
+    "noneTitle": "Ancora nessun look",
+    "notToday": "Oggi no",
+    "question": "Cosa ti metti?",
+    "rehang": "Cambia look",
+    "skipped": "Messo da parte per oggi",
+    "swap": "Cambia",
+    "swapFailed": "Impossibile cambiare il capo",
+    "swapHint": "Scegli un altro capo dal tuo guardaroba.",
+    "swapTitle": "Cambia {name}",
+    "wear": "Indossa",
+    "wearToday": "Indossa oggi",
+    "weatherHigh": "Max",
+    "weatherLow": "Min",
+    "weatherNow": "Ora",
+    "weatherRain": "Pioggia",
+    "worn": "Goditi il tuo look!"
+  },
   "nextScheduled": {
     "comingUp": "In arrivo",
     "dayAtTime": "{day} alle {time}",

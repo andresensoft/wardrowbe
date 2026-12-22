@@ -1,0 +1,57 @@
+/* Materials of the optional layouts (see LAYOUT_OF_THEME in lib/themes.ts). */
+
+.brass-rail {
+  height: 7px;
+  background: linear-gradient(#e2c58d, #a97f3f 60%, #7d5b28);
+  box-shadow: 0 5px 8px -3px rgb(0 0 0 / 0.3);
+}
+
+.wood-floor,
+.wood-shelf {
+  --plank: 26 43% 44%;
+  background: linear-gradient(hsl(var(--plank) / 0.85), hsl(var(--plank)));
+}
+
+.wood-shelf {
+  height: 9px;
+  box-shadow: 0 6px 8px -4px rgb(0 0 0 / 0.35);
+}
+
+.dark .wood-floor,
+.dark .wood-shelf {
+  --plank: 26 35% 26%;
+}
+
+/*
+ * A photo on the wall behind the rail fades out at its edges. A white background is multiplied away.
+ * A cream one stays, because it is close to the wall and multiplying would turn it into a stain.
+ */
+.hung-photo {
+  background: transparent;
+}
+
+/* On the photo itself: a mask on the box around it would keep the photo from blending with the wall. */
+.hung-photo .garment-image {
+  --fade: transparent, #000 14% 86%, transparent;
+  -webkit-mask-image: linear-gradient(90deg, var(--fade)), linear-gradient(var(--fade));
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, var(--fade)), linear-gradient(var(--fade));
+  mask-composite: intersect;
+}
+
+.hung-photo .garment-image[data-backdrop='white'] {
+  mix-blend-mode: multiply;
+}
+
+/* On a dark wall the photo hangs as a tile of its own. */
+.dark .hung-photo {
+  overflow: hidden;
+  border-radius: calc(var(--radius) + 2px);
+  background: #fff;
+}
+
+.dark .hung-photo .garment-image {
+  mix-blend-mode: normal;
+  -webkit-mask-image: none;
+  mask-image: none;
+}

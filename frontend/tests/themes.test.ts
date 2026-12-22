@@ -4,14 +4,17 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   ACCENT_PRESETS,
   APPEARANCE_COOKIE,
+  LAYOUT_OF_THEME,
   SUPPORTED_THEMES,
   appearanceAttributes,
   applyAppearance,
   contrast,
   hexToHsl,
   parseAppearance,
+  resolveLayout,
   serializeAppearance,
   toAppearance,
+  type Appearance,
 } from '@/lib/themes';
 
 const APP = resolve(__dirname, '..', 'app');
@@ -92,31 +95,49 @@ describe('custom accents', () => {
 
 describe('appearance cookie', () => {
   it.each([
-    { theme: 'sage', accent: null },
-    { theme: 'bordeaux', accent: '#d9a514' },
-  ] as const)('round-trips %o', (appearance) => {
+    { theme: 'sage', accent: null, layout: {} },
+    { theme: 'bordeaux', accent: '#d9a514', layout: {} },
+    { theme: 'bordeaux', accent: null, layout: { home: 'boutique', navigation: 'pill' } },
+    { theme: 'stack', accent: '#d9a514', layout: { closet: 'rail' } },
+  ] satisfies Appearance[])('round-trips %o', (appearance) => {
     expect(parseAppearance(serializeAppearance(appearance))).toEqual(appearance);
   });
 
-  it.each([undefined, '', 'neon', 'neon.red', 'original.12345', 'original.123456;x'])(
+  it.each([undefined, '', 'neon', 'neon.red', 'original.12345', 'original.123456;x', 'original..neon-tabs-list'])(
     'falls back to the default for %s',
     (cookie) => {
-      expect(parseAppearance(cookie)).toEqual({ theme: 'original', accent: null });
+      expect(parseAppearance(cookie)).toEqual({ theme: 'original', accent: null, layout: {} });
     },
   );
 
   it('reads a profile from a backend without themes as the default', () => {
-    expect(toAppearance(undefined, undefined)).toEqual({ theme: 'original', accent: null });
+    expect(toAppearance(undefined, undefined)).toEqual({ theme: 'original', accent: null, layout: {} });
+  });
+
+  it('keeps the views it knows and drops the rest', () => {
+    const { layout } = toAppearance('sage', null, { home: 'plan', closet: 'neon', navigation: null, other: 'tabs' });
+    expect(layout).toEqual({ home: 'plan' });
+  });
+});
+
+describe('layout', () => {
+  it('comes from the theme, with the picked views on top', () => {
+    expect(resolveLayout({ theme: 'boutique', accent: null, layout: {} })).toEqual(LAYOUT_OF_THEME.boutique);
+    expect(resolveLayout({ theme: 'bordeaux', accent: null, layout: { closet: 'rail' } })).toEqual({
+      home: 'cards',
+      closet: 'rail',
+      navigation: 'tabs',
+    });
   });
 });
 
 describe('applyAppearance', () => {
   const root = document.documentElement;
 
-  beforeEach(() => applyAppearance({ theme: 'original', accent: null }));
+  beforeEach(() => applyAppearance({ theme: 'original', accent: null, layout: {} }));
 
   it('sets the theme, the accent and the cookie', () => {
-    applyAppearance({ theme: 'midnight', accent: '#b0306a' });
+    applyAppearance({ theme: 'midnight', accent: '#b0306a', layout: {} });
 
     expect(root.dataset.colorTheme).toBe('midnight');
     expect(root.dataset.accent).toBe('#b0306a');
@@ -125,8 +146,8 @@ describe('applyAppearance', () => {
   });
 
   it('drops the accent again', () => {
-    applyAppearance({ theme: 'sage', accent: '#b0306a' });
-    applyAppearance({ theme: 'sage', accent: null });
+    applyAppearance({ theme: 'sage', accent: '#b0306a', layout: {} });
+    applyAppearance({ theme: 'sage', accent: null, layout: {} });
 
     expect(root.dataset.accent).toBeUndefined();
     expect(document.cookie).toMatch(new RegExp(`${APPEARANCE_COOKIE}=sage(;|$)`));

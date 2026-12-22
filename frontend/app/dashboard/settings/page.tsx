@@ -566,7 +566,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <div className="grid gap-6">
+      <div className="grid grid-cols-1 gap-6">
         {/* Account Section */}
         <Card>
           <CardHeader>

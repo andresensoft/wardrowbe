@@ -12,6 +12,28 @@
   "layout": {
     "loading": "Loading your wardrobe..."
   },
+  "looks": {
+    "another": "Another look",
+    "chosen": "Today's look",
+    "loadFailed": "Your looks didn't load",
+    "more": "More looks",
+    "noneTitle": "No look yet",
+    "notToday": "Not today",
+    "question": "What will you wear?",
+    "rehang": "Hang another",
+    "skipped": "Set aside for today",
+    "swap": "Swap",
+    "swapFailed": "The item couldn't be swapped",
+    "swapHint": "Pick a replacement from your wardrobe.",
+    "swapTitle": "Swap {name}",
+    "wear": "Wear it",
+    "wearToday": "Wear today",
+    "weatherHigh": "High",
+    "weatherLow": "Low",
+    "weatherNow": "Now",
+    "weatherRain": "Rain",
+    "worn": "Enjoy your look!"
+  },
   "nextScheduled": {
     "comingUp": "Coming up",
     "dayAtTime": "{day} at {time}",

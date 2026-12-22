@@ -143,6 +143,38 @@
       "terracotta": "테라코타"
     },
     "description": "계정에 저장되고 바로 적용돼요",
+    "layout": {
+      "asTheme": "테마와 같게 ({view})",
+      "hint": "테마마다 고유한 레이아웃이 있어요. 여기에서 일부만 바꿀 수 있고, 테마를 다시 고르면 원래대로 돌아가요.",
+      "parts": {
+        "closet": "옷장",
+        "home": "홈 화면",
+        "navigation": "휴대폰 내비게이션"
+      },
+      "title": "레이아웃",
+      "views": {
+        "closet": {
+          "cards": "카드",
+          "grid": "격자",
+          "large": "큰 사진",
+          "list": "목록",
+          "rail": "행거"
+        },
+        "home": {
+          "boutique": "부티크",
+          "cards": "카드",
+          "magazine": "매거진",
+          "plan": "하루 계획",
+          "stack": "카드 더미"
+        },
+        "navigation": {
+          "pill": "플로팅 바",
+          "tabs": "하단 바",
+          "text": "상단 텍스트 메뉴",
+          "thumb": "엄지 버튼"
+        }
+      }
+    },
     "mode": "모드",
     "modeHint": "모드는 이 기기에만 저장돼요.",
     "modes": {
@@ -153,9 +185,13 @@
     "theme": "테마",
     "themes": {
       "bordeaux": "보르도",
+      "boutique": "부티크",
+      "compact": "콤팩트",
+      "magazine": "매거진",
       "midnight": "미드나이트 블루",
       "original": "오리지널",
-      "sage": "세이지"
+      "sage": "세이지",
+      "stack": "카드 더미"
     },
     "title": "화면 스타일"
   },

@@ -214,6 +214,14 @@
     "withColors": "{primary} (avec {others})"
   },
   "favorites": "Favoris",
+  "groups": {
+    "accessories": "Accessoires",
+    "bottoms": "Bas",
+    "onePieces": "Robes et costumes",
+    "outerwear": "Vestes et manteaux",
+    "shoes": "Chaussures",
+    "tops": "Hauts"
+  },
   "itemCount": "{count, plural, one {# article dans votre garde-robe} other {# articles dans votre garde-robe}}",
   "itemDetail": {
     "actions": {
@@ -346,6 +354,7 @@
   "neverSuggested": "Jamais suggéré",
   "pageSize": "{count} par page",
   "search": "Rechercher des articles...",
+  "selectItem": "Sélectionner {name}",
   "sort": {
     "leastRecentlyWorn": "Moins récemment portés",
     "leastWorn": "Moins portés",

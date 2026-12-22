@@ -1,8 +1,27 @@
-import { DEFAULT_THEME, SUPPORTED_THEMES } from '@/lib/generated/themes';
+import { DEFAULT_THEME, SUPPORTED_THEMES, THEME_LAYOUTS } from '@/lib/generated/themes';
 
-export { DEFAULT_THEME, SUPPORTED_THEMES };
+export { DEFAULT_THEME, SUPPORTED_THEMES, THEME_LAYOUTS };
 
 export type ColorTheme = (typeof SUPPORTED_THEMES)[number];
+
+export type LayoutPart = keyof typeof THEME_LAYOUTS;
+export type Layout = { [Part in LayoutPart]: (typeof THEME_LAYOUTS)[Part][number] };
+
+export const LAYOUT_PARTS = Object.keys(THEME_LAYOUTS) as LayoutPart[];
+
+const CLASSIC: Layout = { home: 'cards', closet: 'cards', navigation: 'tabs' };
+
+/** The views each theme comes with. A user can swap any of them. */
+export const LAYOUT_OF_THEME: Record<ColorTheme, Layout> = {
+  original: CLASSIC,
+  bordeaux: CLASSIC,
+  sage: CLASSIC,
+  midnight: CLASSIC,
+  magazine: { home: 'magazine', closet: 'large', navigation: 'text' },
+  boutique: { home: 'boutique', closet: 'rail', navigation: 'pill' },
+  stack: { home: 'stack', closet: 'grid', navigation: 'thumb' },
+  compact: { home: 'plan', closet: 'list', navigation: 'tabs' },
+};
 
 export const MODES = ['light', 'dark', 'system'] as const;
 
@@ -19,6 +38,8 @@ export interface Appearance {
   theme: ColorTheme;
   /** Lowercase #rrggbb, or null for the theme's own accent. */
   accent: string | null;
+  /** The views picked over the theme's own. */
+  layout: Partial<Layout>;
 }
 
 export const APPEARANCE_COOKIE = 'WARDROWBE_APPEARANCE';
@@ -28,21 +49,45 @@ const HEX_COLOR = /^#[0-9a-f]{6}$/;
 
 // Unknown values fall back to the default because the cookie is editable and the backend may be
 // older or newer than this frontend.
-export function toAppearance(theme: unknown, accent: unknown): Appearance {
+export function toAppearance(theme: unknown, accent: unknown, layout?: unknown): Appearance {
   const hex = typeof accent === 'string' ? accent.toLowerCase() : '';
   return {
     theme: SUPPORTED_THEMES.find((id) => id === theme) ?? DEFAULT_THEME,
     accent: HEX_COLOR.test(hex) ? hex : null,
+    layout: toLayoutChoice(layout),
   };
 }
 
-export function parseAppearance(cookie: string | undefined): Appearance {
-  const [theme, hex] = (cookie ?? '').split('.');
-  return toAppearance(theme, hex ? `#${hex}` : null);
+function toLayoutChoice(value: unknown): Partial<Layout> {
+  if (typeof value !== 'object' || value === null) return {};
+  const picked = value as Record<string, unknown>;
+  return Object.fromEntries(
+    LAYOUT_PARTS.filter((part) => (THEME_LAYOUTS[part] as readonly unknown[]).includes(picked[part])).map((part) => [
+      part,
+      picked[part],
+    ]),
+  );
 }
 
-export function serializeAppearance({ theme, accent }: Appearance): string {
-  return accent ? `${theme}.${accent.slice(1)}` : theme;
+export function resolveLayout({ theme, layout }: Appearance): Layout {
+  return { ...LAYOUT_OF_THEME[theme], ...layout };
+}
+
+export function parseAppearance(cookie: string | undefined): Appearance {
+  const [theme, hex, views] = (cookie ?? '').split('.');
+  const picked = (views ?? '').split('-');
+  return toAppearance(
+    theme,
+    hex ? `#${hex}` : null,
+    Object.fromEntries(LAYOUT_PARTS.map((part, index) => [part, picked[index]])),
+  );
+}
+
+// "theme", "theme.b0306a" or "theme..boutique--pill": accent and views only when picked.
+export function serializeAppearance({ theme, accent, layout }: Appearance): string {
+  const views = LAYOUT_PARTS.map((part) => layout[part] ?? '').join('-');
+  const parts = [theme, accent?.slice(1) ?? '', Object.keys(layout).length > 0 ? views : ''];
+  return parts.join('.').replace(/\.+$/, '');
 }
 
 type Hsl = readonly [hue: number, saturation: number, lightness: number];
@@ -79,10 +124,14 @@ export function contrast(a: Hsl, b: Hsl): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-// The surfaces an accent has to stand out from: at least as dark as any light theme's background
-// or card, and at least as light as any dark theme's. tests/themes.test.ts checks every theme.
-const LIGHT_SURFACE: Hsl = [36, 40, 94];
-const DARK_SURFACE: Hsl = [223, 36, 13];
+// The surface an accent has to stand out from: at least as dark as the light background and card,
+// and at least as light as the dark ones. tests/themes.test.ts checks every theme.
+const SURFACES: { light: Hsl; dark: Hsl } = { light: [36, 40, 94], dark: [223, 36, 13] };
+const SURFACES_OF_THEME: Partial<Record<ColorTheme, typeof SURFACES>> = {
+  magazine: { light: [30, 19, 93], dark: [315, 6, 13] },
+  boutique: { light: [31, 40, 89], dark: [21, 18, 16] },
+  stack: { light: [42, 100, 67], dark: [264, 34, 26] },
+};
 
 const WHITE: Hsl = [0, 0, 100];
 
@@ -98,12 +147,12 @@ function readableOn(surface: Hsl, [hue, saturation, lightness]: Hsl, ratio: numb
   return [hue, saturation, adjusted];
 }
 
-function accentVariables(hex: string, mode: 'light' | 'dark'): Record<string, string> {
+function accentVariables(hex: string, mode: 'light' | 'dark', theme: ColorTheme): Record<string, string> {
   const [hue, saturation, rawLightness] = hexToHsl(hex);
   // Kept off both ends so that pure white and pure black can still be adjusted.
   const picked: Hsl = [hue, saturation, Math.max(1, Math.min(99, rawLightness))];
   const dark = mode === 'dark';
-  const surface = dark ? DARK_SURFACE : LIGHT_SURFACE;
+  const surface = (SURFACES_OF_THEME[theme] ?? SURFACES)[mode];
   const step = dark ? 1 : -1;
 
   const primary = readableOn(surface, picked, dark ? 5.2 : 4.6, step);
@@ -123,14 +172,14 @@ function accentVariables(hex: string, mode: 'light' | 'dark'): Record<string, st
 }
 
 /** What <html> carries for an appearance: themes.css does the rest. */
-export function appearanceAttributes({ theme, accent }: Appearance): {
+export function appearanceAttributes({ theme, accent }: Pick<Appearance, 'theme' | 'accent'>): {
   attributes: { 'data-color-theme': ColorTheme; 'data-accent'?: string };
   style: Record<string, string>;
 } {
   if (!accent) return { attributes: { 'data-color-theme': theme }, style: {} };
   return {
     attributes: { 'data-color-theme': theme, 'data-accent': accent },
-    style: { ...accentVariables(accent, 'light'), ...accentVariables(accent, 'dark') },
+    style: { ...accentVariables(accent, 'light', theme), ...accentVariables(accent, 'dark', theme) },
   };
 }
 

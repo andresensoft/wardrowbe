@@ -143,6 +143,38 @@
       "terracotta": "陶土色"
     },
     "description": "儲存到你的帳戶並立即套用",
+    "layout": {
+      "asTheme": "依照主題（{view}）",
+      "hint": "每個主題都有自己的版面。你可以在此單獨更換某一部分；重新選擇主題會恢復其版面。",
+      "parts": {
+        "closet": "衣櫥",
+        "home": "首頁",
+        "navigation": "手機導覽"
+      },
+      "title": "版面",
+      "views": {
+        "closet": {
+          "cards": "卡片",
+          "grid": "網格",
+          "large": "大圖",
+          "list": "清單",
+          "rail": "吊衣桿"
+        },
+        "home": {
+          "boutique": "精品店",
+          "cards": "卡片",
+          "magazine": "雜誌",
+          "plan": "今日計畫",
+          "stack": "卡片堆"
+        },
+        "navigation": {
+          "pill": "懸浮列",
+          "tabs": "底部列",
+          "text": "頂部文字選單",
+          "thumb": "拇指按鈕"
+        }
+      }
+    },
     "mode": "模式",
     "modeHint": "模式只會儲存在此裝置上。",
     "modes": {
@@ -153,9 +185,13 @@
     "theme": "主題",
     "themes": {
       "bordeaux": "波爾多紅",
+      "boutique": "精品店",
+      "compact": "緊湊",
+      "magazine": "雜誌",
       "midnight": "午夜藍",
       "original": "原版",
-      "sage": "鼠尾草綠"
+      "sage": "鼠尾草綠",
+      "stack": "卡片堆"
     },
     "title": "外觀"
   },

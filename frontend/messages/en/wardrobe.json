@@ -214,6 +214,14 @@
     "withColors": "{primary} (with {others})"
   },
   "favorites": "Favorites",
+  "groups": {
+    "accessories": "Accessories",
+    "bottoms": "Bottoms",
+    "onePieces": "Dresses & suits",
+    "outerwear": "Jackets & coats",
+    "shoes": "Shoes",
+    "tops": "Tops"
+  },
   "itemCount": "{count, plural, one {# item in your wardrobe} other {# items in your wardrobe}}",
   "itemDetail": {
     "actions": {
@@ -346,6 +354,7 @@
   "neverSuggested": "Never suggested",
   "pageSize": "{count} per page",
   "search": "Search items...",
+  "selectItem": "Select {name}",
   "sort": {
     "leastRecentlyWorn": "Least recently worn",
     "leastWorn": "Least worn",

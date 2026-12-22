@@ -244,7 +244,7 @@ describe('mutation cache invalidation', () => {
     [
       'usePatchOutfit',
       () => invalidatedKeys(usePatchOutfit, { id: 'o1', payload: { items: ['i1', 'i2'] } }),
-      [['outfit', 'o1'], ['outfits'], ['pairings']],
+      [['outfit', 'o1'], ['outfits'], ['pairings'], ['pendingOutfits']],
     ],
     ['useDeleteOutfit', () => invalidatedKeys(useDeleteOutfit, 'o1'), OUTFIT_LISTS],
     [

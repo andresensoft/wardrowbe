@@ -12,6 +12,28 @@
   "layout": {
     "loading": "ワードローブを読み込み中..."
   },
+  "looks": {
+    "another": "別のコーデ",
+    "chosen": "今日のコーデ",
+    "loadFailed": "コーデを読み込めませんでした",
+    "more": "ほかのコーデ",
+    "noneTitle": "コーデはまだありません",
+    "notToday": "今日は着ない",
+    "question": "何を着る？",
+    "rehang": "掛け替える",
+    "skipped": "今日は見送りました",
+    "swap": "交換",
+    "swapFailed": "アイテムを交換できませんでした",
+    "swapHint": "クローゼットから代わりのアイテムを選んでください。",
+    "swapTitle": "{name}を交換",
+    "wear": "着る",
+    "wearToday": "今日着る",
+    "weatherHigh": "最高",
+    "weatherLow": "最低",
+    "weatherNow": "現在",
+    "weatherRain": "降水",
+    "worn": "素敵な一日を！"
+  },
   "nextScheduled": {
     "comingUp": "今後の予定",
     "dayAtTime": "{day} {time}",

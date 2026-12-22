@@ -143,6 +143,38 @@
       "terracotta": "Terrakotta"
     },
     "description": "Wird in deinem Konto gespeichert und sofort angewendet",
+    "layout": {
+      "asTheme": "Wie im Theme ({view})",
+      "hint": "Jedes Theme bringt seinen eigenen Aufbau mit. Hier kannst du einzelne Teile austauschen. Wenn du ein Theme antippst, gilt wieder dessen Aufbau.",
+      "parts": {
+        "closet": "Kleiderschrank",
+        "home": "Startseite",
+        "navigation": "Navigation am Handy"
+      },
+      "title": "Aufbau",
+      "views": {
+        "closet": {
+          "cards": "Karten",
+          "grid": "Raster",
+          "large": "Große Bilder",
+          "list": "Liste",
+          "rail": "Kleiderstange"
+        },
+        "home": {
+          "boutique": "Boutique",
+          "cards": "Karten",
+          "magazine": "Magazin",
+          "plan": "Tagesplan",
+          "stack": "Kartenstapel"
+        },
+        "navigation": {
+          "pill": "Schwebende Leiste",
+          "tabs": "Leiste unten",
+          "text": "Textmenü oben",
+          "thumb": "Daumenknopf"
+        }
+      }
+    },
     "mode": "Modus",
     "modeHint": "Der Modus wird nur auf diesem Gerät gemerkt.",
     "modes": {
@@ -153,9 +185,13 @@
     "theme": "Theme",
     "themes": {
       "bordeaux": "Bordeaux",
+      "boutique": "Boutique",
+      "compact": "Kompakt",
+      "magazine": "Magazin",
       "midnight": "Nachtblau",
       "original": "Original",
-      "sage": "Salbei"
+      "sage": "Salbei",
+      "stack": "Kartenstapel"
     },
     "title": "Design"
   },

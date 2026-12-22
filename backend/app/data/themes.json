@@ -1,4 +1,9 @@
 {
   "default": "original",
-  "supported": ["original", "bordeaux", "sage", "midnight"]
+  "supported": ["original", "bordeaux", "sage", "midnight", "magazine", "boutique", "stack", "compact"],
+  "layouts": {
+    "home": ["cards", "magazine", "boutique", "stack", "plan"],
+    "closet": ["cards", "large", "rail", "grid", "list"],
+    "navigation": ["tabs", "text", "pill", "thumb"]
+  }
 }

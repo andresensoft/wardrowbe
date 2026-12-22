@@ -14,6 +14,17 @@ import { UploadQueueIndicator } from '@/components/upload-queue-indicator';
 import { ImageLightbox } from '@/components/image-lightbox';
 import { LightboxProvider } from '@/lib/lightbox-context';
 import { useAuth } from '@/lib/hooks/use-auth';
+import { useLayout } from '@/lib/hooks/use-layout';
+import type { Layout } from '@/lib/themes';
+import { cn } from '@/lib/utils';
+
+// Room for the navigation that floats over the end of the page. The text menu sits above it instead.
+const MAIN_PADDING: Record<Layout['navigation'], string> = {
+  tabs: 'pb-20',
+  text: 'pb-6',
+  pill: 'pb-24',
+  thumb: 'pb-24',
+};
 
 export default function DashboardLayout({
   children,
@@ -24,6 +35,7 @@ export default function DashboardLayout({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const t = useTranslations('dashboard');
 
+  const { navigation } = useLayout();
   const { user, isAuthenticated, isLoading, error } = useAuth();
 
   useEffect(() => {
@@ -62,11 +74,12 @@ export default function DashboardLayout({
         <MobileSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <div className="lg:pl-72">
           <Header onMenuClick={() => setSidebarOpen(true)} />
-          <main className="py-6 px-4 sm:px-6 lg:px-8 pb-20 lg:pb-6 overflow-x-hidden">
+          {navigation === 'text' && <MobileNav view="text" />}
+          <main className={cn('pt-6 px-4 sm:px-6 lg:px-8 lg:pb-6 overflow-x-hidden', MAIN_PADDING[navigation])}>
             <AiRouteGuard>{children}</AiRouteGuard>
           </main>
         </div>
-        <MobileNav />
+        {navigation !== 'text' && <MobileNav view={navigation} />}
         <OfflineIndicator />
         <UploadQueueIndicator />
         <ImageLightbox />

@@ -37,6 +37,9 @@ vi.mock('@/lib/hooks/use-notifications', () => ({
 }))
 vi.mock('@/lib/hooks/use-family', () => ({ useFamily: () => ({ data: null, isLoading: false }) }))
 vi.mock('@/lib/hooks/use-user', () => ({ useUserTimezone: () => 'UTC' }))
+vi.mock('@/lib/hooks/use-layout', () => ({
+  useLayout: () => ({ home: 'cards', closet: 'cards', navigation: 'tabs' }),
+}))
 vi.mock('@/lib/hooks/use-features', () => ({ useAiUiEnabled: () => true, useScheduledOutfitsEnabled: () => true }))
 
 const analytics = (acceptance: number | null, rating: number | null) => ({

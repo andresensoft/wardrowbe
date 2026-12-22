@@ -1,7 +1,7 @@
 """let each account choose the settings a plugin offers
 
 Revision ID: d2f7b3a9c5e1
-Revises: a4e8c2b6d0f5
+Revises: c4e9a1f7b3d6
 Create Date: 2026-12-22
 
 """
@@ -13,7 +13,7 @@ from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision: str = "d2f7b3a9c5e1"
-down_revision: str | None = "a4e8c2b6d0f5"
+down_revision: str | None = "c4e9a1f7b3d6"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

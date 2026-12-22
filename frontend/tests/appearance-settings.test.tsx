@@ -122,4 +122,38 @@ describe('AppearanceSettings', () => {
     expect(setMode).toHaveBeenCalledWith('dark');
     expect(api.patch).not.toHaveBeenCalled();
   });
+
+  it('swaps one part of the layout and keeps the others', async () => {
+    stored.theme_layout = { navigation: 'pill' };
+    renderSettings();
+    await waitFor(() => expect(screen.getByLabelText('Navigation on phones')).toHaveValue('pill'));
+    expect(screen.getByLabelText('Wardrobe')).toHaveDisplayValue('As in the theme (Cards)');
+
+    fireEvent.change(screen.getByLabelText('Wardrobe'), { target: { value: 'rail' } });
+
+    const theme_layout = { navigation: 'pill', closet: 'rail' };
+    await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/users/me', { theme_layout }));
+    expect(document.cookie).toContain('WARDROWBE_APPEARANCE=sage..-rail-pill');
+  });
+
+  it('returns to the layout of the theme when the last own part goes', async () => {
+    stored.theme_layout = { home: 'plan' };
+    renderSettings();
+    await waitFor(() => expect(screen.getByLabelText('Home page')).toHaveValue('plan'));
+
+    fireEvent.change(screen.getByLabelText('Home page'), { target: { value: '' } });
+
+    await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/users/me', { theme_layout: null }));
+  });
+
+  it('brings the layout of a theme back when it is picked', async () => {
+    stored.theme_layout = { home: 'plan' };
+    renderSettings();
+    await waitFor(() => expect(screen.getByLabelText('Home page')).toHaveValue('plan'));
+
+    fireEvent.click(button('Boutique'));
+
+    const update = { color_theme: 'boutique', theme_layout: null };
+    await waitFor(() => expect(api.patch).toHaveBeenCalledWith('/users/me', update));
+  });
 });
