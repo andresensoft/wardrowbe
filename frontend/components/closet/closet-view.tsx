@@ -21,8 +21,8 @@ const useItemName = () => {
 /** Opens the item through the click handler of the tile around it, and makes it reachable by keyboard. */
 function NameButton({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
-    <button type="button" className={cn('block max-w-full truncate text-left focus-visible:outline-none', className)}>
-      {children}
+    <button type="button" className={cn('block max-w-full text-left focus-visible:outline-none', className)}>
+      <span className="line-clamp-2 break-words">{children}</span>
     </button>
   );
 }
