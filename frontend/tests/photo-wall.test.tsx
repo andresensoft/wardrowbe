@@ -22,7 +22,7 @@ async function wallBehind(...colors: Rgb[]) {
     </PhotoWall>,
   );
   // One after another: next/image reports a loaded photo only once it is decoded.
-  for (const [index, color] of colors.entries()) {
+  for (const [index, color] of Array.from(colors.entries())) {
     photo(color);
     fireEvent.load(screen.getByAltText(`photo ${index}`));
     await waitFor(() => expect(readCorners).toHaveBeenCalledTimes(index + 1));
