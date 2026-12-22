@@ -147,5 +147,8 @@
     "title": "Failed to load this page"
   },
   "WASH_DATE_IN_FUTURE": "A wash can't be dated after today.",
-  "WORN_DATE_IN_FUTURE": "A wear can't be dated after today."
+  "WORN_DATE_IN_FUTURE": "A wear can't be dated after today.",
+  "API_KEY_NOT_FOUND": "This API key no longer exists.",
+  "API_KEY_ACTIVE": "Revoke this API key before deleting it.",
+  "ITEM_CHANGED": "This item changed in the meantime. Reload it and try again."
 }

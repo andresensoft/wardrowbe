@@ -1,3 +1,4 @@
+import re
 from typing import Annotated
 
 import jwt
@@ -8,6 +9,7 @@ from app.config import get_settings
 from app.database import DbSession
 from app.models.user import User
 from app.schemas.auth import AuthSession, TokenPayload
+from app.services.api_key_service import API_KEY_PREFIX, ApiKeyService
 from app.services.user_service import FORWARD_AUTH, UserService
 from app.utils.errors import CodedHTTPException
 from app.utils.forward_auth import (
@@ -21,6 +23,17 @@ settings = get_settings()
 
 bearer_scheme = HTTPBearer(auto_error=False)
 BEARER_CHALLENGE = {"WWW-Authenticate": "Bearer"}
+
+_ITEM_PATH = r"/api/v1/items/[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
+
+# Every route an API key can reach. A key is refused everywhere else, so a new endpoint stays
+# closed to keys until it is listed here.
+API_KEY_ROUTES: tuple[tuple[str, re.Pattern[str], str], ...] = (
+    ("GET", re.compile(r"/api/v1/items(?:/.*)?"), "items:read"),
+    ("GET", re.compile(r"/api/v1/images/.+"), "images:read"),
+    ("PATCH", re.compile(_ITEM_PATH), "items:write"),
+    ("POST", re.compile(_ITEM_PATH + r"/remove-background"), "images:process"),
+)
 
 
 def decode_token(token: str) -> TokenPayload:
@@ -48,6 +61,34 @@ def decode_token(token: str) -> TokenPayload:
         ) from None
 
 
+def _required_api_key_scope(request: Request) -> str | None:
+    for method, path, scope in API_KEY_ROUTES:
+        if request.method == method and path.fullmatch(request.url.path):
+            return scope
+    return None
+
+
+async def _user_for_credentials(request: Request, token: str, db: DbSession) -> User | None:
+    request.state.api_key_scopes = None
+    if not token.startswith(API_KEY_PREFIX):
+        return await UserService(db).get_by_token(decode_token(token))
+
+    scope = _required_api_key_scope(request)
+    authenticated = await ApiKeyService(db).authenticate_with_key(token, scope) if scope else None
+    if authenticated is None:
+        return None
+    user, api_key = authenticated
+    request.state.api_key_scopes = frozenset(api_key.scopes)
+    return user
+
+
+# A signed image URL needs no login, so handing one to a key without images:read would give it
+# the photo anyway.
+def can_include_signed_image_urls(request: Request) -> bool:
+    scopes = getattr(request.state, "api_key_scopes", None)
+    return scopes is None or "images:read" in scopes
+
+
 async def get_current_user_optional(
     request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
@@ -57,9 +98,8 @@ async def get_current_user_optional(
         return None
 
     try:
-        token_data = decode_token(credentials.credentials)
         user_service = UserService(db)
-        user = await user_service.get_by_token(token_data)
+        user = await _user_for_credentials(request, credentials.credentials, db)
     except HTTPException:
         return None
     # A deactivated account or a switched proxy user is treated as anonymous, as
@@ -92,8 +132,7 @@ async def get_current_user(
     user = None
 
     if credentials:
-        token_data = decode_token(credentials.credentials)
-        user = await user_service.get_by_token(token_data)
+        user = await _user_for_credentials(request, credentials.credentials, db)
 
     if not user:
         raise CodedHTTPException(

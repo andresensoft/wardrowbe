@@ -147,5 +147,8 @@
     "title": "페이지를 불러오지 못했어요"
   },
   "WASH_DATE_IN_FUTURE": "세탁 날짜는 오늘 이후일 수 없습니다.",
-  "WORN_DATE_IN_FUTURE": "착용 날짜는 오늘 이후일 수 없습니다."
+  "WORN_DATE_IN_FUTURE": "착용 날짜는 오늘 이후일 수 없습니다.",
+  "API_KEY_NOT_FOUND": "이 API 키는 더 이상 존재하지 않습니다.",
+  "API_KEY_ACTIVE": "삭제하기 전에 이 API 키를 취소하세요.",
+  "ITEM_CHANGED": "그 사이에 이 아이템이 변경되었습니다. 새로고침한 후 다시 시도하세요."
 }
