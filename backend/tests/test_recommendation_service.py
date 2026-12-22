@@ -125,6 +125,7 @@ class TestPromptTemplate:
             preferences_text="",
             items_text="[1] shirt | blue | cotton",
             mandatory_items_section="",
+            language="German",
         )
         assert "evening" in formatted
         assert "casual" in formatted
@@ -145,6 +146,7 @@ class TestPromptTemplate:
                 preferences_text="",
                 items_text="[1] shirt",
                 mandatory_items_section="",
+                language="German",
             )
             assert tod in formatted
 
@@ -195,6 +197,7 @@ class TestPromptTemplateTempRange:
             preferences_text="",
             items_text="[1] shirt",
             mandatory_items_section="",
+            language="German",
         )
         assert "Temperature ahead" not in formatted
 
@@ -210,6 +213,7 @@ class TestPromptTemplateTempRange:
             preferences_text="",
             items_text="[1] shirt",
             mandatory_items_section="",
+            language="German",
         )
         assert "ranges from 5.0°C to 30.0°C" in formatted
 

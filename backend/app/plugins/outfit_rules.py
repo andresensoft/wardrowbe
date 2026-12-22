@@ -20,7 +20,7 @@ from app.utils.clothing import (
 
 logger = logging.getLogger(__name__)
 
-MAX_NOTE_LENGTH = 500
+MAX_NOTE_LENGTH = 6000
 OUTFIT_HOOKS: frozenset[HookName] = frozenset({"outfit.prepare", "outfit.check"})
 WEATHER_FIELDS = (
     "temperature",

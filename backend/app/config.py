@@ -173,6 +173,8 @@ class Settings(BaseSettings):
     bg_removal_model: str = Field(default="u2net")  # rembg model name
     bg_removal_url: str | None = Field(default=None)  # URL for http provider (e.g. withoutbg)
     bg_removal_api_key: str | None = Field(default=None)  # API key for http provider
+    # What replaces a removed background when the request names no colour
+    bg_removal_color: str = Field(default="#FFFFFF", pattern=r"^#[0-9A-Fa-f]{6}$")
 
     # JSON file that lists the plugins to call, see docs/plugins.md. Unset runs without plugins.
     plugins_file: str | None = Field(default=None)

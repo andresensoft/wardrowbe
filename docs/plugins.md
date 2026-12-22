@@ -118,13 +118,13 @@ Called before the AI chooses. All fields of the answer are optional:
 { "exclude_item_ids": ["…"], "note": "It is cold: choose long sleeves." }
 ```
 
-`note` goes to the AI and may have up to 500 characters. An AI can overlook a note, so use `outfit.check` for a rule that must hold.
+`note` goes to the AI and may have up to 6000 characters. Keep it short all the same: it is part of every request to the AI. An AI can overlook a note, so use `outfit.check` for a rule that must hold.
 
 A plugin's exclusions are ignored when they would leave too little for a complete outfit. Several plugins are asked at the same time.
 
 ### `outfit.check`
 
-Called after the AI chose, and again when a stored suggestion is used. The request also has `outfits`, a list of `{ "index": 0, "item_ids": ["…"] }`. Answer only for the outfits you want to change:
+Called after the AI chose, and again when a stored suggestion is used. `items` starts with the best match for the occasion and the weather, except for a stored suggestion. The request also has `outfits`, a list of `{ "index": 0, "item_ids": ["…"] }`. Answer only for the outfits you want to change:
 
 ```json
 {
@@ -145,6 +145,7 @@ Wardrowbe has the last word:
 - Pieces in `required_item_ids` are never removed.
 - An outfit that is incomplete after a change is dropped.
 - When no outfit is left, the person sees a message that no suggestion met the rules.
+- When a plugin changed an outfit, the AI writes its title, reasons and tip again for the new pieces.
 
 ### When a plugin fails
 

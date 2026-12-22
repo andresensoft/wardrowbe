@@ -9,9 +9,10 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import get_settings
 from app.models.item import ClothingItem, ItemStatus
 from app.models.user import User
-from app.schemas.item import RemoveBackgroundRequest
+from app.schemas.item import BulkRemoveBackgroundRequest, RemoveBackgroundRequest
 from app.services.image_service import ImageService
 from app.workers.queues import IMAGE_QUEUE
 
@@ -77,6 +78,11 @@ class TestRemoveBackgroundRequest:
     def test_default_white(self):
         req = RemoveBackgroundRequest()
         assert req.bg_color == "#FFFFFF"
+
+    def test_default_follows_the_setting(self, monkeypatch):
+        monkeypatch.setattr(get_settings(), "bg_removal_color", "#F5F0E8")
+        assert RemoveBackgroundRequest().bg_color == "#F5F0E8"
+        assert BulkRemoveBackgroundRequest(select_all=True).bg_color == "#F5F0E8"
 
     def test_valid_hex(self):
         req = RemoveBackgroundRequest(bg_color="#FF0000")

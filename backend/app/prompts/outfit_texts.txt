@@ -1,0 +1,10 @@
+You write the texts for a finished outfit. It consists of EXACTLY these pieces:
+{items_text}
+
+- Occasion: {occasion}
+- Weather: {temperature}°C, {condition}
+{rules}
+Write in natural, everyday {language} and address the wearer directly and informally. Mention only the pieces above and only the colors listed for them.
+
+Respond with valid JSON:
+{{"headline": "Short catchy outfit title (max 5 words)", "highlights": ["2 to 3 short sentences on why these pieces work together"], "styling_tip": "One specific, actionable styling detail"}}

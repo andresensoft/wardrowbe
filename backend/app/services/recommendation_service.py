@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import json
 import logging
@@ -55,6 +56,7 @@ from app.utils.clothing import (
 )
 from app.utils.errors import Coded, CodedValueError
 from app.utils.garment_vocabulary import render_outfit_prompt
+from app.utils.locale import language_name
 from app.utils.preference_defaults import (
     DEFAULT_LAYERING_PREFERENCE,
     DEFAULT_TEMPERATURE_SENSITIVITY,
@@ -67,6 +69,7 @@ logger = logging.getLogger(__name__)
 # How far the temperature may drift before a cached option, picked by the AI for the old
 # reading, is regenerated rather than served.
 CACHED_SUGGESTION_TEMP_TOLERANCE = 3.0
+MAX_DESCRIPTION_LENGTH = 160
 INCOMPLETE_OUTFIT_ERROR = "AI suggested an outfit that cannot be completed from your wardrobe"
 PLUGINS_REJECTED_ERROR = "No suggested outfit met the rules of your plugins"
 
@@ -108,12 +111,14 @@ def suggestion_context(
     time_of_day: TimeOfDay,
     preferences: UserPreference | None,
     body_measurements: dict | None,
+    language: str = "English",
 ) -> dict:
     return {
         "temps": [weather.temperature, weather.feels_like, *(scoring_temp_range(weather) or ())],
         "condition": weather.condition,
         "rain_likely": rain_likely(weather),
         "time_of_day": str(time_of_day),
+        "language": language,
         "preferences": str(preferences.updated_at) if preferences else None,
         # A digest, so that personal measurements are not copied into Redis.
         "body_measurements": hashlib.sha256(
@@ -167,6 +172,18 @@ def resolve_outfit_items(
     return valid_ids
 
 
+def shorten_description(description: str) -> str:
+    return " ".join(description.split())[:MAX_DESCRIPTION_LENGTH]
+
+
+def best_first(candidates: list[ClothingItem], scored: list) -> list[ClothingItem]:
+    """Every candidate, the best match first, so that a plugin that adds a piece can take the
+    first one that fits. Candidates the scorer left out follow at the end."""
+    ranked = [getattr(entry, "item", entry) for entry in scored]
+    ranked_ids = {item.id for item in ranked}
+    return [*ranked, *(item for item in candidates if item.id not in ranked_ids)]
+
+
 def fill_best_partial(
     partials: list[tuple[dict, list[UUID]]],
     ranked_ids: list[UUID],
@@ -199,6 +216,7 @@ class RecommendationContext:
 
 
 RECOMMENDATION_PROMPT = render_outfit_prompt(load_prompt("recommendation"))
+OUTFIT_TEXTS_PROMPT = load_prompt("outfit_texts")
 
 
 class RecommendationService:
@@ -390,6 +408,9 @@ class RecommendationService:
 
             if item.name:
                 parts.insert(0, f'"{item.name}"')
+
+            if item.ai_description:
+                parts.append(shorten_description(item.ai_description))
 
             # Recency annotation
             if item.last_worn_at:
@@ -703,6 +724,46 @@ class RecommendationService:
 
         return [parsed]
 
+    async def _rewrite_texts(
+        self,
+        ai_service: AIService,
+        outfit_data: dict,
+        items: list[ClothingItem],
+        user: User,
+        occasion: str,
+        weather: WeatherData,
+        plugin_notes: str,
+    ) -> None:
+        """New texts for an outfit that a plugin changed, because the AI described its own picks.
+
+        The old texts stay when this fails: a suggestion never depends on it."""
+        lines = []
+        for item in items:
+            colors = ", ".join(item.colors or ([item.primary_color] if item.primary_color else []))
+            parts = [f'"{item.name}"' if item.name else "", item.type or "item", colors]
+            if item.ai_description:
+                parts.append(shorten_description(item.ai_description))
+            lines.append(f"- {' | '.join(part for part in parts if part)}")
+        prompt = OUTFIT_TEXTS_PROMPT.format(
+            items_text="\n".join(lines),
+            occasion=occasion,
+            temperature=weather.temperature,
+            condition=weather.condition,
+            language=language_name(user.locale),
+            rules=f"\nADDITIONAL RULES:\n{plugin_notes}\n" if plugin_notes else "",
+        )
+        try:
+            texts = self._parse_ai_response(await ai_service.generate_text(prompt))
+            if not isinstance(texts, dict) or not texts.get("headline"):
+                raise ValueError("no headline in the answer")
+        except Exception as e:
+            logger.warning(f"Could not rewrite the texts of a changed outfit, keeping them: {e}")
+            return
+        outfit_data.update(
+            {key: texts[key] for key in ("headline", "highlights", "styling_tip") if texts.get(key)}
+        )
+        outfit_data["_texts_rewritten"] = True
+
     async def _save_outfit(
         self,
         outfit_data: dict,
@@ -835,7 +896,11 @@ class RecommendationService:
         preferences = user.preferences
         hot_day = stays_above_hot_threshold(weather, preferences)
         context = suggestion_context(
-            weather, time_of_day, preferences, getattr(user, "body_measurements", None)
+            weather,
+            time_of_day,
+            preferences,
+            getattr(user, "body_measurements", None),
+            language_name(user.locale),
         )
 
         ai_endpoints = None
@@ -914,6 +979,25 @@ class RecommendationService:
                     code="SELECTED_ITEMS_INCOMPLETE",
                 )
 
+        items_by_id = {item.id: item for item in candidates}
+
+        async def rewrite_changed(outfits: list[tuple[dict, list[UUID], list[UUID]]]) -> None:
+            await asyncio.gather(
+                *(
+                    self._rewrite_texts(
+                        ai_service,
+                        od,
+                        [items_by_id[iid] for iid in canonical_item_order(after, item_type_map)],
+                        user,
+                        occasion,
+                        weather,
+                        plugin_notes,
+                    )
+                    for od, before, after in outfits
+                    if set(before) != set(after)
+                )
+            )
+
         # Check cache for pre-generated suggestions (used when count is 1)
         if use_cache and count == 1:
             while True:
@@ -948,6 +1032,7 @@ class RecommendationService:
                 if checked_ids is None:
                     logger.info("Cached suggestion was turned down by a plugin, skipping")
                     continue
+                await rewrite_changed([(cached, item_ids, checked_ids)])
                 item_ids = checked_ids
                 logger.info(f"Using cached suggestion for user {user.id}, occasion: {occasion}")
                 outfit = await self._save_outfit(
@@ -977,6 +1062,8 @@ class RecommendationService:
             recently_worn_dates=recently_worn_dates,
             mandatory_item_ids=set(include_items) if include_items else None,
         )
+
+        ranked = best_first(candidates, scored)
 
         # Format enriched prompt
         items_text, number_map = self._format_items_for_prompt(scored, good_pairs, user_today)
@@ -1011,6 +1098,7 @@ class RecommendationService:
             preferences_text=preferences_text,
             items_text=items_text,
             mandatory_items_section=mandatory_items_section,
+            language=context["language"],
         )
 
         # For single_outfit mode (notifications), replace multi-outfit format
@@ -1061,11 +1149,12 @@ class RecommendationService:
                             INCOMPLETE_OUTFIT_ERROR, code="OUTFIT_INCOMPLETE"
                         )
                     outfit_data, item_ids = completed
-                [checked_ids] = await rules.check([item_ids], candidates)
+                [checked_ids] = await rules.check([item_ids], ranked)
                 if checked_ids is None:
                     raise AIRecommendationError(
                         PLUGINS_REJECTED_ERROR, code="OUTFIT_REJECTED_BY_PLUGINS"
                     )
+                await rewrite_changed([(outfit_data, item_ids, checked_ids)])
                 item_ids = checked_ids
                 outfit = await self._save_outfit(
                     outfit_data,
@@ -1099,13 +1188,16 @@ class RecommendationService:
                 else:
                     complete.append((od, item_ids))
 
-            checked = await rules.check([item_ids for _, item_ids in complete], candidates)
+            checked = await rules.check([item_ids for _, item_ids in complete], ranked)
             turned_down = checked.count(None)
-            complete = [
-                (od, item_ids)
-                for (od, _), item_ids in zip(complete, checked, strict=True)
-                if item_ids is not None
+            kept = [
+                (od, before, after)
+                for (od, before), after in zip(complete, checked, strict=True)
+                if after is not None
             ]
+            # The rest is cached with the AI's own picks and checked again when it is used.
+            await rewrite_changed(kept[:count])
+            complete = [(od, after) for od, _, after in kept]
 
             chosen = complete[:count]
             # Filling in a piece the AI did not choose is a last resort, because the AI's
@@ -1117,10 +1209,11 @@ class RecommendationService:
                 completed = fill_best_partial(partials, ranking, item_type_map)
                 if completed is not None:
                     outfit_data, item_ids = completed
-                    [checked_ids] = await rules.check([item_ids], candidates)
+                    [checked_ids] = await rules.check([item_ids], ranked)
                     if checked_ids is None:
                         turned_down += 1
                     else:
+                        await rewrite_changed([(outfit_data, item_ids, checked_ids)])
                         chosen = [(outfit_data, checked_ids)]
                 elif not turned_down:
                     raise AIRecommendationError(INCOMPLETE_OUTFIT_ERROR, code="OUTFIT_INCOMPLETE")

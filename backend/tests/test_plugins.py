@@ -365,7 +365,9 @@ class TestCheck:
 class TestSuggestions:
     """The hooks inside generate_recommendations, against the database."""
 
-    async def _suggest(self, db, user, options, prepare=None, check=None, cached=None, **kwargs):
+    async def _suggest(
+        self, db, user, options, prepare=None, check=None, cached=None, texts=None, **kwargs
+    ):
         kinds = ("sweater", "jeans", "sneakers", "t-shirt")
         self.items = [
             ClothingItem(
@@ -385,8 +387,13 @@ class TestSuggestions:
 
         content = json.dumps({"outfits": [{"items": o, "headline": f"AI {o}"} for o in options]})
         self.ai = MagicMock()
+        answers = [content, texts or "{}"]
         self.ai.generate_text = AsyncMock(
-            return_value=MagicMock(content=content, model="m", endpoint="e")
+            side_effect=lambda _, return_metadata=False: (
+                MagicMock(content=answers.pop(0), model="m", endpoint="e")
+                if return_metadata
+                else answers.pop(0)
+            )
         )
         service = RecommendationService(db)
         module = "app.services.recommendation_service"
@@ -406,6 +413,7 @@ class TestSuggestions:
                 time_of_day=TimeOfDay.afternoon,
                 **kwargs,
             )
+        self.outfits = outfits
         self.cached = [od["items"] for od in push.call_args.args[2]] if push.call_args else []
         return [{oi.item.type for oi in o.items} for o in outfits]
 
@@ -422,6 +430,37 @@ class TestSuggestions:
         assert outfits == [{"sweater", "jeans", "sneakers", "t-shirt"}]
         self.emit.assert_awaited_once()
         assert self.emit.await_args.args[0] == "outfit.created"
+
+    @pytest.mark.asyncio
+    async def test_a_changed_outfit_gets_new_texts(self, db_session, test_user):
+        test_user.locale = "de"
+        add_tee = lambda data, by_kind: {  # noqa: E731
+            "outfits": [{"index": 0, "add_item_ids": [by_kind["t-shirt"].id]}]
+        }
+        texts = json.dumps({"headline": "Neu", "highlights": ["Passt"], "styling_tip": "Tipp"})
+        await self._suggest(db_session, test_user, [[1, 2, 3]], check=add_tee, texts=texts)
+
+        assert self.outfits[0].reasoning == "Neu"
+        prompt = self.ai.generate_text.await_args_list[1].args[0]
+        assert "t-shirt" in prompt and "German" in prompt
+
+    @pytest.mark.asyncio
+    async def test_the_old_texts_stay_when_rewriting_fails(self, db_session, test_user):
+        await self._suggest(
+            db_session,
+            test_user,
+            [[1, 2, 3]],
+            check=lambda data, by_kind: {
+                "outfits": [{"index": 0, "add_item_ids": [by_kind["t-shirt"].id]}]
+            },
+            texts="not json",
+        )
+        assert self.outfits[0].reasoning == "AI [1, 2, 3]"
+
+    @pytest.mark.asyncio
+    async def test_an_unchanged_outfit_costs_no_second_ai_call(self, db_session, test_user):
+        await self._suggest(db_session, test_user, [[4, 2, 3]])
+        assert self.ai.generate_text.await_count == 1
 
     @pytest.mark.asyncio
     async def test_the_note_reaches_the_ai(self, db_session, test_user):
