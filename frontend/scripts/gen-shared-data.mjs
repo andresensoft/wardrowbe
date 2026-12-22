@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Writes lib/generated/*.ts from the JSON files in backend/app/data, which are the only places
 // garment vocabulary (types, roles, subtypes, materials, formality, occasions, colours and colour aliases),
-// locale codes, the rating, temperature threshold, repeat-avoidance and style score scales, and the
+// locale codes, colour themes, the rating, temperature threshold, repeat-avoidance and style score scales, and the
 // preference defaults are edited by hand. Run with --check to fail when any committed output is stale. It reads ../backend, which
 // is outside the frontend Docker build context, so it must never run from build or prebuild.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -112,9 +112,20 @@ function renderPreferenceDefaults(defaults) {
   return ['export const PREFERENCE_DEFAULTS = {', ...entries, '} as const;'];
 }
 
+function renderThemes({ default: defaultTheme, supported }) {
+  if (!supported.includes(defaultTheme)) {
+    throw new Error(`themes.json: default '${defaultTheme}' is not in supported`);
+  }
+  return [
+    `export const SUPPORTED_THEMES = ${list(supported)};`,
+    `export const DEFAULT_THEME = ${quote(defaultTheme)} as const;`,
+  ];
+}
+
 const TARGETS = [
   { source: 'garment_vocabulary.json', output: 'garment-vocabulary.ts', render: renderVocabulary },
   { source: 'locales.json', output: 'locales.ts', render: renderLocales },
+  { source: 'themes.json', output: 'themes.ts', render: renderThemes },
   { source: 'scales.json', output: 'scales.ts', render: renderScales },
   { source: 'preference_defaults.json', output: 'preference-defaults.ts', render: renderPreferenceDefaults },
 ];

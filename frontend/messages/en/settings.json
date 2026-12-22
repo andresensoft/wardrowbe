@@ -33,6 +33,36 @@
     "title": "AI Endpoints",
     "visionModels": "Vision: {models}"
   },
+  "appearance": {
+    "accent": "Accent color",
+    "accentCustom": "Custom color",
+    "accentDefault": "Theme default",
+    "accentHint": "Brightness is adjusted where needed so that text and buttons stay readable.",
+    "accents": {
+      "berry": "Berry",
+      "fir": "Fir green",
+      "lavender": "Lavender",
+      "mustard": "Mustard",
+      "petrol": "Teal",
+      "terracotta": "Terracotta"
+    },
+    "description": "Saved to your account and applied right away",
+    "mode": "Mode",
+    "modeHint": "The mode is remembered on this device only.",
+    "modes": {
+      "dark": "Dark",
+      "light": "Light",
+      "system": "Automatic"
+    },
+    "theme": "Theme",
+    "themes": {
+      "bordeaux": "Bordeaux",
+      "midnight": "Midnight blue",
+      "original": "Original",
+      "sage": "Sage"
+    },
+    "title": "Appearance"
+  },
   "body": {
     "bodyLabel": "Body",
     "description": "Help AI recommend better-fitting outfits",

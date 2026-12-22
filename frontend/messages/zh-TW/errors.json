@@ -135,6 +135,7 @@
   "STUDIO_UNAVAILABLE": "工作室暫時無法使用，AI 功能仍可正常使用。",
   "UNSUPPORTED_IMAGE_TYPE": "不支援該圖片格式，請使用 JPEG、PNG 或 WebP 照片。",
   "UNSUPPORTED_LOCALE": "不支援該語言。",
+  "UNSUPPORTED_THEME": "不支援該主題。",
   "UNVERIFIED_EMAIL_IN_USE": "此電子郵件地址已被其他帳號使用。請使用會驗證該地址的登入服務登入。",
   "UPLOAD_KEYS_MISMATCH": "準備上傳時發生問題，請再試一次。",
   "URL_REQUIRED": "請輸入要測試的網址。",

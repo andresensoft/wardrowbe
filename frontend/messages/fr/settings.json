@@ -33,6 +33,36 @@
     "title": "Points de terminaison IA",
     "visionModels": "Vision : {models}"
   },
+  "appearance": {
+    "accent": "Couleur d'accent",
+    "accentCustom": "Couleur personnalisée",
+    "accentDefault": "Couleur du thème",
+    "accentHint": "La luminosité est ajustée si nécessaire pour que le texte et les boutons restent lisibles.",
+    "accents": {
+      "berry": "Baie",
+      "fir": "Vert sapin",
+      "lavender": "Lavande",
+      "mustard": "Moutarde",
+      "petrol": "Bleu pétrole",
+      "terracotta": "Terre cuite"
+    },
+    "description": "Enregistré dans votre compte et appliqué immédiatement",
+    "mode": "Mode",
+    "modeHint": "Le mode est mémorisé uniquement sur cet appareil.",
+    "modes": {
+      "dark": "Sombre",
+      "light": "Clair",
+      "system": "Automatique"
+    },
+    "theme": "Thème",
+    "themes": {
+      "bordeaux": "Bordeaux",
+      "midnight": "Bleu nuit",
+      "original": "Original",
+      "sage": "Sauge"
+    },
+    "title": "Apparence"
+  },
   "body": {
     "bodyLabel": "Corps",
     "description": "Aidez l'IA à recommander des tenues mieux ajustées",

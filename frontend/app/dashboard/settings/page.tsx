@@ -19,6 +19,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { usePreferences, useUpdatePreferences, useResetPreferences, useTestAIEndpoint } from '@/lib/hooks/use-preferences';
 import { useUserProfile, useUpdateUserProfile } from '@/lib/hooks/use-user';
+import { AppearanceSettings } from '@/components/appearance-settings';
 import { useAiUiEnabled } from '@/lib/hooks/use-features';
 import {
   getNetworkLocationUrl,
@@ -217,28 +218,37 @@ export default function SettingsPage() {
     unitSystemRef.current = unitSystem;
   }, [unitSystem]);
 
-  useEffect(() => {
-    if (userProfile) {
-      setLocationName(userProfile.location_name || '');
-      setLocationLat(userProfile.location_lat?.toString() || '');
-      setLocationLon(userProfile.location_lon?.toString() || '');
-      setTimezone(userProfile.timezone || 'UTC');
+  // Each effect depends on the fields it copies, not on the whole profile, because saving a theme
+  // also replaces the profile object and must not discard unsaved edits in these forms.
+  const isProfileLoaded = userProfile !== undefined;
+  const savedLocationName = userProfile?.location_name;
+  const savedLocationLat = userProfile?.location_lat;
+  const savedLocationLon = userProfile?.location_lon;
+  const savedTimezone = userProfile?.timezone;
+  const savedMeasurements = userProfile?.body_measurements;
 
-      if (userProfile.body_measurements) {
-        const initial: Record<string, string> = {};
-        const displayUnitSystem = unitSystemRef.current;
-        for (const [key, value] of Object.entries(userProfile.body_measurements)) {
-          if (NUMERIC_MEASUREMENT_KEYS.includes(key) && typeof value === 'number') {
-            const converted = convertMeasurement(value, key, 'metric', displayUnitSystem);
-            initial[key] = String(converted);
-          } else {
-            initial[key] = String(value);
-          }
-        }
-        setMeasurements(initial);
+  useEffect(() => {
+    if (!isProfileLoaded) return;
+    setLocationName(savedLocationName || '');
+    setLocationLat(savedLocationLat?.toString() || '');
+    setLocationLon(savedLocationLon?.toString() || '');
+    setTimezone(savedTimezone || 'UTC');
+  }, [isProfileLoaded, savedLocationName, savedLocationLat, savedLocationLon, savedTimezone]);
+
+  useEffect(() => {
+    if (!savedMeasurements) return;
+    const initial: Record<string, string> = {};
+    const displayUnitSystem = unitSystemRef.current;
+    for (const [key, value] of Object.entries(savedMeasurements)) {
+      if (NUMERIC_MEASUREMENT_KEYS.includes(key) && typeof value === 'number') {
+        const converted = convertMeasurement(value, key, 'metric', displayUnitSystem);
+        initial[key] = String(converted);
+      } else {
+        initial[key] = String(value);
       }
     }
-  }, [userProfile]);
+    setMeasurements(initial);
+  }, [savedMeasurements]);
 
   const detectLocationFromNetwork = async () => {
     const response = await fetch(getNetworkLocationUrl(), {
@@ -574,6 +584,8 @@ export default function SettingsPage() {
             </div>
           </CardContent>
         </Card>
+
+        <AppearanceSettings />
 
         {/* Location Section */}
         <Card>

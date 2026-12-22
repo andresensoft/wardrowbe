@@ -16,6 +16,8 @@ export interface UserProfile {
   avatar_url?: string;
   timezone: string;
   locale: string;
+  color_theme: string;
+  accent_color?: string | null;
   location_lat?: number;
   location_lon?: number;
   location_name?: string;
@@ -29,6 +31,8 @@ export interface UserProfileUpdate {
   display_name?: string;
   timezone?: string;
   locale?: string;
+  color_theme?: string;
+  accent_color?: string | null;
   location_lat?: number;
   location_lon?: number;
   location_name?: string;

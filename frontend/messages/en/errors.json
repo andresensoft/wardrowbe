@@ -135,6 +135,7 @@
   "STUDIO_UNAVAILABLE": "Studio is temporarily unavailable. AI features still work.",
   "UNSUPPORTED_IMAGE_TYPE": "That image type isn't supported. Use a JPEG, PNG or WebP photo.",
   "UNSUPPORTED_LOCALE": "That language isn't supported.",
+  "UNSUPPORTED_THEME": "That theme isn't supported.",
   "UNVERIFIED_EMAIL_IN_USE": "This email address is already used by another account. Sign in with a provider that verifies it to use it.",
   "UPLOAD_KEYS_MISMATCH": "Something went wrong preparing your upload. Please try again.",
   "URL_REQUIRED": "Enter a URL to test.",

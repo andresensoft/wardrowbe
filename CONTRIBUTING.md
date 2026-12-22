@@ -207,6 +207,14 @@ Adding a language: add its code to `backend/app/data/locales.json`, run
 `cd frontend && npm run vocab:gen`, add its entry to `LOCALE_METADATA` in
 `frontend/lib/i18n/locales.ts` (tsc fails until you do), and create `frontend/messages/<locale>/`.
 
+### Colour themes
+
+Theme ids live in `backend/app/data/themes.json`. To add a theme, add its id there, run
+`cd frontend && npm run vocab:gen`, add a light and a dark block to `frontend/app/themes.css` and its
+name under `settings.appearance.themes` in every locale. `frontend/tests/themes.test.ts` fails when a
+variable is missing or a text colour is too faint. Components should use the semantic Tailwind
+colours (`bg-card`, `text-primary` and so on) so that every theme reaches them.
+
 ### Garment vocabulary
 
 Clothing types, their outfit role and default wash interval, the outfit roles in the order an
@@ -234,7 +242,7 @@ the same way.
 backend/
 ├── app/
 │   ├── api/           # API route handlers
-│   ├── data/          # garment vocabulary (every type/material/formality/occasion/colour list), locale codes and scales shared with the frontend
+│   ├── data/          # garment vocabulary (every type/material/formality/occasion/colour list), locale codes, themes and scales shared with the frontend
 │   ├── models/        # SQLAlchemy models
 │   ├── prompts/       # AI prompt templates (<<TOKENS>> are filled from the vocabulary)
 │   ├── schemas/       # Pydantic schemas

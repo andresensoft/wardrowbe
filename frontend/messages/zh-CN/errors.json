@@ -135,6 +135,7 @@
   "STUDIO_UNAVAILABLE": "Studio 暂时不可用，AI 功能不受影响。",
   "UNSUPPORTED_IMAGE_TYPE": "不支持该图片格式，请使用 JPEG、PNG 或 WebP 照片。",
   "UNSUPPORTED_LOCALE": "不支持该语言。",
+  "UNSUPPORTED_THEME": "不支持该主题。",
   "UNVERIFIED_EMAIL_IN_USE": "此邮箱地址已被其他账号使用。请使用会验证该地址的登录服务商登录。",
   "UPLOAD_KEYS_MISMATCH": "准备上传时出错，请重试。",
   "URL_REQUIRED": "请输入要测试的网址。",

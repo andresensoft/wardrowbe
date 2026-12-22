@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Toaster } from 'sonner';
 import { ThemeProvider } from '@/components/theme-provider';
 import { AuthProvider } from '@/components/auth-provider';
+import { AppearanceSync } from '@/components/appearance-sync';
 import { ProfileLocaleSync } from '@/components/profile-locale-sync';
 import { useDescribeError } from '@/lib/errors';
 import { createQueryClient } from '@/lib/query-client';
@@ -25,6 +26,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <AuthProvider>
         <QueryClientProvider client={queryClient}>
           <ProfileLocaleSync />
+          <AppearanceSync />
           <ThemeProvider
             attribute="class"
             defaultTheme="system"

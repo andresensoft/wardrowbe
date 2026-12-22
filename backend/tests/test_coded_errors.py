@@ -738,6 +738,15 @@ class TestUserEndpointErrors:
         assert response.json()["error_code"] == "UNSUPPORTED_LOCALE"
 
     @pytest.mark.asyncio
+    async def test_unsupported_theme(self, client: AsyncClient, auth_headers):
+        response = await client.patch(
+            "/api/v1/users/me", json={"color_theme": "neon"}, headers=auth_headers
+        )
+
+        assert response.status_code == 422
+        assert response.json()["error_code"] == "UNSUPPORTED_THEME"
+
+    @pytest.mark.asyncio
     async def test_invalid_timezone(self, client: AsyncClient, auth_headers):
         response = await client.patch(
             "/api/v1/users/me", json={"timezone": "Mars/Base"}, headers=auth_headers
