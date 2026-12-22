@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Hanger } from '@/components/closet/hanger';
+import { PhotoWall } from '@/components/closet/photo-wall';
 import {
   ChosenBadge,
   HOME_TITLE,
@@ -40,7 +41,7 @@ export function BoutiqueHome({ looks }: { looks: HomeLooks }) {
         <LookDate look={current} today={today} />
       </div>
 
-      <div className="mx-auto mt-4 max-w-xl">
+      <PhotoWall className="mx-auto mt-4 max-w-xl sm:overflow-hidden sm:rounded-lg">
         {chunkArray(inGroupOrder(current.items.filter(hangs)), GARMENTS_PER_RAIL).map((garments) => (
           <div key={garments[0].id} className="relative mb-2">
             <div className="brass-rail absolute inset-x-0 top-2" aria-hidden="true" />
@@ -66,7 +67,7 @@ export function BoutiqueHome({ looks }: { looks: HomeLooks }) {
           </div>
         )}
         <div className="wood-floor h-8" aria-hidden="true" />
-      </div>
+      </PhotoWall>
 
       <div className="flex flex-wrap justify-center gap-2.5 bg-background px-4 pt-4">
         {others.length > 0 && (

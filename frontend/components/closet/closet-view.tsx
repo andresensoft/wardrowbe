@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { ItemCard, ItemPhoto, type ItemViewProps } from '@/components/closet/item-card';
 import { Hanger } from '@/components/closet/hanger';
+import { PhotoWall } from '@/components/closet/photo-wall';
 import { Checkbox } from '@/components/ui/checkbox';
 import { GARMENT_GROUPS, garmentGroup } from '@/lib/garment-groups';
 import { useSubtypeLabel, useTypeLabel } from '@/lib/hooks/use-translated-constants';
@@ -82,7 +83,7 @@ function RailView({ items }: ViewProps) {
             <h2 className="px-4 text-xl sm:px-0">
               {t(group)} <span className="font-sans text-sm text-muted-foreground">{garments.length}</span>
             </h2>
-            <div className="relative mt-2">
+            <PhotoWall className="relative mt-2 sm:overflow-hidden sm:rounded-lg">
               {hangs && <div className="brass-rail absolute inset-x-0 top-2" aria-hidden="true" />}
               <div className="flex snap-x gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:px-0 [&::-webkit-scrollbar]:hidden">
                 {garments.map((props) => (
@@ -98,14 +99,14 @@ function RailView({ items }: ViewProps) {
                       className={cn('hung-photo -mt-1 h-36 w-32 aspect-auto', props.selected && SELECTED)}
                       sizes="128px"
                     />
-                    <NameButton className="w-full px-1 py-1.5 text-center text-xs text-muted-foreground">
+                    <NameButton className="w-full px-1 py-1.5 text-center text-xs text-foreground/80">
                       {nameOf(props)}
                     </NameButton>
                   </div>
                 ))}
               </div>
               {!hangs && <div className="wood-shelf" aria-hidden="true" />}
-            </div>
+            </PhotoWall>
           </section>
         );
       })}

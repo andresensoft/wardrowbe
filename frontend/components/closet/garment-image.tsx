@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Image, { type ImageProps } from 'next/image';
+import { usePhotoWall } from '@/components/closet/photo-wall';
 import { isWhite, plainBackdrop, readCorners, type Rgb } from '@/lib/photo-backdrop';
 import { cn } from '@/lib/utils';
 
@@ -11,6 +12,7 @@ import { cn } from '@/lib/utils';
  */
 export function GarmentImage({ className, alt, ...props }: Omit<ImageProps, 'fill' | 'onLoad' | 'style'>) {
   const [backdrop, setBackdrop] = useState<Rgb | null>(null);
+  const reportToWall = usePhotoWall();
   return (
     <Image
       {...props}
@@ -18,7 +20,9 @@ export function GarmentImage({ className, alt, ...props }: Omit<ImageProps, 'fil
       fill
       onLoad={(event) => {
         const corners = readCorners(event.currentTarget);
-        setBackdrop(corners && plainBackdrop(corners));
+        const color = corners && plainBackdrop(corners);
+        setBackdrop(color);
+        if (color) reportToWall?.(color);
       }}
       data-backdrop={backdrop && isWhite(backdrop) ? 'white' : undefined}
       className={cn('garment-image object-contain', className)}

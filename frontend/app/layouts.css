@@ -24,8 +24,12 @@
 
 /*
  * A photo on the wall behind the rail fades out at its edges. A white background is multiplied away.
- * A cream one stays, because it is close to the wall and multiplying would turn it into a stain.
+ * Any other one stays, and the wall takes its colour (see components/closet/photo-wall.tsx).
  */
+.photo-wall {
+  background-color: var(--photo-wall, transparent);
+}
+
 .hung-photo {
   background: transparent;
 }
@@ -41,6 +45,11 @@
 
 .hung-photo .garment-image[data-backdrop='white'] {
   mix-blend-mode: multiply;
+}
+
+/* The dark page keeps its own wall. */
+.dark .photo-wall {
+  background-color: transparent;
 }
 
 /* On a dark wall the photo hangs as a tile of its own. */
