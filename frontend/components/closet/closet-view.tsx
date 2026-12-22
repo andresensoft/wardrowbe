@@ -25,10 +25,19 @@ const useItemName = () => {
 };
 
 /** Opens the item through the click handler of the tile around it, and makes it reachable by keyboard. */
-function NameButton({ className, children }: { className?: string; children: React.ReactNode }) {
+function NameButton({
+  className,
+  children,
+  narrow = false,
+}: {
+  className?: string;
+  children: React.ReactNode;
+  /** For a narrow tile, where a name needs hyphens and one more line. */
+  narrow?: boolean;
+}) {
   return (
     <button type="button" className={cn('block max-w-full text-left focus-visible:outline-none', className)}>
-      <span className="line-clamp-2 break-words">{children}</span>
+      <span className={cn('break-words', narrow ? 'line-clamp-3 hyphens-auto' : 'line-clamp-2')}>{children}</span>
     </button>
   );
 }
@@ -230,7 +239,7 @@ function GalleryView({ items }: ViewProps) {
               className="aspect-[3/4]"
               sizes="(max-width: 768px) 33vw, (max-width: 1280px) 25vw, 17vw"
             />
-            <NameButton className="w-full px-2 pt-2 text-sm font-medium leading-tight">{nameOf(props)}</NameButton>
+            <NameButton narrow className="w-full px-2 pt-2 text-sm font-medium leading-tight">{nameOf(props)}</NameButton>
             <div className="mt-auto flex items-center justify-between pl-2">
               <span className="min-w-0 truncate text-xs text-muted-foreground">{colorName ?? typeLabel(item.type)}</span>
               <button

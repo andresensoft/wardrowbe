@@ -211,11 +211,11 @@ const HOME_SKETCHES: Record<Layout['home'], Sketch> = {
           <Tile garments={['jeans']} className="h-56" />
         </span>
         <span className="mt-3 flex flex-1 flex-col gap-2">
-          <Tile garments={['sweater', 'skirt', 'boots']} className="h-80" shade />
-          <Tile garments={['coat']} className="h-56" shade />
+          <Tile garments={['sweater', 'skirt', 'boots']} className="h-80" caption />
+          <Tile garments={['coat']} className="h-56" caption />
         </span>
         <span className="-mt-2 flex flex-1 flex-col gap-2">
-          <Tile garments={['coat']} className="h-56" shade />
+          <Tile garments={['coat']} className="h-56" caption />
           <Tile garments={['cardigan', 'jeans']} className="h-52" />
           <Tile garments={['boots']} className="h-28" />
         </span>
@@ -224,13 +224,16 @@ const HOME_SKETCHES: Record<Layout['home'], Sketch> = {
   ),
 };
 
-const Tile = ({ garments, className, shade }: { garments: GarmentName[]; className?: string; shade?: boolean }) => (
+const Tile = ({ garments, className, caption }: { garments: GarmentName[]; className?: string; caption?: boolean }) => (
   <span className={cn('relative flex flex-col gap-2 overflow-hidden rounded-lg bg-muted p-2', className)}>
     {garments.map((name) => (
       <Garment key={name} name={name} className="h-0 min-h-0 flex-1" />
     ))}
-    {shade && <span className="mosaic-shade absolute inset-x-0 bottom-0 h-20" />}
-    {shade && <span className="absolute bottom-4 left-3 h-3 w-16 rounded-full bg-white" />}
+    {caption && (
+      <span className="mosaic-caption -mx-2 -mb-2 flex h-14 shrink-0 items-center px-3">
+        <span className="h-3 w-16 rounded-full bg-white" />
+      </span>
+    )}
   </span>
 );
 

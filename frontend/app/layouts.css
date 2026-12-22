@@ -98,11 +98,6 @@
   gap: calc(var(--float) * 0.5 + 0.4rem);
 }
 
-/* Its label reaches over the next column. */
-.mosaic > .mosaic-column {
-  z-index: 1;
-}
-
 .mosaic-rest {
   display: flex;
   min-width: 0;
@@ -121,14 +116,12 @@
 
 .mosaic-label {
   z-index: 1;
-  width: calc(100% + 1.6rem);
-  margin-top: -2.4rem;
+  margin-top: -1.4rem;
 }
 
-/* Behind a caption, dark enough for white text from its first line on, whatever the photo. */
-.mosaic-shade {
-  padding-top: 3rem;
-  background: linear-gradient(rgb(26 15 16 / 0), rgb(26 15 16 / 0.74) 3rem, rgb(26 15 16 / 0.86));
+/* Dark in both modes, for white text. */
+.mosaic-caption {
+  background: #2b2021;
 }
 
 .mosaic-sky {

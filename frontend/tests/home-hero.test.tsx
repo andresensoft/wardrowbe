@@ -193,6 +193,13 @@ describe('mosaic home', () => {
     return screen.findByRole('dialog', { name: 'Look a' });
   };
 
+  it('shows every piece of the look of today on its tile', async () => {
+    pending = [look('a', { items: ['coat', 'sweater', 'jeans', 'belt', 'boots'].map((type, i) => piece(`a${i}`, type)) })];
+    renderHero('mosaic');
+    const tile = await screen.findByRole('button', { name: /^today/ });
+    expect(tile.querySelectorAll('img')).toHaveLength(5);
+  });
+
   it('opens the look of today and accepts it', async () => {
     renderHero('mosaic');
     const page = await openToday();

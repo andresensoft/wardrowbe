@@ -27,38 +27,46 @@ import { useWeatherConditionLabel } from '@/lib/hooks/use-translated-constants';
 import { useWeather } from '@/lib/hooks/use-weather';
 import { displayValue } from '@/lib/temperature';
 import type { CurrentWeather } from '@/lib/types';
-import { cn } from '@/lib/utils';
+import { chunkArray, cn } from '@/lib/utils';
 
 type Sheet = 'weather' | 'look' | 'ideas';
 
 const RECENT_ITEMS = 24;
 const PHOTOS_OF_SAVED_LOOK = 4;
+const ROWS_OF_A_TILE = 3;
+const PHOTOS_OF_A_TILE = 2 * ROWS_OF_A_TILE;
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
 const TILE = cn('mosaic-tile relative block w-full overflow-hidden rounded-lg text-left', FOCUS);
-const HEADLINE = 'block break-words font-heading text-[clamp(1rem,4.5vw,1.25rem)] leading-[1.1] sm:text-2xl';
+const HEADLINE = 'block hyphens-auto break-words font-heading text-[clamp(0.9rem,4.5vw,1.25rem)] leading-[1.1] sm:text-2xl';
 const DETAIL = 'mt-1.5 flex items-center gap-0.5 text-xs leading-tight sm:text-sm';
 const Arrow = () => <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />;
 
-/** Photos that fill a tile, with the caption on a shade at its lower end. */
+/** One photo per row while there is room for that, and pairs once a look has more than three pieces. */
+function inRows(photos: PhotoItem[]): PhotoItem[][] {
+  const singles = Math.max(0, 2 * ROWS_OF_A_TILE - photos.length);
+  const paired = photos.slice(singles);
+  return [...photos.slice(0, singles).map((photo) => [photo]), ...chunkArray(paired, 2)];
+}
+
+/** Photos that fill a tile down to its caption, which never covers them. */
 function PhotoFace({ photos, children, sideBySide }: { photos: PhotoItem[]; children?: React.ReactNode; sideBySide?: boolean }) {
   return (
-    <>
+    <span className="absolute inset-0 flex flex-col">
       {/* The caption names a tile that has one. */}
-      <span
-        className={cn('absolute inset-0 flex bg-white', !sideBySide && 'flex-col')}
-        aria-hidden={children ? true : undefined}
-      >
-        {photos.map((photo) => (
-          <span key={photo.id} className="relative min-h-0 min-w-0 flex-1">
-            <ItemImage item={photo} large />
+      <span className="flex min-h-0 flex-1 flex-col bg-white" aria-hidden={children ? true : undefined}>
+        {(sideBySide ? [photos] : inRows(photos)).map((row) => (
+          <span key={row[0].id} className="flex min-h-0 flex-1">
+            {row.map((photo) => (
+              <span key={photo.id} className="relative min-w-0 flex-1">
+                <ItemImage item={photo} large />
+              </span>
+            ))}
           </span>
         ))}
       </span>
-      {children && (
-        <span className="mosaic-shade absolute inset-x-0 bottom-0 px-2.5 pb-2.5 text-white sm:px-4 sm:pb-4">{children}</span>
-      )}
-    </>
+      {children && <span className="mosaic-caption shrink-0 p-2.5 text-white sm:p-4">{children}</span>}
+    </span>
   );
 }
 
@@ -179,8 +187,8 @@ export function MosaicHome({ looks }: { looks: HomeLooks }) {
   };
 
   const lookTile = current ? (
-    <button type="button" className={cn(TILE, 'aspect-[113/342]')} onClick={open('look')}>
-      <PhotoFace photos={photosOf(current, 3)}>
+    <button type="button" className={cn(TILE, 'aspect-[113/390]')} onClick={open('look')}>
+      <PhotoFace photos={photosOf(current, PHOTOS_OF_A_TILE)}>
         <span className={HEADLINE}>{isChosen ? t('wearing') : t('today')}</span>
         <span className={DETAIL}>{isChosen ? nameOf(current) : t('todayHint')}</span>
       </PhotoFace>
@@ -275,7 +283,7 @@ export function MosaicHome({ looks }: { looks: HomeLooks }) {
               </span>
             </Link>
           )}
-          {pictureTile(others[0], spare.slice(1, 3), 'aspect-[116/250]')}
+          {pictureTile(others[0], spare.slice(1, 3), 'aspect-[116/270]')}
         </div>
 
         <div className="mosaic-rest">
@@ -283,7 +291,7 @@ export function MosaicHome({ looks }: { looks: HomeLooks }) {
             <div className="mosaic-column">
               {lookTile}
               {others.length > 0 ? (
-                <button type="button" className={cn(TILE, 'aspect-[113/250]')} onClick={open('ideas')}>
+                <button type="button" className={cn(TILE, 'aspect-[113/290]')} onClick={open('ideas')}>
                   <PhotoFace photos={photosOf(others[others.length - 1], 2)}>
                     <span className={HEADLINE}>{t('ideas')}</span>
                     <span className={DETAIL}>
@@ -300,7 +308,7 @@ export function MosaicHome({ looks }: { looks: HomeLooks }) {
               {favoritePhotos.length > 0 ? (
                 <Link
                   href="/dashboard/wardrobe?favorite=true"
-                  className={cn(TILE, favoritePhotos.length > 1 ? 'aspect-[113/250]' : 'aspect-[113/170]')}
+                  className={cn(TILE, favoritePhotos.length > 1 ? 'aspect-[113/280]' : 'aspect-[113/190]')}
                 >
                   <PhotoFace photos={favoritePhotos}>
                     <span className={HEADLINE}>{t('favorites')}</span>
@@ -313,13 +321,13 @@ export function MosaicHome({ looks }: { looks: HomeLooks }) {
               ) : (
                 pictureTile(undefined, spare.slice(8, 10), 'aspect-[113/226]')
               )}
-              {pictureTile(others[1], spare.slice(3, 5), 'aspect-[113/226]')}
-              {pictureTile(undefined, spare.slice(5, 6), 'aspect-[113/122]')}
+              {pictureTile(others[1], spare.slice(3, 5), 'aspect-[113/240]')}
+              {pictureTile(undefined, spare.slice(5, 6), 'aspect-[113/140]')}
             </div>
           </div>
           {savedLook && savedLook.items.length > 0 && (
             <div className="mosaic-wide">
-              <Link href="/dashboard/outfits?filter=my-looks" className={cn(TILE, 'aspect-[234/130]')}>
+              <Link href="/dashboard/outfits?filter=my-looks" className={cn(TILE, 'aspect-[234/150]')}>
                 <PhotoFace photos={photosOf(savedLook, PHOTOS_OF_SAVED_LOOK)} sideBySide>
                   <span className={HEADLINE}>{t('saved')}</span>
                 </PhotoFace>
@@ -355,7 +363,7 @@ export function MosaicHome({ looks }: { looks: HomeLooks }) {
                   className={cn('relative block aspect-[2/1] w-full overflow-hidden rounded-lg text-left', FOCUS)}
                   onClick={() => setSheet('look')}
                 >
-                  <PhotoFace photos={photosOf(current, 3)} sideBySide>
+                  <PhotoFace photos={photosOf(current, 4)} sideBySide>
                     <span className={HEADLINE}>{nameOf(current)}</span>
                   </PhotoFace>
                 </button>
@@ -384,7 +392,7 @@ export function MosaicHome({ looks }: { looks: HomeLooks }) {
                   setSheet('look');
                 }}
               >
-                <PhotoFace photos={photosOf(look, 3)} sideBySide>
+                <PhotoFace photos={photosOf(look, 4)} sideBySide>
                   <span className={HEADLINE}>{nameOf(look)}</span>
                   <LookDateLine look={look} today={today} />
                 </PhotoFace>

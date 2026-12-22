@@ -416,7 +416,7 @@ export default function WardrobePage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex items-center justify-between sm:justify-start gap-3">
-            <h1 className={isGallery ? 'text-4xl font-normal text-foreground' : 'text-2xl font-bold tracking-tight'}>
+            <h1 className={isGallery ? 'min-w-0 text-[clamp(1.5rem,20vw_-_2.6rem,2.25rem)] font-normal text-foreground' : 'text-2xl font-bold tracking-tight'}>
               {isGallery ? tNav('wardrobe') : t('title')}
             </h1>
             <div className="flex items-center gap-1.5 sm:hidden">
