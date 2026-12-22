@@ -214,6 +214,14 @@
     "withColors": "{primary}（含{others}）"
   },
   "favorites": "收藏",
+  "groups": {
+    "accessories": "配飾",
+    "bottoms": "下身",
+    "onePieces": "洋裝與西裝",
+    "outerwear": "外套",
+    "shoes": "鞋履",
+    "tops": "上衣"
+  },
   "itemCount": "{count, plural, one {衣櫥中有 # 件單品} other {衣櫥中有 # 件單品}}",
   "itemDetail": {
     "actions": {

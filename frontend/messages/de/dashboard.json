@@ -12,6 +12,28 @@
   "layout": {
     "loading": "Dein Kleiderschrank wird geladen..."
   },
+  "looks": {
+    "another": "Anderer Look",
+    "chosen": "Dein Look für heute",
+    "loadFailed": "Deine Looks wurden nicht geladen",
+    "more": "Weitere Looks",
+    "noneTitle": "Noch kein Look da",
+    "notToday": "Heute nicht",
+    "question": "Was ziehst du an?",
+    "rehang": "Umhängen",
+    "skipped": "Für heute zurückgelegt",
+    "swap": "Tauschen",
+    "swapFailed": "Das Teil konnte nicht getauscht werden",
+    "swapHint": "Wähle ein anderes Teil aus deinem Schrank.",
+    "swapTitle": "{name} tauschen",
+    "wear": "Anziehen",
+    "wearToday": "Heute tragen",
+    "weatherHigh": "Höchstwert",
+    "weatherLow": "Tiefstwert",
+    "weatherNow": "Jetzt",
+    "weatherRain": "Regen",
+    "worn": "Viel Freude mit deinem Look!"
+  },
   "nextScheduled": {
     "comingUp": "Demnächst",
     "dayAtTime": "{day} um {time}",

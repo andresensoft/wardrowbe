@@ -86,6 +86,38 @@
       "terracotta": "Terre cuite"
     },
     "description": "Enregistré dans votre compte et appliqué immédiatement",
+    "layout": {
+      "asTheme": "Comme dans le thème ({view})",
+      "hint": "Chaque thème a sa propre disposition. Tu peux en changer certaines parties ici ; choisir un thème rétablit la sienne.",
+      "parts": {
+        "closet": "Garde-robe",
+        "home": "Page d'accueil",
+        "navigation": "Navigation sur téléphone"
+      },
+      "title": "Disposition",
+      "views": {
+        "closet": {
+          "cards": "Cartes",
+          "grid": "Grille",
+          "large": "Grandes images",
+          "list": "Liste",
+          "rail": "Portant"
+        },
+        "home": {
+          "boutique": "Boutique",
+          "cards": "Cartes",
+          "magazine": "Magazine",
+          "plan": "Plan du jour",
+          "stack": "Pile de cartes"
+        },
+        "navigation": {
+          "pill": "Barre flottante",
+          "tabs": "Barre en bas",
+          "text": "Menu texte en haut",
+          "thumb": "Bouton au pouce"
+        }
+      }
+    },
     "mode": "Mode",
     "modeHint": "Le mode est mémorisé uniquement sur cet appareil.",
     "modes": {
@@ -96,9 +128,13 @@
     "theme": "Thème",
     "themes": {
       "bordeaux": "Bordeaux",
+      "boutique": "Boutique",
+      "compact": "Compact",
+      "magazine": "Magazine",
       "midnight": "Bleu nuit",
       "original": "Original",
-      "sage": "Sauge"
+      "sage": "Sauge",
+      "stack": "Pile de cartes"
     },
     "title": "Apparence"
   },

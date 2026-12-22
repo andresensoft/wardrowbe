@@ -214,6 +214,14 @@
     "withColors": "{primary}（{others}を含む）"
   },
   "favorites": "お気に入り",
+  "groups": {
+    "accessories": "小物",
+    "bottoms": "ボトムス",
+    "onePieces": "ワンピース・スーツ",
+    "outerwear": "アウター",
+    "shoes": "シューズ",
+    "tops": "トップス"
+  },
   "itemCount": "{count, plural, one {ワードローブに# 件のアイテム} other {ワードローブに# 件のアイテム}}",
   "itemDetail": {
     "actions": {

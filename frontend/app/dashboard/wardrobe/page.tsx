@@ -1,15 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Image from 'next/image';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Plus, Search, Heart, Grid3X3, Loader2, AlertCircle, RefreshCw, Droplets, EyeOff, ArrowUpDown, SlidersHorizontal, X, Download } from 'lucide-react';
+import { Plus, Search, Heart, Grid3X3, Loader2, AlertCircle, Droplets, ArrowUpDown, SlidersHorizontal, X, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Checkbox } from '@/components/ui/checkbox';
 import {
   Select,
   SelectContent,
@@ -17,31 +13,26 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
 import { AddItemDialog } from '@/components/add-item-dialog';
 import { ExportDialog } from '@/components/export-dialog';
-import { AnalysisFailureReason } from '@/components/analysis-failure-reason';
 import { AnalysisQueuePanel } from '@/components/analysis-queue-panel';
 import { useAiUiEnabled } from '@/lib/hooks/use-features';
+import { ClosetView } from '@/components/closet/closet-view';
+import { ItemCardSkeleton } from '@/components/closet/item-card';
 import { ItemDetailDialog } from '@/components/item-detail-dialog';
 import { BulkActionToolbar, BulkSelection } from '@/components/bulk-action-toolbar';
-import { useItems, useItem, useItemTypes, useReanalyzeItem, useCancelAnalysis, useBulkDeleteItems, useBulkReanalyzeItems, useBulkCancelAnalysis, useBulkRotateItems, useBulkRemoveBackgroundItems, useRemoveBackground, useTaggingProgress, usePhotoJobRefresh, BulkItemFilters, BulkOperationParams, tagProcessingLabel, formatAnalyzingElapsed, deriveQueueSummary } from '@/lib/hooks/use-items';
+import { useItems, useItem, useItemTypes, useReanalyzeItem, useCancelAnalysis, useBulkDeleteItems, useBulkReanalyzeItems, useBulkCancelAnalysis, useBulkRotateItems, useBulkRemoveBackgroundItems, useRemoveBackground, useTaggingProgress, usePhotoJobRefresh, BulkItemFilters, BulkOperationParams, deriveQueueSummary } from '@/lib/hooks/use-items';
+import { useLayout } from '@/lib/hooks/use-layout';
 import { useUserTimezone } from '@/lib/hooks/use-user';
 import { usePreferences } from '@/lib/hooks/use-preferences';
-import { colorSwatch, normalizeColor } from '@/lib/colors';
-import { Item } from '@/lib/types';
-import { useClothingTypes, useClothingColors, useSubtypeLabel, useTypeLabel } from '@/lib/hooks/use-translated-constants';
+import { useClothingTypes } from '@/lib/hooks/use-translated-constants';
 import { toast } from 'sonner';
-import { formatWornAgo, getWornAgoColorClass } from '@/lib/utils';
 import { DEFAULT_PAGE_SIZE } from '@/lib/pagination';
 import { useTranslations } from 'next-intl';
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
+// A rail holds one kind of garment, so a short page would leave most rails nearly empty.
+const RAIL_PAGE_SIZE = 100;
 
 const SORT_OPTIONS = [
   { value: 'created_at', order: 'desc' as const },
@@ -58,262 +49,6 @@ const SORT_LABEL_KEYS = [
   'newestFirst', 'oldestFirst', 'recentlyWorn', 'leastRecentlyWorn',
   'mostWorn', 'leastWorn', 'nameAZ', 'nameZA',
 ] as const;
-
-function ItemCard({
-  item,
-  selected,
-  onSelect,
-  onRetry,
-  onRetryBackgroundRemoval,
-  onCancelAnalysis,
-  onClick,
-  onDismissError,
-  errorDismissed,
-  userTimezone,
-  neverSuggested,
-}: {
-  item: Item;
-  selected: boolean;
-  onSelect: (id: string, checked: boolean) => void;
-  onRetry?: (id: string) => void;
-  onRetryBackgroundRemoval?: (id: string) => void;
-  onCancelAnalysis?: (id: string) => void;
-  onClick?: () => void;
-  onDismissError?: (id: string) => void;
-  errorDismissed?: boolean;
-  userTimezone: string;
-  neverSuggested?: boolean;
-}) {
-  const typeLabel = useTypeLabel();
-  const t = useTranslations('wardrobe');
-  const tc = useTranslations('common');
-  const clothingColors = useClothingColors();
-  const subtypeLabel = useSubtypeLabel();
-  const primaryColor = item.primary_color ? normalizeColor(item.primary_color) : null;
-  const colorName = clothingColors.find((c) => c.value === primaryColor)?.name ?? item.primary_color;
-  const isProcessing = item.status === 'processing';
-  const isError = item.status === 'error' && !errorDismissed;
-  const isBackgroundRemovalKind = item.processing_kind === 'background_removal';
-  const isRotateKind = item.processing_kind === 'rotate';
-  // Neither rotation nor background removal touches AI tagging, so their
-  // failures must not be reported as an analysis failure or offer its retry.
-  const isImageOpKind = isBackgroundRemovalKind || isRotateKind;
-
-  const handleCheckboxClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-  };
-
-  return (
-    <Card
-      className={`group overflow-hidden cursor-pointer transition-all ${
-        selected ? 'ring-2 ring-primary shadow-md' : 'hover:shadow-md'
-      }`}
-      onClick={onClick}
-    >
-      <div className="relative aspect-square bg-white">
-        {item.thumbnail_url ? (
-          <Image
-            src={item.thumbnail_url}
-            alt={item.name || typeLabel(item.type)}
-            fill
-            className="object-contain"
-            sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, 20vw"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-muted text-muted-foreground text-sm">
-            {typeLabel(item.type)}
-          </div>
-        )}
-        {/* Checkbox in top-left */}
-        <div
-          className={`absolute top-2 left-2 z-10 transition-opacity ${
-            selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-          }`}
-          onClick={handleCheckboxClick}
-        >
-          <Checkbox
-            checked={selected}
-            onCheckedChange={(checked) => onSelect(item.id, checked === true)}
-            className="bg-background/80 backdrop-blur-sm"
-          />
-        </div>
-        {item.favorite && (
-          <div className="absolute top-2 right-2 z-10">
-            <Heart className="h-4 w-4 fill-red-500 text-red-500" />
-          </div>
-        )}
-        {neverSuggested && (
-          <div className="absolute bottom-2 left-2 z-10">
-            <div className="bg-background/80 text-muted-foreground backdrop-blur-sm rounded-full p-1" title={t('neverSuggested')}>
-              <EyeOff className="h-3.5 w-3.5" />
-            </div>
-          </div>
-        )}
-        {item.needs_wash && (
-          <div className="absolute bottom-2 right-2 z-10">
-            <div className="bg-amber-500/90 text-white rounded-full p-1" title={t('needsWash')}>
-              <Droplets className="h-3.5 w-3.5" />
-            </div>
-          </div>
-        )}
-        {isProcessing && (
-          <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-2">
-            <Loader2 className="h-6 w-6 text-white animate-spin" />
-            <span className="text-white text-xs font-medium">
-              {(() => {
-                const label = tagProcessingLabel(item);
-                if (label === 'removing_background') {
-                  return item.ai_started_at
-                    ? t('ai.removingBackgroundElapsed', {
-                        elapsed: formatAnalyzingElapsed(item.ai_started_at),
-                      })
-                    : t('ai.removeBackgroundQueued');
-                }
-                if (label === 'rotating') {
-                  return item.ai_started_at ? t('ai.rotating') : t('ai.rotateQueued');
-                }
-                return label === 'analyzing' && item.ai_started_at
-                  ? t('ai.analyzingElapsed', { elapsed: formatAnalyzingElapsed(item.ai_started_at) })
-                  : t('ai.queued');
-              })()}
-            </span>
-            {onCancelAnalysis && (
-              <Button
-                size="sm"
-                variant="secondary"
-                className="h-7 text-xs"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onCancelAnalysis(item.id);
-                }}
-              >
-                <X className="h-3 w-3 mr-1" />
-                {tc('cancel')}
-              </Button>
-            )}
-          </div>
-        )}
-        {isError && (
-          <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-2 p-2">
-            <AlertCircle className="h-6 w-6 text-red-400" />
-            <span className="text-white text-xs font-medium text-center">
-              {isBackgroundRemovalKind
-                ? t('ai.backgroundRemovalFailed')
-                : isRotateKind
-                  ? t('ai.rotateFailed')
-                  : t('ai.analysisFailed')}
-            </span>
-            {!isImageOpKind && (
-              <AnalysisFailureReason
-                code={item.ai_error_code}
-                params={item.ai_error_params}
-                className="text-white/70 text-[10px] text-center line-clamp-2 px-1"
-              />
-            )}
-            <div className="flex gap-1.5">
-              {(() => {
-                // No retry for a failed rotation: the direction the user
-                // picked is not recorded anywhere, so a one-click retry would
-                // have to guess it and could turn the image the wrong way.
-                // They re-select and rotate again from the bulk toolbar.
-                const retry = isRotateKind
-                  ? undefined
-                  : isBackgroundRemovalKind
-                    ? onRetryBackgroundRemoval
-                    : onRetry;
-                if (!retry) return null;
-                return (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="h-7 text-xs"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      retry(item.id);
-                    }}
-                  >
-                    <RefreshCw className="h-3 w-3 mr-1" />
-                    {tc('retry')}
-                  </Button>
-                );
-              })()}
-              {onDismissError && (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  className="h-7 w-7 p-0"
-                  title={t('ai.dismiss')}
-                  aria-label={t('ai.dismiss')}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDismissError(item.id);
-                  }}
-                >
-                  <X className="h-3 w-3" />
-                </Button>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-      <CardContent className="p-3">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0 flex-1">
-            <p className="font-medium text-sm truncate">
-              {item.name || typeLabel(item.type)}
-            </p>
-            <p className="text-xs text-muted-foreground capitalize">
-              {typeLabel(item.type)}
-              {item.subtype && ` • ${subtypeLabel(item.subtype)}`}
-              {item.tags?.logprobs_confidence != null && ` · ${t('ai.confident', { percent: Math.round(item.tags.logprobs_confidence * 100) })}`}
-            </p>
-          </div>
-          {item.primary_color && (
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <div
-                    className="w-4 h-4 rounded-full border shrink-0"
-                    style={{ backgroundColor: colorSwatch(item.primary_color) }}
-                  />
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{colorName}</p>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          )}
-        </div>
-        {item.last_worn_at ? (
-          <p className={`text-xs mt-1 ${getWornAgoColorClass(item.last_worn_at, userTimezone)}`}>
-            {formatWornAgo(item.last_worn_at, userTimezone, t)}
-          </p>
-        ) : item.wear_count > 0 ? (
-          <p className="text-xs text-muted-foreground mt-1">
-            {t('wearCount', { count: item.wear_count })}
-          </p>
-        ) : null}
-        {item.ai_confidence !== undefined && item.ai_confidence > 0 && item.status === 'ready' && (
-          <p className="text-xs text-muted-foreground mt-1">
-            {t('ai.completeness', { percent: Math.round(item.ai_confidence * 100) })}
-          </p>
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function ItemCardSkeleton() {
-  return (
-    <Card className="overflow-hidden">
-      <Skeleton className="aspect-square" />
-      <CardContent className="p-3">
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-3 w-1/2 mt-1" />
-      </CardContent>
-    </Card>
-  );
-}
 
 function EmptyWardrobe({ onAddClick }: { onAddClick: () => void }) {
   const t = useTranslations('wardrobe');
@@ -339,6 +74,7 @@ export default function WardrobePage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const userTimezone = useUserTimezone();
+  const { closet } = useLayout();
   const { data: preferences } = usePreferences();
   const neverSuggestedIds = new Set(preferences?.excluded_item_ids ?? []);
   const t = useTranslations('wardrobe');
@@ -370,10 +106,12 @@ export default function WardrobePage() {
     const raw = Number(searchParams.get('page'));
     return Number.isInteger(raw) && raw > 0 ? raw : 1;
   });
-  const [pageSize, setPageSize] = useState(() => {
+  const defaultPageSize = closet === 'rail' ? RAIL_PAGE_SIZE : DEFAULT_PAGE_SIZE;
+  const [pickedPageSize, setPageSize] = useState<number | null>(() => {
     const raw = Number(searchParams.get('pageSize'));
-    return PAGE_SIZE_OPTIONS.includes(raw) ? raw : DEFAULT_PAGE_SIZE;
+    return PAGE_SIZE_OPTIONS.includes(raw) ? raw : null;
   });
+  const pageSize = pickedPageSize ?? defaultPageSize;
   const [dismissedErrors, setDismissedErrors] = useState<Set<string>>(() => {
     if (typeof window === 'undefined') return new Set();
     try {
@@ -413,13 +151,13 @@ export default function WardrobePage() {
     if (needsWash) params.set('needsWash', 'true'); else params.delete('needsWash');
     if (favoriteFilter) params.set('favorite', 'true'); else params.delete('favorite');
     if (page !== 1) params.set('page', String(page)); else params.delete('page');
-    if (pageSize !== DEFAULT_PAGE_SIZE) params.set('pageSize', String(pageSize)); else params.delete('pageSize');
+    if (pageSize !== defaultPageSize) params.set('pageSize', String(pageSize)); else params.delete('pageSize');
 
     const next = params.toString();
     if (next !== searchParams.toString()) {
       router.replace(next ? `/dashboard/wardrobe?${next}` : '/dashboard/wardrobe', { scroll: false });
     }
-  }, [search, typeFilter, sortIndex, needsWash, favoriteFilter, page, pageSize, searchParams, router]);
+  }, [search, typeFilter, sortIndex, needsWash, favoriteFilter, page, pageSize, defaultPageSize, searchParams, router]);
 
   const sortOption = SORT_OPTIONS[sortIndex];
 
@@ -939,30 +677,25 @@ export default function WardrobePage() {
           <EmptyWardrobe onAddClick={() => setAddDialogOpen(true)} />
         )
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 pb-20">
-          {items.map((item) => {
-            // Determine if item is selected based on selection mode
-            const isSelected = selection.mode === 'all'
-              ? !selection.excludedIds.has(item.id)
-              : selection.selectedIds.has(item.id);
-            return (
-              <ItemCard
-                key={item.id}
-                item={item}
-                selected={isSelected}
-                onSelect={handleSelect}
-                onRetry={aiUiEnabled ? handleRetry : undefined}
-                onRetryBackgroundRemoval={handleRetryBackgroundRemoval}
-                onCancelAnalysis={handleCancelAnalysis}
-                onClick={() => setDetailItemId(item.id)}
-                onDismissError={handleDismissError}
-                errorDismissed={dismissedErrors.has(`${item.id}:${item.updated_at}`)}
-                userTimezone={userTimezone}
-                neverSuggested={neverSuggestedIds.has(item.id)}
-              />
-            );
-          })}
-        </div>
+        <ClosetView
+          view={closet}
+          items={items.map((item) => ({
+            item,
+            selected:
+              selection.mode === 'all'
+                ? !selection.excludedIds.has(item.id)
+                : selection.selectedIds.has(item.id),
+            onSelect: handleSelect,
+            onRetry: aiUiEnabled ? handleRetry : undefined,
+            onRetryBackgroundRemoval: handleRetryBackgroundRemoval,
+            onCancelAnalysis: handleCancelAnalysis,
+            onClick: () => setDetailItemId(item.id),
+            onDismissError: handleDismissError,
+            errorDismissed: dismissedErrors.has(`${item.id}:${item.updated_at}`),
+            userTimezone,
+            neverSuggested: neverSuggestedIds.has(item.id),
+          }))}
+        />
       )}
 
       <BulkActionToolbar

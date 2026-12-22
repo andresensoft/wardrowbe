@@ -214,6 +214,14 @@
     "withColors": "{primary} ({others} 포함)"
   },
   "favorites": "즐겨찾기",
+  "groups": {
+    "accessories": "액세서리",
+    "bottoms": "하의",
+    "onePieces": "원피스·정장",
+    "outerwear": "아우터",
+    "shoes": "신발",
+    "tops": "상의"
+  },
   "itemCount": "{count, plural, other {옷장에 아이템 #개}}",
   "itemDetail": {
     "actions": {

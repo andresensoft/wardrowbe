@@ -86,6 +86,38 @@
       "terracotta": "テラコッタ"
     },
     "description": "アカウントに保存され、すぐに反映されます",
+    "layout": {
+      "asTheme": "テーマに合わせる（{view}）",
+      "hint": "テーマごとに独自のレイアウトがあります。ここで一部だけ変更できます。テーマを選び直すと元に戻ります。",
+      "parts": {
+        "closet": "クローゼット",
+        "home": "ホーム",
+        "navigation": "スマホのナビゲーション"
+      },
+      "title": "レイアウト",
+      "views": {
+        "closet": {
+          "cards": "カード",
+          "grid": "グリッド",
+          "large": "大きな写真",
+          "list": "リスト",
+          "rail": "ハンガーラック"
+        },
+        "home": {
+          "boutique": "ブティック",
+          "cards": "カード",
+          "magazine": "マガジン",
+          "plan": "一日のプラン",
+          "stack": "カードスタック"
+        },
+        "navigation": {
+          "pill": "フローティングバー",
+          "tabs": "下部バー",
+          "text": "上部テキストメニュー",
+          "thumb": "親指ボタン"
+        }
+      }
+    },
     "mode": "モード",
     "modeHint": "モードはこの端末にのみ保存されます。",
     "modes": {
@@ -96,9 +128,13 @@
     "theme": "テーマ",
     "themes": {
       "bordeaux": "ボルドー",
+      "boutique": "ブティック",
+      "compact": "コンパクト",
+      "magazine": "マガジン",
       "midnight": "ミッドナイトブルー",
       "original": "オリジナル",
-      "sage": "セージ"
+      "sage": "セージ",
+      "stack": "カードスタック"
     },
     "title": "外観"
   },

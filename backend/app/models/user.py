@@ -53,6 +53,8 @@ class User(Base):
     )
     # NULL means the theme's own accent.
     accent_color: Mapped[str | None] = mapped_column(String(7))
+    # Home, closet and navigation views picked over the theme's own; NULL means none.
+    theme_layout: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
 
     # Location for weather
     location_lat: Mapped[Decimal | None] = mapped_column(Numeric(10, 8))

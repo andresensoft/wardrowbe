@@ -4,7 +4,7 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User
-from app.utils.theme import DEFAULT_THEME, SUPPORTED_THEMES
+from app.utils.theme import DEFAULT_THEME, SUPPORTED_THEMES, THEME_LAYOUTS
 
 
 class TestUserMe:
@@ -303,6 +303,26 @@ class TestUserAppearance:
             assert response.json()["accent_color"] == accent
 
     @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("part", "view"), [(part, view) for part, views in THEME_LAYOUTS.items() for view in views]
+    )
+    async def test_every_view_is_stored(self, client: AsyncClient, auth_headers, part, view):
+        response = await client.patch(
+            "/api/v1/users/me", json={"theme_layout": {part: view}}, headers=auth_headers
+        )
+        assert response.status_code == 200
+        assert response.json()["theme_layout"] == {part: view}
+
+    @pytest.mark.asyncio
+    async def test_null_returns_to_the_views_of_the_theme(self, client: AsyncClient, auth_headers):
+        for layout in ({"home": "plan", "closet": None, "navigation": "pill"}, None):
+            await client.patch(
+                "/api/v1/users/me", json={"theme_layout": layout}, headers=auth_headers
+            )
+            data = (await client.get("/api/v1/users/me", headers=auth_headers)).json()
+            assert data["theme_layout"] == layout
+
+    @pytest.mark.asyncio
     async def test_other_updates_leave_the_appearance_alone(
         self, client: AsyncClient, auth_headers
     ):
@@ -321,6 +341,9 @@ class TestUserAppearance:
             {"color_theme": "neon"},
             {"color_theme": "Sage"},
             {"color_theme": None},
+            {"theme_layout": {"home": "neon"}},
+            {"theme_layout": {"closet": "magazine"}},
+            {"theme_layout": {"sidebar": "tabs"}},
             {"accent_color": "red"},
             {"accent_color": "#fff"},
             {"accent_color": "#12345g"},

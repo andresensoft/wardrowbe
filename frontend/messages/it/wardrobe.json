@@ -214,6 +214,14 @@
     "withColors": "{primary} (con {others})"
   },
   "favorites": "Preferiti",
+  "groups": {
+    "accessories": "Accessori",
+    "bottoms": "Pantaloni e gonne",
+    "onePieces": "Abiti e completi",
+    "outerwear": "Giacche e cappotti",
+    "shoes": "Scarpe",
+    "tops": "Maglie e camicie"
+  },
   "itemCount": "{count, plural, one {# capo nel tuo guardaroba} other {# capi nel tuo guardaroba}}",
   "itemDetail": {
     "actions": {

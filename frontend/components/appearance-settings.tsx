@@ -6,13 +6,59 @@ import { useTranslations } from 'next-intl';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { useAppearance } from '@/lib/hooks/use-appearance';
-import { ACCENT_PRESETS, MODES, SUPPORTED_THEMES, type ColorTheme } from '@/lib/themes';
+import {
+  ACCENT_PRESETS,
+  LAYOUT_OF_THEME,
+  LAYOUT_PARTS,
+  MODES,
+  SUPPORTED_THEMES,
+  THEME_LAYOUTS,
+  type ColorTheme,
+  type Layout,
+} from '@/lib/themes';
 import { cn } from '@/lib/utils';
 
 const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
 
 const SAMPLE_TEXT = 'Aa';
+
+/** A thumbnail of the home page a theme comes with. */
+const HOME_SKETCHES: Record<Layout['home'], React.ReactNode> = {
+  cards: (
+    <>
+      <span className="block h-1.5 w-3/4 rounded-full bg-muted-foreground/40" />
+      <span className="mt-2 block h-4 w-12 rounded-sm bg-primary" />
+    </>
+  ),
+  magazine: <span className="block h-full bg-primary" />,
+  boutique: (
+    <>
+      <span className="block h-0.5 bg-muted-foreground" />
+      <span className="flex justify-around">
+        <span className="h-6 w-4 rounded-b-sm bg-primary" />
+        <span className="h-5 w-4 rounded-b-sm bg-muted-foreground/40" />
+        <span className="h-6 w-4 rounded-b-sm bg-foreground/70" />
+      </span>
+    </>
+  ),
+  stack: (
+    <span className="relative mx-auto block h-full w-6">
+      <span className="absolute inset-0 rotate-12 rounded-[4px] bg-card shadow" />
+      <span className="absolute inset-0 rounded-[4px] bg-primary shadow" />
+    </span>
+  ),
+  plan: (
+    <span className="flex h-full flex-col justify-between">
+      {[0, 1, 2].map((row) => (
+        <span key={row} className="flex items-center gap-1.5">
+          <span className="h-1.5 w-1.5 rounded-sm bg-primary" />
+          <span className="h-1.5 flex-1 rounded-full bg-muted-foreground/40" />
+        </span>
+      ))}
+    </span>
+  ),
+};
 
 function ThemePreview({ theme }: { theme: ColorTheme }) {
   return (
@@ -22,8 +68,7 @@ function ThemePreview({ theme }: { theme: ColorTheme }) {
       aria-hidden="true"
     >
       <span className="block font-heading text-xl font-bold leading-none text-heading">{SAMPLE_TEXT}</span>
-      <span className="mt-2 block h-1.5 w-3/4 rounded-full bg-muted-foreground/40" />
-      <span className="mt-2 block h-4 w-12 rounded-sm bg-primary" />
+      <span className="mt-2 block h-8">{HOME_SKETCHES[LAYOUT_OF_THEME[theme].home]}</span>
     </span>
   );
 }
@@ -63,7 +108,8 @@ function Swatch({
 
 export function AppearanceSettings() {
   const t = useTranslations('settings.appearance');
-  const { theme, accent, change } = useAppearance();
+  const { theme, accent, layout, change } = useAppearance();
+  const hasOwnLayout = Object.keys(layout).length > 0;
   const { theme: mode, setTheme: setMode } = useTheme();
   const isCustom = accent !== null && !ACCENT_PRESETS.some((preset) => preset.hex === accent);
 
@@ -82,7 +128,7 @@ export function AppearanceSettings() {
                 key={id}
                 type="button"
                 aria-pressed={theme === id}
-                onClick={() => change({ color_theme: id })}
+                onClick={() => change({ color_theme: id, ...(hasOwnLayout && { theme_layout: null }) })}
                 className={cn(
                   'overflow-hidden rounded-lg border text-left',
                   FOCUS_RING,
@@ -97,6 +143,35 @@ export function AppearanceSettings() {
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="space-y-2" role="group" aria-labelledby="appearance-layout">
+          <Label id="appearance-layout">{t('layout.title')}</Label>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {LAYOUT_PARTS.map((part) => (
+              <label key={part} className="space-y-1 text-sm">
+                <span className="text-muted-foreground">{t(`layout.parts.${part}`)}</span>
+                <select
+                  value={layout[part] ?? ''}
+                  onChange={(event) => {
+                    const picked = { ...layout, [part]: event.target.value || undefined };
+                    change({ theme_layout: Object.values(picked).some(Boolean) ? picked : null });
+                  }}
+                  className={cn('h-11 w-full rounded-md border border-input bg-background px-3', FOCUS_RING)}
+                >
+                  <option value="">
+                    {t('layout.asTheme', { view: t(`layout.views.${part}.${LAYOUT_OF_THEME[theme][part]}`) })}
+                  </option>
+                  {THEME_LAYOUTS[part].map((view) => (
+                    <option key={view} value={view}>
+                      {t(`layout.views.${part}.${view}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">{t('layout.hint')}</p>
         </div>
 
         <div className="space-y-2" role="group" aria-labelledby="appearance-mode">

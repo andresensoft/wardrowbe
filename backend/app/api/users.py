@@ -1,7 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator
 
 from app.database import DbSession
 from app.models.user import User
@@ -11,7 +11,12 @@ from app.utils.auth import get_current_user
 from app.utils.errors import CodedHTTPException
 from app.utils.locale import SUPPORTED_LOCALES, is_supported_locale
 from app.utils.numbers import is_finite_number
-from app.utils.theme import ACCENT_COLOR_PATTERN, SUPPORTED_THEMES, is_supported_theme
+from app.utils.theme import (
+    ACCENT_COLOR_PATTERN,
+    SUPPORTED_THEMES,
+    is_supported_layout,
+    is_supported_theme,
+)
 from app.utils.timezone import is_valid_timezone
 
 router = APIRouter(prefix="/users/me", tags=["Users"])
@@ -19,6 +24,23 @@ router = APIRouter(prefix="/users/me", tags=["Users"])
 
 class OnboardingCompleteResponse(BaseModel):
     onboarding_completed: bool
+
+
+class ThemeLayout(BaseModel):
+    """The views the user picked over those of the theme; null keeps the theme's."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    home: str | None = None
+    closet: str | None = None
+    navigation: str | None = None
+
+    @field_validator("home", "closet", "navigation")
+    @classmethod
+    def _view_is_supported(cls, value: str | None, info: ValidationInfo) -> str | None:
+        if value is not None and not is_supported_layout(info.field_name or "", value):
+            raise ValueError(f"unknown {info.field_name} view")
+        return value
 
 
 class UserProfileResponse(BaseModel):
@@ -30,6 +52,7 @@ class UserProfileResponse(BaseModel):
     locale: str
     color_theme: str
     accent_color: str | None = None
+    theme_layout: dict[str, str | None] | None = None
     location_lat: float | None = None
     location_lon: float | None = None
     location_name: str | None = None
@@ -51,6 +74,7 @@ class UserProfileUpdate(BaseModel):
     locale: str | None = None
     color_theme: str | None = None
     accent_color: str | None = Field(default=None, pattern=ACCENT_COLOR_PATTERN)
+    theme_layout: ThemeLayout | None = None
     location_lat: Latitude | None = None
     location_lon: Longitude | None = None
     location_name: PlaceName | None = None
@@ -145,6 +169,7 @@ def _user_response(user: User) -> UserProfileResponse:
         locale=user.locale,
         color_theme=user.color_theme,
         accent_color=user.accent_color,
+        theme_layout=user.theme_layout,
         location_lat=float(user.location_lat) if user.location_lat is not None else None,
         location_lon=float(user.location_lon) if user.location_lon is not None else None,
         location_name=user.location_name,

@@ -86,6 +86,38 @@
       "terracotta": "Terracotta"
     },
     "description": "Saved to your account and applied right away",
+    "layout": {
+      "asTheme": "As in the theme ({view})",
+      "hint": "Every theme brings its own layout. You can swap single parts here; picking a theme brings its layout back.",
+      "parts": {
+        "closet": "Wardrobe",
+        "home": "Home page",
+        "navigation": "Navigation on phones"
+      },
+      "title": "Layout",
+      "views": {
+        "closet": {
+          "cards": "Cards",
+          "grid": "Grid",
+          "large": "Large pictures",
+          "list": "List",
+          "rail": "Clothes rail"
+        },
+        "home": {
+          "boutique": "Boutique",
+          "cards": "Cards",
+          "magazine": "Magazine",
+          "plan": "Day plan",
+          "stack": "Card stack"
+        },
+        "navigation": {
+          "pill": "Floating bar",
+          "tabs": "Bar at the bottom",
+          "text": "Text menu at the top",
+          "thumb": "Thumb button"
+        }
+      }
+    },
     "mode": "Mode",
     "modeHint": "The mode is remembered on this device only.",
     "modes": {
@@ -96,9 +128,13 @@
     "theme": "Theme",
     "themes": {
       "bordeaux": "Bordeaux",
+      "boutique": "Boutique",
+      "compact": "Compact",
+      "magazine": "Magazine",
       "midnight": "Midnight blue",
       "original": "Original",
-      "sage": "Sage"
+      "sage": "Sage",
+      "stack": "Card stack"
     },
     "title": "Appearance"
   },

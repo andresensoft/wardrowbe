@@ -86,6 +86,38 @@
       "terracotta": "陶土色"
     },
     "description": "保存到你的账户并立即生效",
+    "layout": {
+      "asTheme": "跟随主题（{view}）",
+      "hint": "每个主题都有自己的布局。你可以在此单独更换某一部分；重新选择主题会恢复其布局。",
+      "parts": {
+        "closet": "衣橱",
+        "home": "首页",
+        "navigation": "手机导航"
+      },
+      "title": "布局",
+      "views": {
+        "closet": {
+          "cards": "卡片",
+          "grid": "网格",
+          "large": "大图",
+          "list": "列表",
+          "rail": "挂衣杆"
+        },
+        "home": {
+          "boutique": "精品店",
+          "cards": "卡片",
+          "magazine": "杂志",
+          "plan": "今日计划",
+          "stack": "卡片堆"
+        },
+        "navigation": {
+          "pill": "悬浮栏",
+          "tabs": "底部栏",
+          "text": "顶部文字菜单",
+          "thumb": "拇指按钮"
+        }
+      }
+    },
     "mode": "模式",
     "modeHint": "模式仅保存在此设备上。",
     "modes": {
@@ -96,9 +128,13 @@
     "theme": "主题",
     "themes": {
       "bordeaux": "波尔多红",
+      "boutique": "精品店",
+      "compact": "紧凑",
+      "magazine": "杂志",
       "midnight": "午夜蓝",
       "original": "原版",
-      "sage": "鼠尾草绿"
+      "sage": "鼠尾草绿",
+      "stack": "卡片堆"
     },
     "title": "外观"
   },

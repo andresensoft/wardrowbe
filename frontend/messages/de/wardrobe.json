@@ -214,6 +214,14 @@
     "withColors": "{primary} (mit {others})"
   },
   "favorites": "Favoriten",
+  "groups": {
+    "accessories": "Accessoires",
+    "bottoms": "Hosen & Röcke",
+    "onePieces": "Kleider & Anzüge",
+    "outerwear": "Jacken & Mäntel",
+    "shoes": "Schuhe",
+    "tops": "Oberteile"
+  },
   "itemCount": "{count, plural, one {# Stück in deinem Kleiderschrank} other {# Stücke in deinem Kleiderschrank}}",
   "itemDetail": {
     "actions": {

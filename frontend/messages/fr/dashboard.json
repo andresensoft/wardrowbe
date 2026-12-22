@@ -12,6 +12,28 @@
   "layout": {
     "loading": "Chargement de votre garde-robe..."
   },
+  "looks": {
+    "another": "Un autre look",
+    "chosen": "Ta tenue du jour",
+    "loadFailed": "Tes tenues n'ont pas pu être chargées",
+    "more": "D'autres looks",
+    "noneTitle": "Pas encore de tenue",
+    "notToday": "Pas aujourd'hui",
+    "question": "Tu mets quoi ?",
+    "rehang": "Changer de tenue",
+    "skipped": "Mise de côté pour aujourd'hui",
+    "swap": "Échanger",
+    "swapFailed": "L'article n'a pas pu être échangé",
+    "swapHint": "Choisis un autre article de ta garde-robe.",
+    "swapTitle": "Échanger {name}",
+    "wear": "Porter",
+    "wearToday": "Porter aujourd'hui",
+    "weatherHigh": "Max.",
+    "weatherLow": "Min.",
+    "weatherNow": "Maintenant",
+    "weatherRain": "Pluie",
+    "worn": "Bonne journée dans cette tenue !"
+  },
   "nextScheduled": {
     "comingUp": "À venir",
     "dayAtTime": "{day} à {time}",

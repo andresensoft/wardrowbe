@@ -12,6 +12,28 @@
   "layout": {
     "loading": "正在載入你的衣櫥..."
   },
+  "looks": {
+    "another": "換一套",
+    "chosen": "今日穿搭",
+    "loadFailed": "無法載入穿搭",
+    "more": "更多穿搭",
+    "noneTitle": "還沒有穿搭",
+    "notToday": "今天不穿",
+    "question": "今天穿什麼？",
+    "rehang": "換一套掛上",
+    "skipped": "今天先不穿",
+    "swap": "替換",
+    "swapFailed": "無法替換該單品",
+    "swapHint": "從衣櫥中選擇替換的單品。",
+    "swapTitle": "替換{name}",
+    "wear": "穿這套",
+    "wearToday": "今天穿",
+    "weatherHigh": "最高",
+    "weatherLow": "最低",
+    "weatherNow": "現在",
+    "weatherRain": "降雨",
+    "worn": "祝你穿得開心！"
+  },
   "nextScheduled": {
     "comingUp": "即將到來",
     "dayAtTime": "{day} {time}",

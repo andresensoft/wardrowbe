@@ -30,6 +30,8 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { HomeHero } from '@/components/home/home-hero';
+import { useLayout } from '@/lib/hooks/use-layout';
 import { useAnalytics } from '@/lib/hooks/use-analytics';
 import { useAnalyticsInsightLines } from '@/lib/hooks/use-insight-text';
 import { useWeather } from '@/lib/hooks/use-weather';
@@ -623,6 +625,23 @@ export default function DashboardPage() {
   const { data: session } = useSession();
   const t = useTranslations('dashboard');
   const scheduledOutfits = useScheduledOutfitsEnabled();
+  const { home } = useLayout();
+
+  if (home !== 'cards') {
+    return (
+      <div className="space-y-10">
+        <HomeHero view={home} />
+        <div className="grid gap-4 md:grid-cols-2">
+          {scheduledOutfits && <NextScheduledCard />}
+          <QuickActionsCard />
+          <WeeklySummaryCard />
+          <InsightsCard />
+          <NotificationStatusCard />
+          <FamilyFeedCard />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

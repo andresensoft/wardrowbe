@@ -98,6 +98,7 @@ export function usePatchOutfit() {
       qc.invalidateQueries({ queryKey: queryKeys.outfit(id) });
       qc.invalidateQueries({ queryKey: queryKeys.outfits.all });
       qc.invalidateQueries({ queryKey: queryKeys.pairings.all });
+      qc.invalidateQueries({ queryKey: queryKeys.pendingOutfits.all });
     },
   });
 }

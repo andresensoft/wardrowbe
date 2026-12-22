@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { Sidebar } from '@/components/sidebar'
@@ -12,6 +12,8 @@ const NAVS = {
   'desktop sidebar': () => <Sidebar />,
   'mobile sidebar': () => <MobileSidebar open onClose={() => {}} />,
   'mobile bottom nav': () => <MobileNav />,
+  'text menu': () => <MobileNav view="text" />,
+  'floating bar': () => <MobileNav view="pill" />,
 }
 
 function mockFeatures(response: Response | Promise<Response>) {
@@ -68,5 +70,22 @@ describe.each(Object.entries(NAVS))('AI entries in the %s', (_, nav) => {
     renderNav(nav)
     expect(hrefs()).toContain('/dashboard/outfits')
     expect(hrefs()).not.toContain('/dashboard/suggest')
+  })
+})
+
+describe('thumb menu', () => {
+  it('unfolds from its button and folds away on Escape or a choice', async () => {
+    mockFeatures(featuresResponse({ ai_ui_enabled: true }))
+    renderNav(() => <MobileNav view="thumb" />)
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'openMenu' }))
+    await waitFor(() => expect(hrefs()).toContain('/dashboard/suggest'))
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'openMenu' }))
+    fireEvent.click(screen.getByRole('link', { name: 'wardrobe' }))
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 })
