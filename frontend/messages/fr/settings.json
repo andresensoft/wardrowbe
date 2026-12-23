@@ -198,7 +198,8 @@
       "original": "Noir et blanc",
       "sage": "Sauge",
       "sand": "Sable",
-      "sunshine": "Jaune soleil"
+      "sunshine": "Jaune soleil",
+      "salon": "Salon"
     },
     "cornerNames": {
       "extra": "Très arrondis",
@@ -213,7 +214,7 @@
       "boutique": "Les tenues et la garde-robe sont suspendues au portant",
       "compact": "Météo, tenue et prochains jours en un coup d'œil",
       "magazine": "Une grande tenue, comme dans un magazine de mode",
-      "mosaic": "Des tuiles qui flottent doucement, le reste dans le profil",
+      "mosaic": "Des tuiles qui bougent et se renouvellent",
       "stack": "Fais glisser les tenues vers la droite ou la gauche",
       "standard": "La disposition habituelle avec des cartes et une barre en bas"
     },
@@ -234,7 +235,8 @@
       "fashion": "Mode",
       "modern": "Moderne",
       "soft": "Douce",
-      "timeless": "Intemporelle"
+      "timeless": "Intemporelle",
+      "salon": "Salon"
     },
     "mode": "Mode",
     "modeHint": "Le mode est mémorisé uniquement sur cet appareil.",
@@ -242,6 +244,12 @@
       "dark": "Sombre",
       "light": "Clair",
       "system": "Automatique"
+    },
+    "motion": "Mouvement des tuiles",
+    "motions": {
+      "shuffle": "Réorganiser",
+      "still": "Désactivé",
+      "stream": "Défiler"
     },
     "sample": {
       "day": "Mardi",
@@ -340,7 +348,8 @@
   "reset": "Réinitialiser",
   "styleProfile": {
     "description": "Ajustez votre préférence pour chaque style dans les recommandations de tenues",
-    "title": "Profil de style"
+    "title": "Profil de style",
+    "saveError": "Le profil de style n'a pas pu être enregistré"
   },
   "subtitle": "Gérez vos préférences et paramètres de compte",
   "temperature": {

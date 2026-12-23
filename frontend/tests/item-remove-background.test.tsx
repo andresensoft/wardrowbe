@@ -71,10 +71,11 @@ function renderDialog(client: QueryClient, overrides: Partial<Item> = {}) {
     </Wrapper>
   )
   const view = render(dialog(overrides))
+  fireEvent.click(screen.getByTitle(itemDetail.actions.editItem))
   return { rerender: (next: Partial<Item>) => view.rerender(dialog(next)) }
 }
 
-const removeButton = () => screen.getByTitle(itemDetail.titles.removeBackground)
+const removeButton = () => screen.getByRole('button', { name: itemDetail.titles.removeBackground })
 
 function invalidatedKeys(spy: MockInstance<QueryClient['invalidateQueries']>) {
   return spy.mock.calls.map(([filters]) => filters?.queryKey)

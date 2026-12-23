@@ -198,7 +198,8 @@
       "original": "흑백",
       "sage": "세이지",
       "sand": "샌드",
-      "sunshine": "선샤인 옐로"
+      "sunshine": "선샤인 옐로",
+      "salon": "살롱"
     },
     "cornerNames": {
       "extra": "아주 둥근",
@@ -213,7 +214,7 @@
       "boutique": "룩과 옷장이 행거에 걸려 있어요",
       "compact": "날씨, 룩, 다음 며칠을 한눈에 보여줘요",
       "magazine": "패션 잡지처럼 룩을 크게 보여줘요",
-      "mosaic": "부드럽게 떠다니는 타일, 나머지는 프로필에서",
+      "mosaic": "움직이며 계속 새로워지는 타일",
       "stack": "룩을 오른쪽이나 왼쪽으로 밀어요",
       "standard": "카드와 하단 바가 있는 익숙한 레이아웃이에요"
     },
@@ -234,7 +235,8 @@
       "fashion": "패션",
       "modern": "모던",
       "soft": "부드러운",
-      "timeless": "타임리스"
+      "timeless": "타임리스",
+      "salon": "살롱"
     },
     "mode": "모드",
     "modeHint": "모드는 이 기기에만 저장돼요.",
@@ -242,6 +244,12 @@
       "dark": "다크",
       "light": "라이트",
       "system": "자동"
+    },
+    "motion": "타일 움직임",
+    "motions": {
+      "shuffle": "재배치",
+      "still": "끄기",
+      "stream": "흐르기"
     },
     "sample": {
       "day": "화요일",
@@ -340,7 +348,8 @@
   "reset": "초기화",
   "styleProfile": {
     "description": "코디 추천에서 각 스타일을 얼마나 선호하는지 조정하세요",
-    "title": "스타일 프로필"
+    "title": "스타일 프로필",
+    "saveError": "스타일 프로필을 저장하지 못했어요"
   },
   "subtitle": "취향과 계정 설정을 관리하세요",
   "temperature": {

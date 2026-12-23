@@ -249,7 +249,9 @@
       "wearLogged": "Tragen erfasst",
       "wearLogError": "Tragen konnte nicht erfasst werden",
       "washed": "Stück als gewaschen markiert",
-      "logEarlierWear": "Tragen an einem früheren Datum erfassen"
+      "logEarlierWear": "Tragen an einem früheren Datum erfassen",
+      "imageCropped": "Bild zugeschnitten",
+      "imageCropError": "Bild konnte nicht zugeschnitten werden"
     },
     "brand": "Marke",
     "name": "Name",
@@ -304,7 +306,9 @@
       "splitPhoto": "Foto aufteilen",
       "suggestOutfit": "Outfit mit diesem Teil erstellen",
       "toggleFavorite": "Favorit umschalten",
-      "undoBackgroundRemoval": "Hintergrundentfernung rückgängig machen"
+      "undoBackgroundRemoval": "Original wiederherstellen",
+      "crop": "Zuschneiden",
+      "photoTools": "Bild bearbeiten"
     },
     "type": "Typ",
     "unrecognizedType": "Die KI hat „{value}“ erkannt, das ist kein unterstützter Typ. Wähle unten den passendsten Typ; „{value}“ kannst du als Untertyp behalten.",
@@ -345,7 +349,12 @@
       "wearsSinceWash": "Getragen seit Wäsche: {current}/{max}",
       "wornCount": "{count, plural, one {# Mal getragen} other {# Mal getragen}}"
     },
-    "washInterval": "Waschintervall"
+    "washInterval": "Waschintervall",
+    "crop": {
+      "hint": "Zieh an den Ecken, bis der Ausschnitt passt.",
+      "permanent": "Was du abschneidest, wird endgültig entfernt.",
+      "undoable": "Das ganze Foto holst du mit „Original wiederherstellen“ zurück."
+    }
   },
   "lightbox": {
     "openInWardrobe": "Im Kleiderschrank öffnen"
@@ -363,7 +372,8 @@
     "nameZA": "Name Z–A",
     "newestFirst": "Neueste zuerst",
     "oldestFirst": "Älteste zuerst",
-    "recentlyWorn": "Kürzlich getragen"
+    "recentlyWorn": "Kürzlich getragen",
+    "label": "Sortieren"
   },
   "splitPhoto": {
     "addBox": "Rahmen hinzufügen",

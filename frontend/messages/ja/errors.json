@@ -158,5 +158,6 @@
   "AI_DISABLED": "AIはオフになっています。",
   "AI_TOO_MANY_IMAGES": "1回のリクエストで送れる画像は{max}枚までです。",
   "PLUGIN_KEY_EXISTS": "このプラグインにはすでにキーがあります。",
-  "PLUGIN_SWITCHED_OFF": "先にプラグインをオンにしてください。"
+  "PLUGIN_SWITCHED_OFF": "先にプラグインをオンにしてください。",
+  "IMAGE_CROP_FAILED": "写真を切り抜けませんでした。もう一度お試しください。"
 }

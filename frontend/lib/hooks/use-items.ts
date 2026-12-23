@@ -25,6 +25,7 @@ import {
   TaggingProgress,
 } from '@/lib/types';
 import { applyItemEdits, type ItemEdits } from '@/lib/tag-edits';
+import type { Box } from '@/lib/split-boxes';
 import { chunkArray } from '@/lib/utils';
 import { enqueueFiles } from '@/lib/upload-queue';
 import { startDrain } from '@/lib/upload-manager';
@@ -579,6 +580,21 @@ export function useRotateImage() {
     }) => {
       applySessionToken(session);
       return api.post<Item>(`/items/${id}/rotate?direction=${direction}`);
+    },
+    onSuccess: (_, variables) => {
+      invalidatePrimaryImageQueries(queryClient, variables.id);
+    },
+  });
+}
+
+export function useCropImage() {
+  const queryClient = useQueryClient();
+  const { data: session } = useSession();
+
+  return useMutation({
+    mutationFn: async ({ id, box }: { id: string; box: Box }) => {
+      applySessionToken(session);
+      return api.post<Item>(`/items/${id}/crop`, box);
     },
     onSuccess: (_, variables) => {
       invalidatePrimaryImageQueries(queryClient, variables.id);

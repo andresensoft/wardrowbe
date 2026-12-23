@@ -198,7 +198,8 @@
       "original": "Black and white",
       "sage": "Sage",
       "sand": "Sand",
-      "sunshine": "Sunshine yellow"
+      "sunshine": "Sunshine yellow",
+      "salon": "Salon"
     },
     "cornerNames": {
       "extra": "Very round",
@@ -213,7 +214,7 @@
       "boutique": "Looks and wardrobe hang on the clothes rail",
       "compact": "Weather, look and the next days at a glance",
       "magazine": "One big look, as in a fashion magazine",
-      "mosaic": "Gently floating tiles, with a profile page for everything else",
+      "mosaic": "Tiles that move and keep showing something new",
       "stack": "Swipe looks to the right or left",
       "standard": "The familiar layout with cards and a bar at the bottom"
     },
@@ -234,7 +235,8 @@
       "fashion": "Fashion",
       "modern": "Modern",
       "soft": "Soft",
-      "timeless": "Timeless"
+      "timeless": "Timeless",
+      "salon": "Salon"
     },
     "mode": "Mode",
     "modeHint": "The mode is remembered on this device only.",
@@ -242,6 +244,12 @@
       "dark": "Dark",
       "light": "Light",
       "system": "Automatic"
+    },
+    "motion": "Movement of the tiles",
+    "motions": {
+      "shuffle": "Rearrange",
+      "still": "Off",
+      "stream": "Flow"
     },
     "sample": {
       "day": "Tuesday",
@@ -340,7 +348,8 @@
   "reset": "Reset",
   "styleProfile": {
     "description": "Adjust how much you prefer each style in outfit recommendations",
-    "title": "Style Profile"
+    "title": "Style Profile",
+    "saveError": "The style profile could not be saved"
   },
   "subtitle": "Manage your preferences and account settings",
   "temperature": {

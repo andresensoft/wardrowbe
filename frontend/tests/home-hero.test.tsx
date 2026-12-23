@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HomeHero, type HeroView } from '@/components/home/home-hero';
@@ -188,21 +188,21 @@ describe('mosaic home', () => {
     });
   });
 
-  const openToday = async () => {
-    fireEvent.click(await screen.findByRole('button', { name: /^today/ }));
+  const newLook = () => screen.findByRole('button', { name: 'newLook: Look a' });
+  const openNew = async () => {
+    fireEvent.click(await newLook());
     return screen.findByRole('dialog', { name: 'Look a' });
   };
 
-  it('shows every piece of the look of today on its tile', async () => {
+  it('shows every piece of a new look on its tile', async () => {
     pending = [look('a', { items: ['coat', 'sweater', 'jeans', 'belt', 'boots'].map((type, i) => piece(`a${i}`, type)) })];
     renderHero('mosaic');
-    const tile = await screen.findByRole('button', { name: /^today/ });
-    expect(tile.querySelectorAll('img')).toHaveLength(5);
+    expect((await newLook()).querySelectorAll('img')).toHaveLength(5);
   });
 
-  it('opens the look of today and accepts it', async () => {
+  it('opens a new look and accepts it', async () => {
     renderHero('mosaic');
-    const page = await openToday();
+    const page = await openNew();
     for (const name of ['a1 coat', 'a2 jeans', 'a3 boots']) expect(within(page).getByAltText(name)).toBeInTheDocument();
 
     fireEvent.click(within(page).getByRole('button', { name: 'wearToday' }));
@@ -213,23 +213,36 @@ describe('mosaic home', () => {
 
   it('shows another look on the open page', async () => {
     renderHero('mosaic');
-    fireEvent.click(within(await openToday()).getByRole('button', { name: 'another' }));
+    fireEvent.click(within(await openNew()).getByRole('button', { name: 'another' }));
     expect(await screen.findByRole('dialog', { name: 'Look b' })).toBeInTheDocument();
   });
 
   it('gives the focus back to the tile', async () => {
     renderHero('mosaic');
-    const page = await openToday();
+    const page = await openNew();
     fireEvent.click(within(page).getByRole('button', { name: 'close' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    await waitFor(() => expect(screen.getByRole('button', { name: /^today/ })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'newLook: Look a' })).toHaveFocus());
   });
 
-  it('opens one of the other looks from the ideas', async () => {
-    renderHero('mosaic');
-    fireEvent.click(await screen.findByRole('button', { name: /^ideas/ }));
-    fireEvent.click(within(await screen.findByRole('dialog', { name: 'ideas' })).getByRole('button', { name: /Look b/ }));
-    expect(await screen.findByRole('dialog', { name: 'Look b' })).toBeInTheDocument();
+  it('moves on to other tiles after a while, but not under an open page', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderHero('mosaic');
+      const page = await openNew();
+      act(() => void vi.advanceTimersByTime(20_000));
+      expect(screen.queryByRole('link', { name: 'createOutfit', hidden: true })).not.toBeInTheDocument();
+
+      fireEvent.click(within(page).getByRole('button', { name: 'close' }));
+      // The tile has the focus back, which a mouse would not show.
+      (document.activeElement as HTMLElement).blur();
+      act(() => void vi.advanceTimersByTime(7_000));
+      act(() => void vi.advanceTimersByTime(2_000));
+      expect(screen.getByRole('link', { name: 'createOutfit' })).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'addItem' })).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows the figures of the weather', async () => {
@@ -238,18 +251,26 @@ describe('mosaic home', () => {
     expect(within(await screen.findByRole('dialog')).getByText('weatherLow')).toBeInTheDocument();
   });
 
-  it('leads to the favorites and the saved outfits', async () => {
+  it('leads to a favorite piece, a saved outfit and the shortcuts', async () => {
     answers.saved = [look('s')];
     renderHero('mosaic');
-    expect(await screen.findByRole('link', { name: /favorites/ })).toHaveAttribute('href', '/dashboard/wardrobe?favorite=true');
-    expect(await screen.findByRole('link', { name: /saved/ })).toHaveAttribute('href', '/dashboard/outfits?filter=my-looks');
+    expect(await screen.findByRole('link', { name: /f1 sweater/ })).toHaveAttribute('href', '/dashboard/wardrobe?item=f1');
+    expect(screen.getByRole('link', { name: 'addItem' })).toHaveAttribute('href', '/dashboard/wardrobe?add=true');
+
+    fireEvent.click(await screen.findByRole('button', { name: 'favoriteLook: Look s' }));
+    const page = await screen.findByRole('dialog', { name: 'Look s' });
+    expect(within(page).getByRole('link', { name: 'saved' })).toHaveAttribute('href', '/dashboard/outfits?filter=my-looks');
   });
 
-  it('offers a new suggestion when no look is waiting', async () => {
+  it('fills the board with shortcuts while the wardrobe is empty', async () => {
     pending = [];
+    answers.favorites = [];
+    answers.recent = [];
     renderHero('mosaic');
-    const link = await screen.findByRole('link', { name: 'weather.getOutfitSuggestion' });
-    expect(link).toHaveAttribute('href', '/dashboard/suggest');
+    expect(await screen.findByRole('link', { name: 'createOutfit' })).toHaveAttribute('href', '/dashboard/suggest');
+    expect(screen.getByRole('link', { name: 'addItem' })).toBeInTheDocument();
+    answers.favorites = [favorite];
+    answers.recent = [favorite, piece('n1', 'coat')];
   });
 
   it('marks the look already chosen for today', async () => {

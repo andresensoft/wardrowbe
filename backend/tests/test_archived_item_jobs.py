@@ -157,15 +157,21 @@ class TestDirectRequestsRefuseArchivedItems:
         assert (await _get_item(db_session, item_id)).status == ItemStatus.archived
 
     @pytest.mark.asyncio
-    async def test_rotate_is_refused_and_the_photo_kept(
-        self, client: AsyncClient, test_user, auth_headers, db_session: AsyncSession
+    @pytest.mark.parametrize(
+        ("endpoint", "body"),
+        [("rotate", None), ("crop", {"left": 0, "top": 0, "width": 0.5, "height": 0.5})],
+    )
+    async def test_rewriting_the_photo_is_refused_and_the_photo_kept(
+        self, client: AsyncClient, test_user, auth_headers, db_session: AsyncSession, endpoint, body
     ):
         item = await _archived(db_session, test_user)
         item_id = item.id
         photo = ImageService().get_image_path(item.image_path)
         before = photo.read_bytes()
 
-        response = await client.post(f"/api/v1/items/{item_id}/rotate", headers=auth_headers)
+        response = await client.post(
+            f"/api/v1/items/{item_id}/{endpoint}", json=body, headers=auth_headers
+        )
 
         assert response.status_code == 409
         assert response.json()["error_code"] == "ITEM_ARCHIVED"

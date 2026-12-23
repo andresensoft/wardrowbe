@@ -20,16 +20,19 @@ export type Corners = (typeof THEME_CORNERS_CHOICES)[number];
 export type LayoutPart = keyof typeof THEME_LAYOUTS;
 export type Layout = { [Part in LayoutPart]: (typeof THEME_LAYOUTS)[Part][number] };
 
+/** Areas of the app, each with a view of its own. */
+export type AreaPart = Exclude<LayoutPart, 'motion'>;
+
 export const LAYOUT_PARTS = Object.keys(THEME_LAYOUTS) as LayoutPart[];
 
 /** The views each design comes with. A user can swap any of them. */
 export const LAYOUT_OF_DESIGN: Record<Design, Layout> = {
-  standard: { home: 'cards', closet: 'cards', navigation: 'tabs', outfits: 'cards' },
-  magazine: { home: 'magazine', closet: 'large', navigation: 'text', outfits: 'cards' },
-  boutique: { home: 'boutique', closet: 'rail', navigation: 'pill', outfits: 'cards' },
-  stack: { home: 'stack', closet: 'grid', navigation: 'thumb', outfits: 'cards' },
-  compact: { home: 'plan', closet: 'list', navigation: 'tabs', outfits: 'cards' },
-  mosaic: { home: 'mosaic', closet: 'gallery', navigation: 'profile', outfits: 'gallery' },
+  standard: { home: 'cards', closet: 'cards', navigation: 'tabs', outfits: 'cards', motion: 'shuffle' },
+  magazine: { home: 'magazine', closet: 'large', navigation: 'text', outfits: 'cards', motion: 'shuffle' },
+  boutique: { home: 'boutique', closet: 'rail', navigation: 'pill', outfits: 'cards', motion: 'shuffle' },
+  stack: { home: 'stack', closet: 'grid', navigation: 'thumb', outfits: 'cards', motion: 'shuffle' },
+  compact: { home: 'plan', closet: 'list', navigation: 'tabs', outfits: 'cards', motion: 'shuffle' },
+  mosaic: { home: 'mosaic', closet: 'gallery', navigation: 'profile', outfits: 'gallery', motion: 'shuffle' },
 };
 
 export interface Style {
@@ -45,7 +48,7 @@ export const STYLE_OF_DESIGN: Record<Design, Style> = {
   boutique: { color: 'sand', font: 'elegant', corners: 'slight' },
   stack: { color: 'sunshine', font: 'soft', corners: 'extra' },
   compact: { color: 'cobalt', font: 'clear', corners: 'round' },
-  mosaic: { color: 'bordeaux', font: 'timeless', corners: 'round' },
+  mosaic: { color: 'salon', font: 'salon', corners: 'square' },
 };
 
 export const MODES = ['light', 'dark', 'system'] as const;
@@ -166,6 +169,7 @@ const SURFACES_OF_THEME: Partial<Record<ColorTheme, typeof SURFACES>> = {
   cherry: { light: [30, 19, 93], dark: [315, 6, 13] },
   sand: { light: [31, 40, 89], dark: [21, 18, 16] },
   sunshine: { light: [42, 100, 67], dark: [264, 34, 26] },
+  salon: { light: [36, 50, 83], dark: [25, 34, 23] },
 };
 
 const WHITE: Hsl = [0, 0, 100];
@@ -207,8 +211,15 @@ function accentVariables(hex: string, mode: 'light' | 'dark', theme: ColorTheme)
 }
 
 /** What <html> carries for an appearance: themes.css does the rest. */
-export function appearanceAttributes({ color, font, corners, accent }: Style & Pick<Appearance, 'accent'>): {
+export function appearanceAttributes({
+  design,
+  color,
+  font,
+  corners,
+  accent,
+}: Style & Pick<Appearance, 'design' | 'accent'>): {
   attributes: {
+    'data-design': Design;
     'data-color-theme': ColorTheme;
     'data-font': FontStyle;
     'data-corners': Corners;
@@ -216,7 +227,7 @@ export function appearanceAttributes({ color, font, corners, accent }: Style & P
   };
   style: Record<string, string>;
 } {
-  const attributes = { 'data-color-theme': color, 'data-font': font, 'data-corners': corners };
+  const attributes = { 'data-design': design, 'data-color-theme': color, 'data-font': font, 'data-corners': corners };
   if (!accent) return { attributes, style: {} };
   return {
     attributes: { ...attributes, 'data-accent': accent },

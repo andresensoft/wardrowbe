@@ -249,7 +249,9 @@
       "wearLogged": "已記錄穿著",
       "wearLogError": "記錄穿著失敗",
       "washed": "單品已標記為已洗",
-      "logEarlierWear": "記錄更早日期的穿著"
+      "logEarlierWear": "記錄更早日期的穿著",
+      "imageCropped": "圖片已裁切",
+      "imageCropError": "無法裁切圖片"
     },
     "brand": "品牌",
     "name": "名稱",
@@ -304,7 +306,9 @@
       "splitPhoto": "拆分照片",
       "suggestOutfit": "用這件衣物建立穿搭",
       "toggleFavorite": "切換收藏",
-      "undoBackgroundRemoval": "復原背景移除"
+      "undoBackgroundRemoval": "還原原圖",
+      "crop": "裁切",
+      "photoTools": "編輯照片"
     },
     "type": "類型",
     "unrecognizedType": "AI 辨識為「{value}」，但這不是支援的類型。請在下方選擇最接近的類型；可以將「{value}」保留為子類型。",
@@ -345,7 +349,12 @@
       "wearsSinceWash": "洗滌後穿著次數：{current}/{max}",
       "wornCount": "{count, plural, one {已穿著 # 次} other {已穿著 # 次}}"
     },
-    "washInterval": "洗滌間隔"
+    "washInterval": "洗滌間隔",
+    "crop": {
+      "hint": "拖曳四角調整裁切範圍。",
+      "permanent": "裁掉的部分將被永久移除。",
+      "undoable": "「還原原圖」可找回完整照片。"
+    }
   },
   "lightbox": {
     "openInWardrobe": "在衣櫥中開啟"
@@ -363,7 +372,8 @@
     "nameZA": "名稱 Z–A",
     "newestFirst": "最新優先",
     "oldestFirst": "最舊優先",
-    "recentlyWorn": "最近穿過"
+    "recentlyWorn": "最近穿過",
+    "label": "排序"
   },
   "splitPhoto": {
     "addBox": "新增框",

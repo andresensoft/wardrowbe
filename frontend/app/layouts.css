@@ -77,106 +77,172 @@
 }
 
 /*
- * The mosaic layout. Whole columns float, and every tile a little within its column, each at a pace of
- * its own. The gaps are wide enough for two neighbours that move towards each other.
+ * The mosaic layout: a board of 2 by 4 fields of one size, or 4 by 2 on a wide screen. A tile covers one or
+ * two of them (see lib/mosaic.ts), and says with --x, --y, --w and --h which ones.
  */
 .mosaic {
-  --float: 6px;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-  padding-block: calc(var(--float) * 1.5);
-}
-
-.mosaic-column {
-  --reach: 1;
+  --gap: 0.5625rem;
+  --columns: 2;
+  --rows: 4;
   position: relative;
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-  gap: calc(var(--float) * 0.5 + 0.4rem);
+  /* The rest of a phone screen below the title and above the bar. */
+  height: max(35rem, calc(100svh - 13rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  touch-action: manipulation;
 }
 
-.mosaic-rest {
-  display: flex;
-  min-width: 0;
-  flex: 2.05;
-  flex-direction: column;
-  gap: calc(var(--float) * 1.6 + 0.4rem);
-}
-
-.mosaic-wide {
-  --reach: 0.3;
+.mosaic-fields {
+  position: relative;
+  height: 100%;
 }
 
 .mosaic-tile {
-  --reach: 0.25;
+  --column: calc((100% - (var(--columns) - 1) * var(--gap)) / var(--columns));
+  --row: calc((100% - (var(--rows) - 1) * var(--gap)) / var(--rows));
+  position: absolute;
+  left: calc(var(--x) * (var(--column) + var(--gap)));
+  top: calc(var(--y) * (var(--row) + var(--gap)));
+  width: calc(var(--w) * var(--column) + (var(--w) - 1) * var(--gap));
+  height: calc(var(--h) * var(--row) + (var(--h) - 1) * var(--gap));
+  overflow: hidden;
+  border-radius: calc(var(--radius) + 2px);
+  background: hsl(var(--card));
 }
 
-.mosaic-label {
-  z-index: 1;
-  margin-top: -1.4rem;
+.mosaic-face-arriving,
+.mosaic-face-leaving {
+  position: absolute;
+  inset: 0;
 }
 
-/* Dark in both modes, for white text. */
-.mosaic-caption {
-  background: #2b2021;
+.mosaic-face {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  text-align: start;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+/* The fine line of an engraved card, just inside the edge. */
+.mosaic-face::after {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid currentColor;
+  border-radius: max(0px, calc(var(--radius) - 3px));
+  content: '';
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.mosaic-photos {
+  margin: 5px 5px 0;
+  background: hsl(var(--border));
+}
+
+/* A shop window with a round top. */
+.mosaic-arch {
+  border-radius: 999px 999px 2px 2px;
+  box-shadow: 0 0 0 3px hsl(var(--card)), 0 0 0 4px hsl(var(--border));
+}
+
+/* Wallpaper of a boutique. */
+.mosaic-stripes {
+  background-image: repeating-linear-gradient(90deg, transparent 0 13px, hsl(var(--card) / 0.32) 13px 26px);
 }
 
 .mosaic-sky {
-  background: linear-gradient(170deg, #8b8580, #59616a 55%, #39424c);
+  background: linear-gradient(165deg, #947668, #624841);
 }
 
-@media (min-width: 640px) {
+@media (min-width: 1024px) {
   .mosaic {
-    --float: 9px;
-    gap: 1rem;
+    --gap: 0.875rem;
+    --columns: 4;
+    --rows: 2;
+    height: clamp(28rem, calc(100svh - 15rem), 46rem);
   }
+}
+
+.mosaic[data-motion='stream'] {
+  overflow: hidden;
+}
+
+/* As high as one board, so that a board in it is as high as the window it runs through. */
+.mosaic-strip,
+.mosaic-strip > [aria-hidden] {
+  height: 100%;
+}
+
+.mosaic-strip .mosaic-fields {
+  margin-bottom: var(--gap);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .mosaic :is(.mosaic-column, .mosaic-wide, .mosaic-tile) {
-    animation: mosaic-float var(--pace, 4.6s) ease-in-out var(--start, -1s) infinite alternate;
+  .mosaic[data-motion='shuffle'] .mosaic-tile {
+    --glide: 1.8s cubic-bezier(0.65, 0, 0.2, 1);
+    animation: mosaic-float 5.5s ease-in-out infinite alternate;
+    transition:
+      left var(--glide),
+      top var(--glide),
+      width var(--glide),
+      height var(--glide);
   }
 
-  /* Holds still under a finger, and behind an open page. */
-  .mosaic:active *,
-  .mosaic-paused * {
-    animation-play-state: paused !important;
+  .mosaic[data-motion='shuffle'] .mosaic-tile:nth-child(even) {
+    animation-direction: alternate-reverse;
   }
-}
 
-.mosaic-rest .mosaic-column:first-child {
-  --pace: 5.4s;
-  --start: -4.1s;
-}
+  .mosaic-face-arriving {
+    animation: mosaic-arrive 0.9s both;
+  }
 
-.mosaic-rest .mosaic-column:last-child {
-  --pace: 4s;
-  --start: -2.6s;
-}
+  /* Five boards long, see SCENE_COUNT. */
+  .mosaic-strip {
+    animation: mosaic-stream 110s linear infinite;
+  }
 
-.mosaic-wide {
-  --pace: 5s;
-  --start: -3s;
-}
-
-.mosaic-tile:nth-child(odd) {
-  --pace: 3.4s;
-  --start: -0.6s;
-}
-
-.mosaic-tile:nth-child(even) {
-  --pace: 3.9s;
-  --start: -2.2s;
+  /* Holds still under a finger, for the keyboard, and behind an open page. */
+  .mosaic:active .mosaic-tile,
+  .mosaic:active .mosaic-strip,
+  .mosaic:has(:focus-visible) .mosaic-strip,
+  .mosaic-paused .mosaic-tile,
+  .mosaic-paused .mosaic-strip {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes mosaic-float {
   from {
-    transform: translate3d(0, calc(var(--float) * var(--reach) * -1), 0);
+    transform: translate3d(0, -2px, 0);
   }
   to {
-    transform: translate3d(0, calc(var(--float) * var(--reach)), 0);
+    transform: translate3d(0, 2px, 0);
   }
+}
+
+@keyframes mosaic-arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes mosaic-stream {
+  to {
+    transform: translate3d(0, calc(-5 * (100% + var(--gap))), 0);
+  }
+}
+
+/* The rest of the app in the same hand: a fine line inside every card, and titles as on a magazine cover. */
+[data-design='mosaic'] .rounded-lg.border.bg-card {
+  outline: 1px solid hsl(var(--foreground) / 0.12);
+  outline-offset: -6px;
+}
+
+[data-design='mosaic'] main h1 {
+  font-size: clamp(1.9rem, 10vw, 2.5rem);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
 }

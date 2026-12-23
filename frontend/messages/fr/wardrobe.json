@@ -249,7 +249,9 @@
       "wearLogged": "Port enregistré",
       "wearLogError": "Échec de l'enregistrement du port",
       "washed": "Article marqué comme lavé",
-      "logEarlierWear": "Enregistrer un port à une date antérieure"
+      "logEarlierWear": "Enregistrer un port à une date antérieure",
+      "imageCropped": "Image recadrée",
+      "imageCropError": "Impossible de recadrer l'image"
     },
     "brand": "Marque",
     "name": "Nom",
@@ -304,7 +306,9 @@
       "splitPhoto": "Diviser la photo",
       "suggestOutfit": "Créer une tenue avec cet article",
       "toggleFavorite": "Basculer le favori",
-      "undoBackgroundRemoval": "Annuler la suppression de l'arrière-plan"
+      "undoBackgroundRemoval": "Restaurer l'original",
+      "crop": "Recadrer",
+      "photoTools": "Modifier la photo"
     },
     "type": "Type",
     "unrecognizedType": "L’IA a détecté « {value} », qui n’est pas un type pris en charge. Choisissez le type le plus proche ci-dessous ; vous pouvez garder « {value} » comme sous-type.",
@@ -345,7 +349,12 @@
       "wearsSinceWash": "Ports depuis le lavage : {current}/{max}",
       "wornCount": "{count, plural, one {Porté # fois} other {Porté # fois}}"
     },
-    "washInterval": "Intervalle de lavage"
+    "washInterval": "Intervalle de lavage",
+    "crop": {
+      "hint": "Faites glisser les coins pour ajuster le cadre.",
+      "permanent": "Ce que vous coupez est supprimé définitivement.",
+      "undoable": "« Restaurer l’original » ramène la photo entière."
+    }
   },
   "lightbox": {
     "openInWardrobe": "Ouvrir dans la garde-robe"
@@ -363,7 +372,8 @@
     "nameZA": "Nom Z–A",
     "newestFirst": "Plus récents d'abord",
     "oldestFirst": "Plus anciens d'abord",
-    "recentlyWorn": "Récemment portés"
+    "recentlyWorn": "Récemment portés",
+    "label": "Trier"
   },
   "splitPhoto": {
     "addBox": "Ajouter un cadre",

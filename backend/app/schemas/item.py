@@ -463,6 +463,26 @@ class ReorderImagesRequest(BaseModel):
     image_ids: list[UUID]
 
 
+# Smallest side of a box, as a share of the photo.
+MIN_BOX_SIDE = 0.02
+
+
+class PhotoBox(BaseModel):
+    """A box as fractions (0-1) of the photo's width and height."""
+
+    left: float = Field(ge=0, lt=1)
+    top: float = Field(ge=0, lt=1)
+    width: float = Field(ge=MIN_BOX_SIDE, le=1)
+    height: float = Field(ge=MIN_BOX_SIDE, le=1)
+
+    @model_validator(mode="after")
+    def _inside_the_photo(self) -> "PhotoBox":
+        # A hair over 1 is rounding from a drag handle at the photo's edge, not a real overflow.
+        if self.left + self.width > 1.001 or self.top + self.height > 1.001:
+            raise ValueError("The box extends outside the photo")
+        return self
+
+
 class RemoveBackgroundRequest(BaseModel):
     bg_color: str = Field(
         default="#FFFFFF",

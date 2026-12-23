@@ -1,3 +1,4 @@
+import { isArched } from '@/lib/mosaic';
 import { cn } from '@/lib/utils';
 import type { Layout } from '@/lib/themes';
 
@@ -201,39 +202,33 @@ const HOME_SKETCHES: Record<Layout['home'], Sketch> = {
   mosaic: ({ text }) => (
     <span className="block p-4 pt-8">
       <Title className="font-normal">{text.day}</Title>
-      <span className="mt-5 flex gap-2">
-        <span className="flex flex-1 flex-col gap-2">
-          <span className="mosaic-sky flex h-44 flex-col rounded-lg p-4 font-heading text-4xl text-white">6°</span>
-          <Tile garments={['cardigan']} className="h-40" />
-          <span className="z-[1] -mr-8 -mt-8 flex h-16 items-center rounded-lg border-2 border-background bg-accent px-3">
-            <Bar className="w-20" />
-          </span>
-          <Tile garments={['jeans']} className="h-56" />
+      <span className="mt-5 grid auto-rows-[118px] grid-cols-2 gap-2.5">
+        <Tile garments={['sweater', 'skirt', 'boots', 'cardigan']} className="row-span-2" />
+        <span className="mosaic-sky rounded-lg p-4 font-heading text-4xl text-white">6°</span>
+        <ArchTile garment="coat" />
+        <span className="flex items-end rounded-lg bg-primary p-4">
+          <span className="h-3 w-20 rounded-full bg-primary-foreground" />
         </span>
-        <span className="mt-3 flex flex-1 flex-col gap-2">
-          <Tile garments={['sweater', 'skirt', 'boots']} className="h-80" caption />
-          <Tile garments={['coat']} className="h-56" caption />
-        </span>
-        <span className="-mt-2 flex flex-1 flex-col gap-2">
-          <Tile garments={['coat']} className="h-56" caption />
-          <Tile garments={['cardigan', 'jeans']} className="h-52" />
-          <Tile garments={['boots']} className="h-28" />
-        </span>
+        <Tile garments={['coat', 'jeans', 'cardigan', 'boots']} className="row-span-2" />
+        <ArchTile garment="skirt" />
       </span>
     </span>
   ),
 };
 
-const Tile = ({ garments, className, caption }: { garments: GarmentName[]; className?: string; caption?: boolean }) => (
-  <span className={cn('relative flex flex-col gap-2 overflow-hidden rounded-lg bg-muted p-2', className)}>
+const Tile = ({ garments, className }: { garments: GarmentName[]; className?: string }) => (
+  <span className={cn('grid grid-cols-2 gap-2 overflow-hidden rounded-lg bg-card p-3 pb-9', className)}>
     {garments.map((name) => (
-      <Garment key={name} name={name} className="h-0 min-h-0 flex-1" />
+      <Garment key={name} name={name} className="min-h-0" />
     ))}
-    {caption && (
-      <span className="mosaic-caption -mx-2 -mb-2 flex h-14 shrink-0 items-center px-3">
-        <span className="h-3 w-16 rounded-full bg-white" />
-      </span>
-    )}
+  </span>
+);
+
+const ArchTile = ({ garment }: { garment: GarmentName }) => (
+  <span className="flex justify-center rounded-lg bg-card pt-3">
+    <span className="h-20 w-20 rounded-t-full bg-muted p-3">
+      <Garment name={garment} />
+    </span>
   </span>
 );
 
@@ -283,15 +278,15 @@ const CLOSET_SKETCHES: Record<Layout['closet'], () => React.ReactElement> = {
     </span>
   ),
   gallery: () => (
-    <span className="grid grid-cols-3 gap-2.5 px-4">
-      {[...CLOSET, ...CLOSET.slice(0, 3).reverse()].map((name, index) => (
-        <span key={index} className="block overflow-hidden rounded-lg bg-card">
-          <span className="block h-32 bg-muted p-2">
+    <span className="grid grid-cols-2 gap-3 px-4">
+      {CLOSET.map((name, index) => (
+        <span key={name} className="block overflow-hidden rounded-lg bg-card p-2">
+          <span className={cn('block h-36 bg-muted p-4', isArched(index) && 'rounded-t-full')}>
             <Garment name={name} />
           </span>
-          <span className="flex items-center justify-between p-2.5">
-            <Bar className="w-12" />
-            <span className={cn('h-3.5 w-3.5 rounded-full border-2 border-primary', index % 4 === 0 && 'bg-primary')} />
+          <span className="flex items-center justify-between px-1 pt-2.5">
+            <Bar className="w-16" />
+            <span className={cn('h-3.5 w-3.5 rounded-full border-2 border-primary', index === 0 && 'bg-primary')} />
           </span>
         </span>
       ))}

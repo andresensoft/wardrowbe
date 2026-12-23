@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Bell, ChevronRight, Cloud, CloudRain, RefreshCw, Snowflake, Sparkles, Sun, UserRound } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { Bell, Cloud, CloudRain, Plus, RefreshCw, Shirt, Snowflake, Sparkles, Sun, type LucideIcon } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   ChosenBadge,
   HOME_TITLE,
@@ -16,56 +16,141 @@ import {
   useWearLabel,
   type PhotoItem,
 } from '@/components/home/look-parts';
+import { MosaicBoard, type RenderTile } from '@/components/home/mosaic-board';
 import { TileSheet } from '@/components/home/tile-sheet';
 import { Button } from '@/components/ui/button';
 import { inGroupOrder } from '@/lib/garment-groups';
 import { useAiUiEnabled } from '@/lib/hooks/use-features';
 import type { HomeLooks } from '@/lib/hooks/use-home-looks';
 import { useItems } from '@/lib/hooks/use-items';
+import { useLayout } from '@/lib/hooks/use-layout';
 import { useOutfits, type Outfit } from '@/lib/hooks/use-outfits';
-import { useWeatherConditionLabel } from '@/lib/hooks/use-translated-constants';
+import { useTypeLabel, useWeatherConditionLabel } from '@/lib/hooks/use-translated-constants';
 import { useWeather } from '@/lib/hooks/use-weather';
+import type { MosaicContents, Shape } from '@/lib/mosaic';
 import { displayValue } from '@/lib/temperature';
 import type { CurrentWeather } from '@/lib/types';
-import { chunkArray, cn } from '@/lib/utils';
+import { cn, formatDate } from '@/lib/utils';
 
-type Sheet = 'weather' | 'look' | 'ideas';
+const PIECES = 24;
+const SAVED_LOOKS = 12;
+/** Fewer favorites than this would come round too often, so other pieces join them. */
+const ENOUGH_FAVORITES = 6;
 
-const RECENT_ITEMS = 24;
-const PHOTOS_OF_SAVED_LOOK = 4;
-const ROWS_OF_A_TILE = 3;
-const PHOTOS_OF_A_TILE = 2 * ROWS_OF_A_TILE;
+const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring';
+const NAME = 'font-heading italic';
 
-const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2';
-const TILE = cn('mosaic-tile relative block w-full overflow-hidden rounded-lg text-left', FOCUS);
-const HEADLINE = 'block hyphens-auto break-words font-heading text-[clamp(0.9rem,4.5vw,1.25rem)] leading-[1.1] sm:text-2xl';
-const DETAIL = 'mt-1.5 flex items-center gap-0.5 text-xs leading-tight sm:text-sm';
-const Arrow = () => <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />;
-
-/** One photo per row while there is room for that, and pairs once a look has more than three pieces. */
-function inRows(photos: PhotoItem[]): PhotoItem[][] {
-  const singles = Math.max(0, 2 * ROWS_OF_A_TILE - photos.length);
-  const paired = photos.slice(singles);
-  return [...photos.slice(0, singles).map((photo) => [photo]), ...chunkArray(paired, 2)];
+/** Every piece of a look, side by side on a wide tile and in two columns on a tall one. */
+function LookPhotos({ look, shape }: { look: Outfit; shape: Shape }) {
+  const items = inGroupOrder(look.items);
+  const isOdd = items.length % 2 === 1;
+  return (
+    <span
+      className={cn(
+        'mosaic-photos grid min-h-0 flex-1 auto-rows-[minmax(0,1fr)] gap-px',
+        shape === 'wide' ? 'auto-cols-[minmax(0,1fr)] grid-flow-col' : 'grid-cols-2',
+      )}
+      aria-hidden="true"
+    >
+      {items.map((item, index) => (
+        <span
+          key={item.id}
+          className={cn('relative min-h-0 bg-white', shape !== 'wide' && index === 0 && isOdd && 'col-span-2')}
+        >
+          <ItemImage item={item} large />
+        </span>
+      ))}
+    </span>
+  );
 }
 
-/** Photos that fill a tile down to its caption, which never covers them. */
-function PhotoFace({ photos, children, sideBySide }: { photos: PhotoItem[]; children?: React.ReactNode; sideBySide?: boolean }) {
+function LookFace({ look, shape, label, isNew }: { look: Outfit; shape: Shape; label: string; isNew?: boolean }) {
+  const t = useTranslations('dashboard.mosaic');
+  const name = useLookName()(look);
+  if (isNew && shape === 'tall') {
+    return (
+      <>
+        <span className="px-3 pb-1 pt-2.5 font-heading text-[2.9rem] leading-none" aria-hidden="true">
+          {t('new')}
+        </span>
+        <LookPhotos look={look} shape={shape} />
+        <Caption name={name} label={label} />
+      </>
+    );
+  }
   return (
-    <span className="absolute inset-0 flex flex-col">
-      {/* The caption names a tile that has one. */}
-      <span className="flex min-h-0 flex-1 flex-col bg-white" aria-hidden={children ? true : undefined}>
-        {(sideBySide ? [photos] : inRows(photos)).map((row) => (
-          <span key={row[0].id} className="flex min-h-0 flex-1">
-            {row.map((photo) => (
-              <span key={photo.id} className="relative min-w-0 flex-1">
-                <ItemImage item={photo} large />
-              </span>
-            ))}
-          </span>
-        ))}
+    <>
+      <LookPhotos look={look} shape={shape} />
+      <Caption name={name} label={label} inline={shape === 'wide'} />
+    </>
+  );
+}
+
+function Caption({ name, label, inline }: { name: string; label: string; inline?: boolean }) {
+  return (
+    <span className={cn('block shrink-0 px-3 pb-3 pt-2 leading-tight', inline && 'flex items-baseline gap-2')}>
+      <span className={cn(NAME, 'min-w-0 text-lg leading-[1.1]', inline ? 'truncate' : 'line-clamp-2 hyphens-auto break-words')}>
+        {name}
       </span>
-      {children && <span className="mosaic-caption shrink-0 p-2.5 text-white sm:p-4">{children}</span>}
+      <span className={cn('text-xs text-muted-foreground', inline ? 'shrink-0' : 'mt-0.5 block')}>{label}</span>
+    </span>
+  );
+}
+
+function PieceFace({ item, shape, label }: { item: PhotoItem; shape: Shape; label: string }) {
+  const typeLabel = useTypeLabel();
+  const isWide = shape === 'wide';
+  return (
+    <span className={cn('flex min-h-0 flex-1 items-center', isWide ? 'gap-4 pl-6 pr-4' : 'flex-col')}>
+      <span
+        className={cn(
+          'mosaic-arch relative min-h-0 overflow-hidden bg-white',
+          isWide ? 'mt-3 h-[calc(100%-0.75rem)] w-[36%] shrink-0' : 'mt-3 flex-1',
+          !isWide && (shape === 'tall' ? 'w-[calc(100%-1.75rem)]' : 'w-[62%]'),
+        )}
+        aria-hidden="true"
+      >
+        <ItemImage item={item} large />
+      </span>
+      <span className={cn('min-w-0 leading-tight', isWide ? 'flex-1' : 'w-full shrink-0 px-3 pb-3 pt-1.5 text-center')}>
+        <span className={cn(NAME, 'block leading-[1.15]', isWide ? 'line-clamp-3 text-2xl' : 'truncate text-[1.05rem]')}>
+          {item.name || typeLabel(item.type)}
+        </span>
+        <span className={cn('mt-0.5 block text-xs text-muted-foreground', shape === 'small' && 'sr-only')}>{label}</span>
+      </span>
+    </span>
+  );
+}
+
+function ShortcutFace({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+  return (
+    <span className="flex flex-1 flex-col justify-between p-4">
+      <Icon className="h-7 w-7" strokeWidth={1.25} aria-hidden="true" />
+      <span className={cn(NAME, 'hyphens-auto break-words text-[clamp(1.2rem,6vw,1.6rem)] leading-[1.08]')}>{label}</span>
+    </span>
+  );
+}
+
+function WeatherFace({ weather, shape }: { weather: CurrentWeather; shape: Shape }) {
+  const conditionLabel = useWeatherConditionLabel();
+  const unit = useTempUnit();
+  const { temp_max: high, temp_min: low } = weather;
+  return (
+    <span className="flex flex-1 flex-col justify-between p-4">
+      <span className="flex items-start justify-between">
+        <span className={cn('font-heading leading-none', shape === 'small' ? 'text-5xl' : 'text-7xl')}>
+          {displayValue(weather.temperature, unit)}°
+        </span>
+        <WeatherIcon weather={weather} />
+      </span>
+      <span className={cn('leading-snug', shape === 'small' ? 'text-sm' : 'text-base')}>
+        <span className="line-clamp-2 break-words">{conditionLabel(weather.condition)}</span>
+        {high != null && low != null && (
+          <span className="block whitespace-nowrap">
+            {displayValue(high, unit)}° / {displayValue(low, unit)}°
+          </span>
+        )}
+      </span>
     </span>
   );
 }
@@ -78,28 +163,34 @@ function WeatherIcon({ weather }: { weather: CurrentWeather }) {
   return <Icon className="h-8 w-8 sm:h-10 sm:w-10" strokeWidth={1.5} aria-hidden="true" />;
 }
 
+function LookPieces({ look }: { look: Outfit }) {
+  const items = inGroupOrder(look.items);
+  return (
+    <div className="grid grid-cols-2 gap-0.5">
+      {items.map((item, index) => (
+        <Link
+          key={item.id}
+          href={`/dashboard/wardrobe?item=${item.id}`}
+          className={cn(
+            'relative block bg-white focus-visible:z-[1]',
+            FOCUS,
+            index === 0 && items.length % 2 === 1 ? 'col-span-2 aspect-[2/1]' : 'aspect-square',
+          )}
+        >
+          <ItemImage item={item} large />
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 function LookPage({ look, looks, onDone }: { look: Outfit; looks: HomeLooks; onDone: () => void }) {
   const t = useTranslations('dashboard.looks');
   const nameOf = useLookName();
   const label = useWearLabel()(look, looks.today);
-  const items = inGroupOrder(look.items);
   return (
     <>
-      <div className="grid grid-cols-2 gap-0.5">
-        {items.map((item, index) => (
-          <Link
-            key={item.id}
-            href={`/dashboard/wardrobe?item=${item.id}`}
-            className={cn(
-              'relative block bg-white focus-visible:z-[1]',
-              FOCUS,
-              index === 0 && items.length % 2 === 1 ? 'col-span-2 aspect-[2/1]' : 'aspect-square',
-            )}
-          >
-            <ItemImage item={item} large />
-          </Link>
-        ))}
-      </div>
+      <LookPieces look={look} />
       <div className="space-y-4 px-4 pb-8 pt-6">
         <div>
           <h2 className="break-words text-3xl">{nameOf(look)}</h2>
@@ -133,216 +224,192 @@ function LookPage({ look, looks, onDone }: { look: Outfit; looks: HomeLooks; onD
   );
 }
 
-/** Tiles that float up and down. Each one opens into a page of its own. */
+type Sheet = { kind: 'weather' } | { kind: 'look' } | { kind: 'saved'; id: string };
+
+/** Tiles of several sizes that keep moving and changing. Each one opens into a page of its own. */
 export function MosaicHome({ looks }: { looks: HomeLooks }) {
   const t = useTranslations('dashboard.mosaic');
   const tHome = useTranslations('dashboard');
   const tNav = useTranslations('nav');
   const tCommon = useTranslations('common');
+  const locale = useLocale();
   const nameOf = useLookName();
   const conditionLabel = useWeatherConditionLabel();
   const unit = useTempUnit();
   const aiUiEnabled = useAiUiEnabled();
+  const { motion } = useLayout();
   const { data: weather, isError: weatherFailed } = useWeather();
-  const favorites = useItems({ favorite: true, is_archived: false }, 1, 2);
-  const recent = useItems({ is_archived: false, sort_by: 'created_at', sort_order: 'desc' }, 1, RECENT_ITEMS);
-  const saved = useOutfits({ is_lookbook: true }, 1, 1);
+  const favorites = useItems({ favorite: true, is_archived: false }, 1, PIECES);
+  const recent = useItems({ is_archived: false, sort_by: 'created_at', sort_order: 'desc' }, 1, PIECES);
+  const saved = useOutfits({ is_lookbook: true }, 1, SAVED_LOOKS);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [origin, setOrigin] = useState<HTMLElement | null>(null);
 
-  const { current, others, today } = looks;
+  const { current, today } = looks;
   const isChosen = current?.status === 'accepted';
-  const photosOf = (look: Outfit | undefined, count: number) => (look ? inGroupOrder(look.items).slice(0, count) : []);
-  const favoritePhotos = favorites.data?.items ?? [];
-  // Pieces that no other tile shows come first, so that only a small wardrobe repeats itself.
-  const shown = new Set([...favoritePhotos, ...looks.looks.flatMap(({ items }) => items)].map(({ id }) => id));
-  const pieces = recent.data?.items ?? [];
-  const spare = [...pieces.filter(({ id }) => !shown.has(id)), ...pieces.filter(({ id }) => shown.has(id))];
-  const savedLook = saved.data?.outfits[0];
 
-  const open = (next: Sheet) => (event: React.MouseEvent<HTMLElement>) => {
+  const pieces = useMemo(() => {
+    const loved = favorites.data?.items ?? [];
+    const others = (recent.data?.items ?? []).filter(({ id }) => loved.every((item) => item.id !== id));
+    return new Map(
+      [...loved, ...(loved.length < ENOUGH_FAVORITES ? others : [])].map((item) => [
+        `piece ${item.id}`,
+        { item, isFavorite: loved.includes(item) },
+      ]),
+    );
+  }, [favorites.data, recent.data]);
+  const newLooks = useMemo(() => new Map(looks.looks.map((look) => [`new ${look.id}`, look])), [looks.looks]);
+  const savedLooks = useMemo(
+    () =>
+      new Map(
+        (saved.data?.outfits ?? []).filter(({ items }) => items.length > 0).map((look) => [`saved ${look.id}`, look]),
+      ),
+    [saved.data],
+  );
+  const contents = useMemo<MosaicContents>(
+    () => ({
+      weather: 'weather',
+      actions: aiUiEnabled ? ['add', 'suggest'] : ['add'],
+      newLooks: looks.isError ? ['retry'] : Array.from(newLooks.keys()),
+      savedLooks: Array.from(savedLooks.keys()),
+      pieces: Array.from(pieces.keys()),
+      fillers: ['wardrobe', 'outfits'],
+    }),
+    [aiUiEnabled, looks.isError, newLooks, savedLooks, pieces],
+  );
+
+  const open = (next: Sheet, show?: Outfit) => (event: React.MouseEvent<HTMLElement>) => {
+    if (show) looks.show(show);
     setOrigin(event.currentTarget);
     setSheet(next);
   };
-  const openLook = (look: Outfit) => (event: React.MouseEvent<HTMLElement>) => {
-    looks.show(look);
-    open('look')(event);
-  };
 
-  // A tile without a caption shows an idea, or pieces of the wardrobe while there are not enough ideas.
-  const pictureTile = (look: Outfit | undefined, pieces: PhotoItem[], className: string) => {
-    if (look) {
+  const shortcut = (href: string, icon: LucideIcon, label: string, className: string) => (
+    <Link href={href} className={cn(FOCUS, className)}>
+      <ShortcutFace icon={icon} label={label} />
+    </Link>
+  );
+
+  const render: RenderTile = (key, shape, className) => {
+    const tile = cn(className, FOCUS);
+    const newLook = newLooks.get(key);
+    if (newLook) {
+      const label = newLook.status === 'accepted' ? t('wearing') : t('newLook');
       return (
-        <button type="button" className={cn(TILE, className)} aria-label={nameOf(look)} onClick={openLook(look)}>
-          <PhotoFace photos={photosOf(look, pieces.length || 2)} />
+        <button
+          type="button"
+          className={cn(tile, 'bg-secondary text-secondary-foreground')}
+          aria-label={`${label}: ${nameOf(newLook)}`}
+          onClick={open({ kind: 'look' }, newLook)}
+        >
+          <LookFace look={newLook} shape={shape} label={label} isNew={newLook.status !== 'accepted'} />
         </button>
       );
     }
-    if (pieces.length === 0) return null;
-    return (
-      <Link href={`/dashboard/wardrobe?item=${pieces[0].id}`} className={cn(TILE, className)}>
-        <PhotoFace photos={pieces} />
-      </Link>
-    );
+    const savedLook = savedLooks.get(key);
+    if (savedLook) {
+      return (
+        <button
+          type="button"
+          className={cn(tile, 'bg-card text-card-foreground')}
+          aria-label={`${t('favoriteLook')}: ${nameOf(savedLook)}`}
+          onClick={open({ kind: 'saved', id: savedLook.id })}
+        >
+          <LookFace look={savedLook} shape={shape} label={t('favoriteLook')} />
+        </button>
+      );
+    }
+    const piece = pieces.get(key);
+    if (piece) {
+      return (
+        <Link href={`/dashboard/wardrobe?item=${piece.item.id}`} className={cn(tile, 'bg-card text-card-foreground')}>
+          <PieceFace
+            item={piece.item}
+            shape={shape}
+            label={piece.isFavorite ? t('favoritePiece') : t('fromWardrobe')}
+          />
+        </Link>
+      );
+    }
+    switch (key) {
+      case 'add':
+        return shortcut('/dashboard/wardrobe?add=true', Plus, t('addItem'), cn(tile, 'bg-primary text-primary-foreground'));
+      case 'suggest':
+        return shortcut(
+          '/dashboard/suggest',
+          Sparkles,
+          t('createOutfit'),
+          cn(tile, 'mosaic-stripes bg-accent text-accent-foreground'),
+        );
+      case 'wardrobe':
+        return shortcut('/dashboard/wardrobe', Shirt, tNav('wardrobe'), cn(tile, 'bg-card text-card-foreground'));
+      case 'outfits':
+        return shortcut('/dashboard/outfits', Shirt, tNav('outfits'), cn(tile, 'bg-card text-card-foreground'));
+      case 'retry':
+        return (
+          <button type="button" className={cn(tile, 'bg-secondary text-secondary-foreground')} onClick={looks.retry}>
+            <span className="flex flex-1 flex-col justify-between gap-2 p-4">
+              <RefreshCw className="h-6 w-6" aria-hidden="true" />
+              <span>
+                {tHome('looks.loadFailed')} <span className="font-semibold">{tCommon('retry')}</span>
+              </span>
+            </span>
+          </button>
+        );
+      default:
+        if (weather) {
+          return (
+            <button type="button" className={cn(tile, 'mosaic-sky text-white')} onClick={open({ kind: 'weather' })}>
+              <WeatherFace weather={weather} shape={shape} />
+            </button>
+          );
+        }
+        return weatherFailed ? (
+          shortcut('/dashboard/settings', Cloud, tHome('weather.setLocation'), cn(tile, 'mosaic-sky text-white'))
+        ) : (
+          <div className={cn(className, 'mosaic-sky')} />
+        );
+    }
   };
 
-  const lookTile = current ? (
-    <button type="button" className={cn(TILE, 'aspect-[113/390]')} onClick={open('look')}>
-      <PhotoFace photos={photosOf(current, PHOTOS_OF_A_TILE)}>
-        <span className={HEADLINE}>{isChosen ? t('wearing') : t('today')}</span>
-        <span className={DETAIL}>{isChosen ? nameOf(current) : t('todayHint')}</span>
-      </PhotoFace>
-    </button>
-  ) : looks.isError ? (
-    <button
-      type="button"
-      className={cn(TILE, 'flex aspect-[113/250] flex-col justify-end gap-3 bg-secondary p-2.5 text-secondary-foreground')}
-      onClick={looks.retry}
-    >
-      <RefreshCw className="h-6 w-6" aria-hidden="true" />
-      <span>{tHome('looks.loadFailed')}</span>
-      <span className="font-semibold">{tCommon('retry')}</span>
-    </button>
-  ) : (
-    <Link
-      href={aiUiEnabled ? '/dashboard/suggest' : '/dashboard/outfits'}
-      className={cn(TILE, 'flex aspect-[113/250] flex-col justify-end gap-3 bg-primary p-2.5 text-primary-foreground')}
-    >
-      <Sparkles className="h-6 w-6" aria-hidden="true" />
-      <span className={HEADLINE}>{aiUiEnabled ? tHome('weather.getOutfitSuggestion') : tNav('outfits')}</span>
-    </Link>
-  );
-
-  const weatherTile = weather ? (
-    <button
-      type="button"
-      className={cn(TILE, 'mosaic-sky flex aspect-[116/206] min-h-[196px] flex-col p-3 text-white sm:p-5')}
-      onClick={open('weather')}
-    >
-      <WeatherIcon weather={weather} />
-      <span className="mt-1 font-heading text-4xl leading-none sm:text-6xl">{displayValue(weather.temperature, unit)}°</span>
-      <span className="mt-1 line-clamp-2 break-words text-sm leading-tight sm:text-base">{conditionLabel(weather.condition)}</span>
-      <span className="mt-auto flex items-end justify-between border-t border-white/30 pt-2 text-sm leading-snug sm:text-base">
-        <span>
-          {tHome('nextScheduled.today')}
-          {weather.temp_max != null && weather.temp_min != null && (
-            <span className="block whitespace-nowrap">
-              {displayValue(weather.temp_max, unit)}° / {displayValue(weather.temp_min, unit)}°
-            </span>
-          )}
-        </span>
-        <Arrow />
-      </span>
-    </button>
-  ) : weatherFailed ? (
-    <Link
-      href="/dashboard/settings"
-      className={cn(TILE, 'mosaic-sky flex aspect-[116/160] flex-col justify-between p-3 text-white')}
-    >
-      <Cloud className="h-8 w-8" strokeWidth={1.5} aria-hidden="true" />
-      <span className="text-sm">{tHome('weather.setLocation')}</span>
-    </Link>
-  ) : (
-    <div className={cn(TILE, 'mosaic-sky aspect-[116/206]')} />
-  );
+  const openSaved = sheet?.kind === 'saved' ? savedLooks.get(`saved ${sheet.id}`) : undefined;
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <div className="flex items-center justify-between gap-3 pb-5">
+    <div className="mx-auto max-w-6xl">
+      <div className="flex items-center justify-between gap-3 pb-4">
         <div className="min-w-0">
-          <h1 className={cn(HOME_TITLE, 'text-4xl font-normal text-foreground')}>{t('welcome')}</h1>
-          <p className="mt-1 text-muted-foreground">{t('subtitle')}</p>
+          <h1 className={cn(HOME_TITLE, 'text-[clamp(2rem,10.5vw,2.6rem)] font-normal text-foreground')}>{t('welcome')}</h1>
+          <p className="text-sm text-muted-foreground">
+            {formatDate(today, locale, { weekday: 'long', day: 'numeric', month: 'long' })}
+          </p>
         </div>
-        <div className="flex shrink-0 gap-1 lg:hidden">
-          <Button variant="ghost" size="icon" className="h-11 w-11 rounded-full" asChild>
-            <Link href="/dashboard/notifications" aria-label={tNav('notifications')}>
-              <Bell className="h-6 w-6" strokeWidth={1.5} />
-            </Link>
-          </Button>
-          <Button variant="secondary" size="icon" className="h-11 w-11 rounded-full" asChild>
-            <Link href="/dashboard/profile" aria-label={tNav('profile')}>
-              <UserRound className="h-6 w-6" strokeWidth={1.5} />
-            </Link>
-          </Button>
-        </div>
+        <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-full bg-card lg:hidden" asChild>
+          <Link href="/dashboard/notifications" aria-label={tNav('notifications')}>
+            <Bell className="h-5 w-5" strokeWidth={1.5} />
+          </Link>
+        </Button>
       </div>
 
-      <div className={cn('mosaic', sheet && 'mosaic-paused')}>
-        <div className="mosaic-column">
-          {weatherTile}
-          {pictureTile(undefined, spare.slice(0, 1), 'aspect-[116/160]')}
-          {aiUiEnabled && (
-            <Link
-              href="/dashboard/suggest"
-              className={cn(TILE, 'mosaic-label border-2 border-background bg-accent px-2.5 py-3 text-accent-foreground')}
-            >
-              <span className={HEADLINE}>{t('suggest')}</span>
-              <span className={cn(DETAIL, 'justify-between')}>
-                {t('suggestHint')}
-                <Arrow />
-              </span>
-            </Link>
-          )}
-          {pictureTile(others[0], spare.slice(1, 3), 'aspect-[116/270]')}
-        </div>
+      <MosaicBoard contents={contents} motion={motion} paused={sheet !== null} render={render} />
 
-        <div className="mosaic-rest">
-          <div className="flex items-start gap-2 sm:gap-4">
-            <div className="mosaic-column">
-              {lookTile}
-              {others.length > 0 ? (
-                <button type="button" className={cn(TILE, 'aspect-[113/290]')} onClick={open('ideas')}>
-                  <PhotoFace photos={photosOf(others[others.length - 1], 2)}>
-                    <span className={HEADLINE}>{t('ideas')}</span>
-                    <span className={DETAIL}>
-                      {t('ideaCount', { count: others.length })}
-                      <Arrow />
-                    </span>
-                  </PhotoFace>
-                </button>
-              ) : (
-                pictureTile(undefined, spare.slice(6, 8), 'aspect-[113/226]')
-              )}
-            </div>
-            <div className="mosaic-column">
-              {favoritePhotos.length > 0 ? (
-                <Link
-                  href="/dashboard/wardrobe?favorite=true"
-                  className={cn(TILE, favoritePhotos.length > 1 ? 'aspect-[113/280]' : 'aspect-[113/190]')}
-                >
-                  <PhotoFace photos={favoritePhotos}>
-                    <span className={HEADLINE}>{t('favorites')}</span>
-                    <span className={DETAIL}>
-                      {t('pieces', { count: favorites.data?.total ?? favoritePhotos.length })}
-                      <Arrow />
-                    </span>
-                  </PhotoFace>
-                </Link>
-              ) : (
-                pictureTile(undefined, spare.slice(8, 10), 'aspect-[113/226]')
-              )}
-              {pictureTile(others[1], spare.slice(3, 5), 'aspect-[113/240]')}
-              {pictureTile(undefined, spare.slice(5, 6), 'aspect-[113/140]')}
-            </div>
-          </div>
-          {savedLook && savedLook.items.length > 0 && (
-            <div className="mosaic-wide">
-              <Link href="/dashboard/outfits?filter=my-looks" className={cn(TILE, 'aspect-[234/150]')}>
-                <PhotoFace photos={photosOf(savedLook, PHOTOS_OF_SAVED_LOOK)} sideBySide>
-                  <span className={HEADLINE}>{t('saved')}</span>
-                </PhotoFace>
-              </Link>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {sheet === 'look' && current && (
+      {sheet?.kind === 'look' && current && (
         <TileSheet title={nameOf(current)} origin={origin} onClose={() => setSheet(null)}>
           <LookPage look={current} looks={looks} onDone={() => setSheet(null)} />
         </TileSheet>
       )}
-      {sheet === 'weather' && weather && (
+      {openSaved && (
+        <TileSheet title={nameOf(openSaved)} origin={origin} onClose={() => setSheet(null)}>
+          <LookPieces look={openSaved} />
+          <div className="space-y-4 px-4 pb-8 pt-6">
+            <h2 className="break-words text-3xl">{nameOf(openSaved)}</h2>
+            {lookReason(openSaved) && <p className="max-w-prose leading-relaxed">{lookReason(openSaved)}</p>}
+            <Button size="lg" variant="secondary" className="w-full" asChild>
+              <Link href="/dashboard/outfits?filter=my-looks">{t('saved')}</Link>
+            </Button>
+          </div>
+        </TileSheet>
+      )}
+      {sheet?.kind === 'weather' && weather && (
         <TileSheet title={tHome('weather.title')} origin={origin} onClose={() => setSheet(null)}>
           <div className="mosaic-sky flex min-h-64 items-end gap-4 p-5 text-white">
             <span className="font-heading text-8xl leading-[0.85]">{displayValue(weather.temperature, unit)}°</span>
@@ -360,12 +427,11 @@ export function MosaicHome({ looks }: { looks: HomeLooks }) {
                 <h2 className="text-3xl">{isChosen ? t('wearing') : t('today')}</h2>
                 <button
                   type="button"
-                  className={cn('relative block aspect-[2/1] w-full overflow-hidden rounded-lg text-left', FOCUS)}
-                  onClick={() => setSheet('look')}
+                  className={cn('flex aspect-[2/1] w-full flex-col overflow-hidden rounded-lg bg-card text-left', FOCUS)}
+                  onClick={() => setSheet({ kind: 'look' })}
                 >
-                  <PhotoFace photos={photosOf(current, 4)} sideBySide>
-                    <span className={HEADLINE}>{nameOf(current)}</span>
-                  </PhotoFace>
+                  <LookPhotos look={current} shape="wide" />
+                  <Caption name={nameOf(current)} label="" />
                 </button>
               </>
             ) : (
@@ -378,35 +444,6 @@ export function MosaicHome({ looks }: { looks: HomeLooks }) {
           </div>
         </TileSheet>
       )}
-      {sheet === 'ideas' && (
-        <TileSheet title={t('ideas')} origin={origin} onClose={() => setSheet(null)}>
-          <div className="space-y-4 px-4 pb-8 pt-6">
-            <h2 className="pr-14 text-3xl">{t('ideas')}</h2>
-            {others.map((look) => (
-              <button
-                key={look.id}
-                type="button"
-                className={cn('relative block aspect-[3/2] w-full overflow-hidden rounded-lg text-left', FOCUS)}
-                onClick={() => {
-                  looks.show(look);
-                  setSheet('look');
-                }}
-              >
-                <PhotoFace photos={photosOf(look, 4)} sideBySide>
-                  <span className={HEADLINE}>{nameOf(look)}</span>
-                  <LookDateLine look={look} today={today} />
-                </PhotoFace>
-              </button>
-            ))}
-          </div>
-        </TileSheet>
-      )}
     </div>
   );
 }
-
-const LookDateLine = ({ look, today }: { look: Outfit; today: string }) => (
-  <span className="[&>span]:text-white">
-    <LookDate look={look} today={today} />
-  </span>
-);

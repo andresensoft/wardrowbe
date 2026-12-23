@@ -5,7 +5,7 @@ from uuid import UUID
 
 from arq import create_pool
 from fastapi import APIRouter, Depends, status
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 
 from app.config import get_settings
@@ -15,7 +15,7 @@ from app.models.preference import UserPreference
 from app.models.user import User
 from app.plugins.ai import AIPlugins
 from app.plugins.events import emit_event
-from app.schemas.item import ItemCreate
+from app.schemas.item import ItemCreate, PhotoBox
 from app.services.ai_service import AIDisabledError, AIService, require_internal_ai
 from app.services.image_service import ImageService
 from app.services.item_service import ItemService
@@ -31,27 +31,10 @@ settings = get_settings()
 router = APIRouter(prefix="/items", tags=["Items"])
 
 MAX_SPLIT_BOXES = 8
-MIN_BOX_SIDE = 0.02
 SPLIT_ARCHIVE_REASON = "split"
 
 
-class GarmentBox(BaseModel):
-    """A box as fractions (0-1) of the photo's width and height."""
-
-    left: float = Field(ge=0, lt=1)
-    top: float = Field(ge=0, lt=1)
-    width: float = Field(ge=MIN_BOX_SIDE, le=1)
-    height: float = Field(ge=MIN_BOX_SIDE, le=1)
-
-    @model_validator(mode="after")
-    def _inside_the_photo(self) -> "GarmentBox":
-        # A hair over 1 is rounding from a drag handle at the photo's edge, not a real overflow.
-        if self.left + self.width > 1.001 or self.top + self.height > 1.001:
-            raise ValueError("The box extends outside the photo")
-        return self
-
-
-class DetectedGarmentResponse(GarmentBox):
+class DetectedGarmentResponse(PhotoBox):
     type: str
     colors: list[str] = []
 
@@ -61,7 +44,7 @@ class DetectGarmentsResponse(BaseModel):
 
 
 class SplitRequest(BaseModel):
-    boxes: list[GarmentBox] = Field(min_length=1, max_length=MAX_SPLIT_BOXES)
+    boxes: list[PhotoBox] = Field(min_length=1, max_length=MAX_SPLIT_BOXES)
 
 
 class SplitResponse(BaseModel):

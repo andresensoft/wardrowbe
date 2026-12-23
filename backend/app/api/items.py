@@ -68,6 +68,7 @@ from app.schemas.item import (
     ItemUpdate,
     LogWashRequest,
     LogWearRequest,
+    PhotoBox,
     RemoveBackgroundQueuedResponse,
     RemoveBackgroundRequest,
     ReorderImagesRequest,
@@ -1858,6 +1859,43 @@ async def rotate_item_image(
         logger.error(f"Failed to rotate image: {e}")
         raise CodedHTTPException(
             status.HTTP_500_INTERNAL_SERVER_ERROR, "IMAGE_ROTATE_FAILED", "Failed to rotate image"
+        ) from None
+
+
+@router.post("/{item_id}/crop", response_model=ItemResponse)
+async def crop_item_image(
+    item_id: UUID,
+    box: PhotoBox,
+    db: DbSession,
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> ItemResponse:
+    """Cut the item's photo down to a box. A backup kept by background removal stays whole."""
+    item = await ItemService(db).get_by_id(item_id, current_user.id)
+
+    if not item:
+        raise CodedHTTPException(status.HTTP_404_NOT_FOUND, "ITEM_NOT_FOUND", "Item not found")
+    _refuse_archived(item)
+
+    if not item.image_path:
+        raise CodedHTTPException(
+            status.HTTP_400_BAD_REQUEST, "ITEM_HAS_NO_IMAGE", "Item has no image"
+        )
+
+    try:
+        await _rewrite_item_image(
+            db,
+            item,
+            lambda paths: ImageService().crop_image(paths["image_path"], **box.model_dump()),
+        )
+        return ItemResponse.model_validate(item)
+    except CodedHTTPException:
+        raise
+    except ValueError as e:
+        raise http_error(status.HTTP_400_BAD_REQUEST, e, "IMAGE_CROP_FAILED") from None
+    except Exception as e:
+        logger.error(f"Failed to crop image: {e}")
+        raise CodedHTTPException(
+            status.HTTP_500_INTERNAL_SERVER_ERROR, "IMAGE_CROP_FAILED", "Failed to crop image"
         ) from None
 
 

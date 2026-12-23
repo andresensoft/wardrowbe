@@ -1,13 +1,12 @@
 'use client';
 
-import { useCallback, useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSession } from 'next-auth/react';
-import { Loader2, Save, RotateCcw, Check, Plus, Trash2, ChevronUp, ChevronDown, Server, MapPin, Navigation, Ruler } from 'lucide-react';
+import { Loader2, Save, RotateCcw, Check, Plus, Trash2, ChevronUp, ChevronDown, Server, MapPin, Navigation, Ruler, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import {
   Select,
@@ -20,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { usePreferences, useUpdatePreferences, useResetPreferences, useTestAIEndpoint } from '@/lib/hooks/use-preferences';
 import { useUserProfile, useUpdateUserProfile } from '@/lib/hooks/use-user';
 import { AppearanceLink } from '@/components/appearance-link';
+import { SettingsLink } from '@/components/settings/settings-link';
 import { useAiUiEnabled } from '@/lib/hooks/use-features';
 import {
   getNetworkLocationUrl,
@@ -30,12 +30,11 @@ import {
   geolocationFailureKey,
 } from '@/lib/location';
 import { translateCode, useDescribeError, type ErrorTranslator } from '@/lib/errors';
-import { Preferences, StyleProfile, AIEndpoint } from '@/lib/types';
+import { Preferences, AIEndpoint } from '@/lib/types';
 import { useClothingColors, useOccasionOptions } from '@/lib/hooks/use-translated-constants';
 import { toF, toCelsius } from '@/lib/temperature';
 import { PREFERENCE_DEFAULTS } from '@/lib/generated/preference-defaults';
-import { AVOID_REPEAT_DAYS, STYLE_SCORE, TEMPERATURE_THRESHOLDS_CELSIUS } from '@/lib/generated/scales';
-import { DEFAULT_STYLE_PROFILE } from '@/lib/preferences';
+import { AVOID_REPEAT_DAYS, TEMPERATURE_THRESHOLDS_CELSIUS } from '@/lib/generated/scales';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { ApiKeysCard } from '@/components/settings/api-keys-card';
@@ -145,32 +144,6 @@ function ColorPicker({
           })}
         </div>
       )}
-    </div>
-  );
-}
-
-function StyleSlider({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  onChange: (value: number) => void;
-}) {
-  return (
-    <div className="space-y-2">
-      <div className="flex justify-between items-center">
-        <Label>{label}</Label>
-        <span className="text-sm text-muted-foreground">{value}%</span>
-      </div>
-      <Slider
-        value={[value]}
-        onValueChange={(vals) => onChange(vals[0])}
-        min={STYLE_SCORE.min}
-        max={STYLE_SCORE.max}
-        step={10}
-      />
     </div>
   );
 }
@@ -503,17 +476,6 @@ export default function SettingsPage() {
     setHasChanges(true);
   };
 
-  const updateStyleProfile = (key: keyof StyleProfile, value: number) => {
-    setFormData((prev) => ({
-      ...prev,
-      style_profile: {
-        ...(prev.style_profile || DEFAULT_STYLE_PROFILE),
-        [key]: value,
-      },
-    }));
-    setHasChanges(true);
-  };
-
   const handleSave = async () => {
     try {
       await updatePreferences.mutateAsync(formData);
@@ -532,11 +494,6 @@ export default function SettingsPage() {
       }
     }
   };
-
-  // The card is not there yet when the browser looks for the #style of the address.
-  const scrollToStyle = useCallback((card: HTMLElement | null) => {
-    if (card && window.location.hash === '#style') card.scrollIntoView();
-  }, []);
 
   if (isLoading || isLoadingProfile) {
     return (
@@ -591,6 +548,13 @@ export default function SettingsPage() {
             </div>
           </CardContent>
         </Card>
+
+        <SettingsLink
+          href="/dashboard/settings/style"
+          icon={Sparkles}
+          title={t('styleProfile.title')}
+          hint={t('styleProfile.description')}
+        />
 
         <AppearanceLink />
 
@@ -794,43 +758,6 @@ export default function SettingsPage() {
               label={t('colors.colorsToAvoid')}
               selected={formData.color_avoid || []}
               onChange={(colors) => updateField('color_avoid', colors)}
-            />
-          </CardContent>
-        </Card>
-
-        {/* Style Profile */}
-        <Card id="style" ref={scrollToStyle} className="scroll-mt-20">
-          <CardHeader>
-            <CardTitle>{t('styleProfile.title')}</CardTitle>
-            <CardDescription>
-              {t('styleProfile.description')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <StyleSlider
-              label={tConst('styles.casual')}
-              value={formData.style_profile?.casual ?? DEFAULT_STYLE_PROFILE.casual}
-              onChange={(v) => updateStyleProfile('casual', v)}
-            />
-            <StyleSlider
-              label={tConst('styles.formal')}
-              value={formData.style_profile?.formal ?? DEFAULT_STYLE_PROFILE.formal}
-              onChange={(v) => updateStyleProfile('formal', v)}
-            />
-            <StyleSlider
-              label={tConst('styles.sporty')}
-              value={formData.style_profile?.sporty ?? DEFAULT_STYLE_PROFILE.sporty}
-              onChange={(v) => updateStyleProfile('sporty', v)}
-            />
-            <StyleSlider
-              label={tConst('styles.minimalist')}
-              value={formData.style_profile?.minimalist ?? DEFAULT_STYLE_PROFILE.minimalist}
-              onChange={(v) => updateStyleProfile('minimalist', v)}
-            />
-            <StyleSlider
-              label={tConst('styles.bold')}
-              value={formData.style_profile?.bold ?? DEFAULT_STYLE_PROFILE.bold}
-              onChange={(v) => updateStyleProfile('bold', v)}
             />
           </CardContent>
         </Card>

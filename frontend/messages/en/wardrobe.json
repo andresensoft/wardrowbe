@@ -249,7 +249,9 @@
       "wearLogged": "Wear logged",
       "wearLogError": "Failed to log wear",
       "washed": "Item marked as washed",
-      "logEarlierWear": "Log a wear on an earlier date"
+      "logEarlierWear": "Log a wear on an earlier date",
+      "imageCropped": "Image cropped",
+      "imageCropError": "Failed to crop image"
     },
     "brand": "Brand",
     "name": "Name",
@@ -304,7 +306,9 @@
       "splitPhoto": "Split photo",
       "suggestOutfit": "Create outfit with this item",
       "toggleFavorite": "Toggle favorite",
-      "undoBackgroundRemoval": "Undo background removal"
+      "undoBackgroundRemoval": "Restore original",
+      "crop": "Crop",
+      "photoTools": "Edit photo"
     },
     "type": "Type",
     "unrecognizedType": "AI detected “{value}”, which isn't a supported type. Pick the closest type below; you can keep “{value}” as the subtype.",
@@ -345,7 +349,12 @@
       "wearsSinceWash": "Wears since wash: {current}/{max}",
       "wornCount": "{count, plural, one {Worn # time} other {Worn # times}}"
     },
-    "washInterval": "Wash Interval"
+    "washInterval": "Wash Interval",
+    "crop": {
+      "hint": "Drag the corners until the crop fits.",
+      "permanent": "What you cut off is removed for good.",
+      "undoable": "“Restore original” brings the whole photo back."
+    }
   },
   "lightbox": {
     "openInWardrobe": "Open in Wardrobe"
@@ -363,7 +372,8 @@
     "nameZA": "Name Z–A",
     "newestFirst": "Newest first",
     "oldestFirst": "Oldest first",
-    "recentlyWorn": "Recently worn"
+    "recentlyWorn": "Recently worn",
+    "label": "Sort"
   },
   "splitPhoto": {
     "addBox": "Add a box",

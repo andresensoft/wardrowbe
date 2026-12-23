@@ -158,5 +158,6 @@
   "AI_DISABLED": "AI가 꺼져 있습니다.",
   "AI_TOO_MANY_IMAGES": "요청당 이미지는 최대 {max}장까지 가능합니다.",
   "PLUGIN_KEY_EXISTS": "이 플러그인에는 이미 키가 있습니다.",
-  "PLUGIN_SWITCHED_OFF": "먼저 플러그인을 켜세요."
+  "PLUGIN_SWITCHED_OFF": "먼저 플러그인을 켜세요.",
+  "IMAGE_CROP_FAILED": "사진을 자르지 못했어요. 다시 시도해 주세요."
 }

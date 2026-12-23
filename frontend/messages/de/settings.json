@@ -198,7 +198,8 @@
       "original": "Schwarzweiß",
       "sage": "Salbei",
       "sand": "Sand",
-      "sunshine": "Sonnengelb"
+      "sunshine": "Sonnengelb",
+      "salon": "Salon"
     },
     "cornerNames": {
       "extra": "Sehr rund",
@@ -213,7 +214,7 @@
       "boutique": "Looks und Schrank hängen an der Kleiderstange",
       "compact": "Wetter, Look und nächste Tage auf einen Blick",
       "magazine": "Ein großer Look wie in der Modezeitschrift",
-      "mosaic": "Sanft schwebende Kacheln, alles Weitere im Profil",
+      "mosaic": "Kacheln, die sich bewegen und immer Neues zeigen",
       "stack": "Looks nach rechts oder links wischen",
       "standard": "Vertrauter Aufbau mit Karten und Leiste unten"
     },
@@ -234,7 +235,8 @@
       "fashion": "Mode",
       "modern": "Modern",
       "soft": "Weich",
-      "timeless": "Zeitlos"
+      "timeless": "Zeitlos",
+      "salon": "Salon"
     },
     "mode": "Helligkeit",
     "modeHint": "Gilt nur auf diesem Gerät.",
@@ -242,6 +244,12 @@
       "dark": "Dunkel",
       "light": "Hell",
       "system": "Automatisch"
+    },
+    "motion": "Bewegung der Kacheln",
+    "motions": {
+      "shuffle": "Umordnen",
+      "still": "Aus",
+      "stream": "Durchlaufen"
     },
     "sample": {
       "day": "Dienstag",
@@ -340,7 +348,8 @@
   "reset": "Zurücksetzen",
   "styleProfile": {
     "description": "Passe an, wie sehr du jeden Stil in Outfit-Empfehlungen bevorzugst",
-    "title": "Stilprofil"
+    "title": "Stilprofil",
+    "saveError": "Das Stilprofil konnte nicht gespeichert werden"
   },
   "subtitle": "Verwalte deine Vorlieben und Kontoeinstellungen",
   "temperature": {

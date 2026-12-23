@@ -55,9 +55,10 @@ function renderDialog(overrides: Partial<Item> = {}) {
   render(<ItemDetailDialog item={{ ...item, ...overrides } as Item} open onOpenChange={() => {}} />, {
     wrapper: Wrapper,
   })
+  fireEvent.click(screen.getByTitle(itemDetail.actions.editItem))
 }
 
-const replaceButton = () => screen.getByTitle(itemDetail.titles.reanalyzeAndReplace)
+const replaceButton = () => screen.getByRole('button', { name: itemDetail.titles.reanalyzeAndReplace })
 
 describe('re-analyse and replace', () => {
   beforeEach(() => {
@@ -97,7 +98,7 @@ describe('re-analyse and replace', () => {
 
   it('leaves the ordinary re-analyse button as it was', async () => {
     renderDialog()
-    fireEvent.click(screen.getByTitle(itemDetail.titles.reanalyzeWithAI))
+    fireEvent.click(screen.getByRole('button', { name: itemDetail.titles.reanalyzeWithAI }))
 
     await waitFor(() => expect(api.post).toHaveBeenCalledTimes(1))
     expect(api.post).toHaveBeenCalledWith('/items/i1/analyze')

@@ -77,7 +77,7 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-2xl space-y-7">
       <h1 className="text-4xl font-normal text-foreground">{t('profile')}</h1>
       <Link
-        href="/dashboard/settings#style"
+        href="/dashboard/settings/style"
         className={cn('flex min-h-36 items-center gap-3 bg-accent p-5 text-accent-foreground', PRESSABLE, 'rounded-lg')}
       >
         <span className="min-w-0 flex-1">

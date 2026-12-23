@@ -10,6 +10,7 @@ import { ApiError } from '@/lib/api';
 import { useDescribeError } from '@/lib/errors';
 import { useGarmentDetection, useSplitItem } from '@/lib/hooks/use-split';
 import {
+  BOX_HANDLES,
   MAX_BOXES,
   moveBox,
   newBox,
@@ -39,13 +40,6 @@ interface Drag {
   startY: number;
   start: Box;
 }
-
-const HANDLES: { handle: Handle; className: string }[] = [
-  { handle: 'nw', className: '-left-2 -top-2 cursor-nwse-resize' },
-  { handle: 'ne', className: '-right-2 -top-2 cursor-nesw-resize' },
-  { handle: 'sw', className: '-bottom-2 -left-2 cursor-nesw-resize' },
-  { handle: 'se', className: '-bottom-2 -right-2 cursor-nwse-resize' },
-];
 
 export function SplitPhotoDialog({ itemId, imageUrl, open, onClose, onDone }: SplitPhotoDialogProps) {
   const t = useTranslations('wardrobe.splitPhoto');
@@ -171,7 +165,7 @@ export function SplitPhotoDialog({ itemId, imageUrl, open, onClose, onDone }: Sp
                 <span className="absolute left-0 top-0 rounded-br bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
                   {index + 1}
                 </span>
-                {HANDLES.map(({ handle, className }) => (
+                {BOX_HANDLES.map(({ handle, className }) => (
                   <span
                     key={handle}
                     aria-hidden="true"

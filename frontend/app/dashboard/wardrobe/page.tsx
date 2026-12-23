@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Plus, Search, Heart, Grid3X3, Loader2, AlertCircle, Droplets, ArrowUpDown, SlidersHorizontal, X, Download, LayoutGrid, List as ListIcon } from 'lucide-react';
+import { Plus, Search, Heart, Grid3X3, Loader2, AlertCircle, Droplets, ArrowUpDown, SlidersHorizontal, X, Download, ChevronRight, Sparkles, LayoutGrid, List as ListIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -21,7 +22,7 @@ import { ClosetView } from '@/components/closet/closet-view';
 import { ItemCardSkeleton } from '@/components/closet/item-card';
 import { ItemDetailDialog } from '@/components/item-detail-dialog';
 import { BulkActionToolbar, BulkSelection } from '@/components/bulk-action-toolbar';
-import { useItems, useItem, useItemTypes, useReanalyzeItem, useCancelAnalysis, useBulkDeleteItems, useBulkReanalyzeItems, useBulkCancelAnalysis, useBulkRotateItems, useBulkRemoveBackgroundItems, useRemoveBackground, useTaggingProgress, usePhotoJobRefresh, BulkItemFilters, BulkOperationParams, deriveQueueSummary } from '@/lib/hooks/use-items';
+import { useItems, useItem, useReanalyzeItem, useCancelAnalysis, useBulkDeleteItems, useBulkReanalyzeItems, useBulkCancelAnalysis, useBulkRotateItems, useBulkRemoveBackgroundItems, useRemoveBackground, useTaggingProgress, usePhotoJobRefresh, BulkItemFilters, BulkOperationParams, deriveQueueSummary } from '@/lib/hooks/use-items';
 import { useLayout } from '@/lib/hooks/use-layout';
 import { useUserTimezone } from '@/lib/hooks/use-user';
 import { usePreferences } from '@/lib/hooks/use-preferences';
@@ -84,7 +85,7 @@ export default function WardrobePage() {
   const tc = useTranslations('common');
   const tNav = useTranslations('nav');
   const clothingTypes = useClothingTypes();
-  const [addDialogOpen, setAddDialogOpen] = useState(false);
+  const [addDialogOpen, setAddDialogOpen] = useState(() => searchParams.get('add') === 'true');
   const [exportDialogOpen, setExportDialogOpen] = useState(false);
   const [queuePanelOpen, setQueuePanelOpen] = useState(false);
   const [selection, setSelection] = useState<BulkSelection>({
@@ -148,6 +149,8 @@ export default function WardrobePage() {
   // Keep filters/page/sort in the URL so a refresh or shared link preserves them
   useEffect(() => {
     const params = new URLSearchParams(searchParams.toString());
+    // It opened the dialog. Left in, a refresh would open it again.
+    params.delete('add');
 
     if (search) params.set('search', search); else params.delete('search');
     if (typeFilter !== 'all') params.set('type', typeFilter); else params.delete('type');
@@ -183,8 +186,6 @@ export default function WardrobePage() {
   // Fetch items with automatic polling (faster when items are processing)
   const { data, isLoading, error } = useItems(filters, page, pageSize);
   const { data: taggingProgress } = useTaggingProgress();
-  const { data: itemTypes } = useItemTypes();
-  const ownTypes = clothingTypes.filter(({ value }) => itemTypes?.some(({ type }) => type === value));
   const reanalyze = useReanalyzeItem();
   const cancelAnalysis = useCancelAnalysis();
   const bulkDelete = useBulkDeleteItems();
@@ -416,7 +417,7 @@ export default function WardrobePage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex items-center justify-between sm:justify-start gap-3">
-            <h1 className={isGallery ? 'min-w-0 text-[clamp(1.5rem,20vw_-_2.6rem,2.25rem)] font-normal text-foreground' : 'text-2xl font-bold tracking-tight'}>
+            <h1 className={isGallery ? 'min-w-0 !text-[clamp(1.5rem,20vw_-_2.6rem,2.25rem)] font-normal text-foreground' : 'text-2xl font-bold tracking-tight'}>
               {isGallery ? tNav('wardrobe') : t('title')}
             </h1>
             <div className="flex items-center gap-1.5 sm:hidden">
@@ -505,8 +506,8 @@ export default function WardrobePage() {
 
       <div className="space-y-3">
         {/* Main row: search + sort + filter toggle */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
+        <div className="flex gap-2">
+          <div className="relative min-w-0 flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder={t('search')}
@@ -526,11 +527,17 @@ export default function WardrobePage() {
                 setPage(1);
               }}
             >
-              <SelectTrigger className="w-full sm:w-[180px]">
-                <ArrowUpDown className="h-3.5 w-3.5 mr-1.5 shrink-0" />
-                <SelectValue />
+              <SelectTrigger
+                aria-label={t('sort.label')}
+                title={t(`sort.${SORT_LABEL_KEYS[sortIndex]}`)}
+                className={cn(
+                  'w-10 shrink-0 justify-center p-0 [&>svg:last-child]:hidden',
+                  sortIndex !== 0 && 'border-primary bg-primary text-primary-foreground'
+                )}
+              >
+                <ArrowUpDown className="h-4 w-4" aria-hidden="true" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent align="end">
                 {SORT_OPTIONS.map((opt, i) => (
                   <SelectItem key={i} value={String(i)}>
                     {t(`sort.${SORT_LABEL_KEYS[i]}`)}
@@ -556,55 +563,42 @@ export default function WardrobePage() {
           </div>
         </div>
 
+        {aiUiEnabled && (
+          <Button size="lg" className="w-full justify-between sm:w-auto" asChild>
+            <Link href="/dashboard/suggest">
+              <Sparkles className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+              <span className={cn('flex-1 px-3 text-left', isGallery && 'font-heading text-xl italic')}>
+                {tNav('suggestOutfit')}
+              </span>
+              <ChevronRight className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
+            </Link>
+          </Button>
+        )}
+
         {isGallery && (
-          <>
-            <div
-              role="group"
-              aria-label={t('allTypes')}
-              className="-mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
-            >
-              {[{ value: 'all', label: t('allTypes') }, ...ownTypes].map(({ value, label }) => (
+          <div className="flex items-center justify-between gap-3">
+            <p>{t('itemCount', { count: total })}</p>
+            <div className="flex overflow-hidden rounded-md border" role="group" aria-label={t('view.label')}>
+              {([
+                { list: false, icon: LayoutGrid, label: t('view.grid') },
+                { list: true, icon: ListIcon, label: t('view.list') },
+              ] as const).map(({ list, icon: Icon, label }) => (
                 <button
-                  key={value}
+                  key={label}
                   type="button"
-                  aria-pressed={typeFilter === value}
-                  onClick={() => {
-                    setTypeFilter(value);
-                    setPage(1);
-                  }}
+                  aria-pressed={asList === list}
+                  aria-label={label}
+                  onClick={() => setAsList(list)}
                   className={cn(
-                    'min-h-11 shrink-0 rounded-md px-3.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    typeFilter === value ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'
+                    'grid h-11 w-11 place-items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                    asList === list && 'bg-secondary'
                   )}
                 >
-                  {label}
+                  <Icon className="h-4 w-4" aria-hidden="true" />
                 </button>
               ))}
             </div>
-            <div className="flex items-center justify-between gap-3">
-              <p>{t('itemCount', { count: total })}</p>
-              <div className="flex overflow-hidden rounded-md border" role="group" aria-label={t('view.label')}>
-                {([
-                  { list: false, icon: LayoutGrid, label: t('view.grid') },
-                  { list: true, icon: ListIcon, label: t('view.list') },
-                ] as const).map(({ list, icon: Icon, label }) => (
-                  <button
-                    key={label}
-                    type="button"
-                    aria-pressed={asList === list}
-                    aria-label={label}
-                    onClick={() => setAsList(list)}
-                    className={cn(
-                      'grid h-11 w-11 place-items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                      asList === list && 'bg-secondary'
-                    )}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </>
+          </div>
         )}
 
         {/* Expandable filter row */}

@@ -13,6 +13,7 @@ import { normalizeColor } from '@/lib/colors';
 import { useUpdateItem } from '@/lib/hooks/use-items';
 import { useClothingColors, useSubtypeLabel, useTypeLabel } from '@/lib/hooks/use-translated-constants';
 import type { Layout } from '@/lib/themes';
+import { isArched } from '@/lib/mosaic';
 import { cn } from '@/lib/utils';
 
 interface ViewProps {
@@ -221,8 +222,8 @@ function GalleryView({ items }: ViewProps) {
   };
 
   return (
-    <div className="grid grid-cols-3 gap-2.5 md:grid-cols-4 xl:grid-cols-6">
-      {items.map((props) => {
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
+      {items.map((props, index) => {
         const { item } = props;
         const color = item.primary_color ? normalizeColor(item.primary_color) : null;
         const colorName = clothingColors.find(({ value }) => value === color)?.name ?? item.primary_color;
@@ -236,11 +237,13 @@ function GalleryView({ items }: ViewProps) {
               {...props}
               small
               showFavorite={false}
-              className="aspect-[3/4]"
-              sizes="(max-width: 768px) 33vw, (max-width: 1280px) 25vw, 17vw"
+              className={cn('m-2.5 mb-0 aspect-[6/7]', isArched(index) && 'rounded-b-sm rounded-t-full')}
+              // The marks in the corners stay outside of the arch, so only the image is cut.
+              imageClassName={cn(isArched(index) && 'rounded-b-sm rounded-t-full')}
+              sizes="(max-width: 768px) 50vw, (max-width: 1280px) 25vw, 17vw"
             />
-            <NameButton narrow className="w-full px-2 pt-2 text-sm font-medium leading-tight">{nameOf(props)}</NameButton>
-            <div className="mt-auto flex items-center justify-between pl-2">
+            <NameButton narrow className="w-full px-3 pt-2.5 font-heading text-lg italic leading-[1.1]">{nameOf(props)}</NameButton>
+            <div className="mt-auto flex items-center justify-between pl-3 pr-1">
               <span className="min-w-0 truncate text-xs text-muted-foreground">{colorName ?? typeLabel(item.type)}</span>
               <button
                 type="button"

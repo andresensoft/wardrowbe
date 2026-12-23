@@ -198,7 +198,8 @@
       "original": "黑白",
       "sage": "鼠尾草绿",
       "sand": "沙色",
-      "sunshine": "阳光黄"
+      "sunshine": "阳光黄",
+      "salon": "沙龙"
     },
     "cornerNames": {
       "extra": "很圆",
@@ -213,7 +214,7 @@
       "boutique": "造型和衣橱都挂在挂衣杆上",
       "compact": "天气、造型和未来几天一目了然",
       "magazine": "像时尚杂志一样的大幅造型",
-      "mosaic": "轻轻浮动的方块，其余内容都在个人页",
+      "mosaic": "不断移动、常看常新的磁贴",
       "stack": "向右或向左滑动造型",
       "standard": "熟悉的布局，卡片加底部栏"
     },
@@ -234,7 +235,8 @@
       "fashion": "时尚",
       "modern": "现代",
       "soft": "柔和",
-      "timeless": "隽永"
+      "timeless": "隽永",
+      "salon": "沙龙"
     },
     "mode": "模式",
     "modeHint": "模式仅保存在此设备上。",
@@ -242,6 +244,12 @@
       "dark": "深色",
       "light": "浅色",
       "system": "自动"
+    },
+    "motion": "磁贴动效",
+    "motions": {
+      "shuffle": "重新排列",
+      "still": "关闭",
+      "stream": "滚动"
     },
     "sample": {
       "day": "星期二",
@@ -340,7 +348,8 @@
   "reset": "重置",
   "styleProfile": {
     "description": "调整穿搭推荐中每种风格的偏好程度",
-    "title": "风格档案"
+    "title": "风格档案",
+    "saveError": "无法保存风格档案"
   },
   "subtitle": "管理您的偏好和账号设置",
   "temperature": {

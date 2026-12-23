@@ -158,5 +158,6 @@
   "AI_DISABLED": "L’IA est désactivée.",
   "AI_TOO_MANY_IMAGES": "{max} images au maximum par requête.",
   "PLUGIN_KEY_EXISTS": "Ce plugin a déjà une clé.",
-  "PLUGIN_SWITCHED_OFF": "Activez d’abord le plugin."
+  "PLUGIN_SWITCHED_OFF": "Activez d’abord le plugin.",
+  "IMAGE_CROP_FAILED": "Nous n'avons pas pu recadrer la photo. Veuillez réessayer."
 }

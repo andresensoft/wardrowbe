@@ -310,6 +310,49 @@
   --heading: 220 21% 94.5%;
 }
 
+[data-color-theme='salon'] {
+  --background: 36 51% 83.3%;
+  --foreground: 10 36% 13.5%;
+  --card: 37 59% 91.4%;
+  --card-foreground: 10 36% 13.5%;
+  --popover: 37 59% 91.4%;
+  --popover-foreground: 10 36% 13.5%;
+  --primary: 347 70% 25.1%;
+  --primary-foreground: 34 79% 92.5%;
+  --secondary: 36 44% 77.5%;
+  --secondary-foreground: 10 36% 13.5%;
+  --muted: 36 44% 77.5%;
+  --muted-foreground: 18 25% 30.4%;
+  --accent: 17 51% 83.3%;
+  --accent-foreground: 346 71% 21.6%;
+  --border: 35 39% 71.8%;
+  --input: 35 33% 64.1%;
+  --ring: 347 70% 25.1%;
+  --heading: 10 36% 13.5%;
+}
+
+.dark[data-color-theme='salon'],
+.dark [data-color-theme='salon'] {
+  --background: 23 36% 17.1%;
+  --foreground: 36 65% 90.0%;
+  --card: 25 34% 22.5%;
+  --card-foreground: 36 65% 90.0%;
+  --popover: 25 34% 22.5%;
+  --popover-foreground: 36 65% 90.0%;
+  --primary: 37 55% 78.2%;
+  --primary-foreground: 23 36% 17.1%;
+  --secondary: 24 30% 27.1%;
+  --secondary-foreground: 36 65% 90.0%;
+  --muted: 24 30% 27.1%;
+  --muted-foreground: 34 41% 76.7%;
+  --accent: 19 31% 31.8%;
+  --accent-foreground: 36 73% 91.4%;
+  --border: 26 28% 32.7%;
+  --input: 26 25% 39.2%;
+  --ring: 37 55% 78.2%;
+  --heading: 36 65% 90.0%;
+}
+
 /*
  * The user's own accent, on <html> only, so that gallery previews keep their own colours. The
  * --custom-* values are computed in lib/themes.ts.
@@ -385,6 +428,19 @@ html.dark[data-accent] {
 [data-font='timeless'] .font-heading,
 [data-font='timeless'].font-heading {
   font-weight: 400;
+}
+
+[data-font='salon'] {
+  --font-heading: var(--font-bodoni);
+  --font-body: var(--font-figtree);
+}
+
+/* The hairlines of Bodoni are cut for posters. A text size of the letter keeps them visible on a phone. */
+[data-font='salon'] :is(h1, h2, h3):not(.font-sans, .uppercase),
+[data-font='salon'] .font-heading,
+[data-font='salon'].font-heading {
+  font-variation-settings: 'opsz' 26;
+  font-weight: 450;
 }
 
 /* Marcellus has a single weight, and the bold a browser fakes from it looks smudged. */

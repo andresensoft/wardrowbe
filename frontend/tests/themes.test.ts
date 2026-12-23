@@ -160,6 +160,7 @@ describe('layout', () => {
       closet: 'rail',
       navigation: 'tabs',
       outfits: 'cards',
+      motion: 'shuffle',
     });
   });
 });

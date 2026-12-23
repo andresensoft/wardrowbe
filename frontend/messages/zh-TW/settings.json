@@ -198,7 +198,8 @@
       "original": "黑白",
       "sage": "鼠尾草綠",
       "sand": "沙色",
-      "sunshine": "陽光黃"
+      "sunshine": "陽光黃",
+      "salon": "沙龍"
     },
     "cornerNames": {
       "extra": "很圓",
@@ -213,7 +214,7 @@
       "boutique": "造型和衣櫥都掛在吊衣桿上",
       "compact": "天氣、造型和未來幾天一目了然",
       "magazine": "像時尚雜誌一樣的大幅造型",
-      "mosaic": "輕輕浮動的方塊，其餘內容都在個人頁",
+      "mosaic": "不斷移動、常看常新的磚塊",
       "stack": "向右或向左滑動造型",
       "standard": "熟悉的版面，卡片加底部列"
     },
@@ -234,7 +235,8 @@
       "fashion": "時尚",
       "modern": "現代",
       "soft": "柔和",
-      "timeless": "雋永"
+      "timeless": "雋永",
+      "salon": "沙龍"
     },
     "mode": "模式",
     "modeHint": "模式只會儲存在此裝置上。",
@@ -242,6 +244,12 @@
       "dark": "深色",
       "light": "淺色",
       "system": "自動"
+    },
+    "motion": "磚塊動態",
+    "motions": {
+      "shuffle": "重新排列",
+      "still": "關閉",
+      "stream": "捲動"
     },
     "sample": {
       "day": "星期二",
@@ -340,7 +348,8 @@
   "reset": "重設",
   "styleProfile": {
     "description": "調整穿搭推薦中每種風格的偏好程度",
-    "title": "風格檔案"
+    "title": "風格檔案",
+    "saveError": "無法儲存風格檔案"
   },
   "subtitle": "管理你的偏好與帳號設定",
   "temperature": {

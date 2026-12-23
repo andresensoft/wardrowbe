@@ -5,15 +5,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { Sidebar } from '@/components/sidebar'
 import { MobileSidebar } from '@/components/mobile-sidebar'
 import { MobileNav } from '@/components/mobile-nav'
+import { THEME_LAYOUTS } from '@/lib/generated/themes'
 
 const AI_HREFS = ['/dashboard/suggest', '/dashboard/pairings', '/dashboard/learning']
 
 const NAVS = {
   'desktop sidebar': () => <Sidebar />,
   'mobile sidebar': () => <MobileSidebar open onClose={() => {}} />,
-  'mobile bottom nav': () => <MobileNav />,
-  'text menu': () => <MobileNav view="text" />,
-  'floating bar': () => <MobileNav view="pill" />,
 }
 
 function mockFeatures(response: Response | Promise<Response>) {
@@ -80,13 +78,24 @@ describe('thumb menu', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'openMenu' }))
-    await waitFor(() => expect(hrefs()).toContain('/dashboard/suggest'))
+    expect(hrefs()).toContain('/dashboard/wardrobe')
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'openMenu' }))
     fireEvent.click(screen.getByRole('link', { name: 'wardrobe' }))
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+})
+
+describe.each(THEME_LAYOUTS.navigation)('%s navigation', (view) => {
+  it('leaves suggestions to the home page and the wardrobe', async () => {
+    mockFeatures(featuresResponse({ ai_ui_enabled: true }))
+    renderNav(() => <MobileNav view={view} />)
+    const menu = screen.queryByRole('button', { name: 'openMenu' })
+    if (menu) fireEvent.click(menu)
+    expect(hrefs()).toContain('/dashboard/wardrobe')
+    expect(hrefs()).not.toContain('/dashboard/suggest')
   })
 })
 

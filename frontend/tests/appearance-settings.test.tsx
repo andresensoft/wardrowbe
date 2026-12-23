@@ -65,6 +65,19 @@ describe('AppearanceSettings', () => {
     expect(root.dataset.colorTheme).toBe('sage');
   });
 
+  it('offers the movement of the tiles only with the mosaic home page', async () => {
+    stored = { ...stored, theme_design: 'mosaic' };
+    renderSettings();
+    await waitFor(() => expect(root.dataset.design).toBe('mosaic'));
+
+    fireEvent.click(section(settings.appearance.motion));
+    fireEvent.click(button(settings.appearance.motions.stream));
+
+    await waitFor(() => expect(button(settings.appearance.motions.stream)).toHaveAttribute('aria-pressed', 'true'));
+    fireEvent.click(button(settings.appearance.designs.boutique));
+    await waitFor(() => expect(() => section(settings.appearance.motion)).toThrow());
+  });
+
   it('applies a theme at once and saves it to the account', async () => {
     renderSettings();
     await waitFor(() => expect(root.dataset.colorTheme).toBe('sage'));

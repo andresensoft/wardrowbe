@@ -158,5 +158,6 @@
   "AI_DISABLED": "AI 已关闭。",
   "AI_TOO_MANY_IMAGES": "每次请求最多 {max} 张图片。",
   "PLUGIN_KEY_EXISTS": "此插件已有密钥。",
-  "PLUGIN_SWITCHED_OFF": "请先开启插件。"
+  "PLUGIN_SWITCHED_OFF": "请先开启插件。",
+  "IMAGE_CROP_FAILED": "无法裁剪照片，请重试。"
 }

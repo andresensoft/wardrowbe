@@ -158,5 +158,6 @@
   "AI_DISABLED": "AI 已關閉。",
   "AI_TOO_MANY_IMAGES": "每次請求最多 {max} 張圖片。",
   "PLUGIN_KEY_EXISTS": "此外掛已有金鑰。",
-  "PLUGIN_SWITCHED_OFF": "請先開啟外掛。"
+  "PLUGIN_SWITCHED_OFF": "請先開啟外掛。",
+  "IMAGE_CROP_FAILED": "無法裁切照片，請再試一次。"
 }

@@ -158,5 +158,6 @@
   "AI_DISABLED": "The AI is switched off.",
   "AI_TOO_MANY_IMAGES": "At most {max} pictures per request are possible.",
   "PLUGIN_KEY_EXISTS": "This plugin already has a key.",
-  "PLUGIN_SWITCHED_OFF": "Switch the plugin on first."
+  "PLUGIN_SWITCHED_OFF": "Switch the plugin on first.",
+  "IMAGE_CROP_FAILED": "We couldn't crop the photo. Please try again."
 }

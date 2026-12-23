@@ -361,20 +361,27 @@ describe('item detail icon-only buttons', () => {
     vi.mocked(api.get).mockImplementation(emptyApiGet)
   })
 
-  it('names the toolbar buttons with aria-label, not only a tooltip', async () => {
+  it('names the header buttons with aria-label, not only a tooltip', () => {
     renderDialog()
-    await screen.findByTitle(labels.titles.findMatchingOutfits)
+    for (const name of [labels.titles.toggleFavorite, labels.actions.editItem]) {
+      expect(screen.getByTitle(name)).toHaveAttribute('aria-label', name)
+    }
+  })
+
+  it('keeps the photo tools behind the edit button', () => {
+    renderDialog()
+    expect(screen.queryByRole('group', { name: labels.titles.photoTools })).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByTitle(labels.actions.editItem))
+    const tools = within(screen.getByRole('group', { name: labels.titles.photoTools }))
     for (const name of [
-      labels.titles.toggleFavorite,
-      labels.titles.findMatchingOutfits,
-      labels.titles.suggestOutfit,
       labels.titles.rotateLeft,
       labels.titles.rotateRight,
+      labels.titles.crop,
       labels.titles.replaceImage,
       labels.titles.splitPhoto,
-      labels.actions.editItem,
     ]) {
-      expect(screen.getByTitle(name)).toHaveAttribute('aria-label', name)
+      expect(tools.getByRole('button', { name })).toBeInTheDocument()
     }
   })
 })

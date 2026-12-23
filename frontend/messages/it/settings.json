@@ -198,7 +198,8 @@
       "original": "Bianco e nero",
       "sage": "Salvia",
       "sand": "Sabbia",
-      "sunshine": "Giallo sole"
+      "sunshine": "Giallo sole",
+      "salon": "Salon"
     },
     "cornerNames": {
       "extra": "Molto arrotondati",
@@ -213,7 +214,7 @@
       "boutique": "Look e guardaroba sono appesi allo stand",
       "compact": "Meteo, look e prossimi giorni a colpo d'occhio",
       "magazine": "Un grande look, come in una rivista di moda",
-      "mosaic": "Riquadri che fluttuano dolcemente, il resto nel profilo",
+      "mosaic": "Riquadri che si muovono e si rinnovano",
       "stack": "Scorri i look verso destra o sinistra",
       "standard": "La disposizione abituale con schede e barra in basso"
     },
@@ -234,7 +235,8 @@
       "fashion": "Moda",
       "modern": "Moderno",
       "soft": "Morbido",
-      "timeless": "Senza tempo"
+      "timeless": "Senza tempo",
+      "salon": "Salon"
     },
     "mode": "Modalità",
     "modeHint": "La modalità viene ricordata solo su questo dispositivo.",
@@ -242,6 +244,12 @@
       "dark": "Scuro",
       "light": "Chiaro",
       "system": "Automatico"
+    },
+    "motion": "Movimento dei riquadri",
+    "motions": {
+      "shuffle": "Riordina",
+      "still": "Disattivato",
+      "stream": "Scorri"
     },
     "sample": {
       "day": "Martedì",
@@ -340,7 +348,8 @@
   "reset": "Ripristina",
   "styleProfile": {
     "description": "Regola quanto preferisci ogni stile nei suggerimenti di outfit",
-    "title": "Profilo di stile"
+    "title": "Profilo di stile",
+    "saveError": "Impossibile salvare il profilo di stile"
   },
   "subtitle": "Gestisci le tue preferenze e le impostazioni dell'account",
   "temperature": {

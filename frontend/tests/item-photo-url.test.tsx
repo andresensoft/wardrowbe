@@ -63,6 +63,7 @@ function renderDialog() {
     </QueryClientProvider>
   );
   const view = render(dialog({}));
+  fireEvent.click(screen.getByTitle(itemDetail.actions.editItem));
   return { rerender: (next: Partial<Item>) => view.rerender(dialog(next)) };
 }
 
@@ -81,8 +82,8 @@ beforeEach(() => {
 
 describe('item dialog photo URL after a photo change', () => {
   it.each([
-    ['rotate', () => screen.getByTitle(itemDetail.titles.rotateRight), itemDetail.actions.imageRotated],
-    ['restore', () => screen.getByTitle(itemDetail.titles.undoBackgroundRemoval), itemDetail.actions.originalRestored],
+    ['rotate', () => screen.getByRole('button', { name: itemDetail.titles.rotateRight }), itemDetail.actions.imageRotated],
+    ['restore', () => screen.getByRole('button', { name: itemDetail.titles.undoBackgroundRemoval }), itemDetail.actions.originalRestored],
   ])('never asks for the old photo again after a %s', async (_name, button, done) => {
     const { rerender } = renderDialog();
     expect(mainPhotoSrc()).toBe(OLD_URL);

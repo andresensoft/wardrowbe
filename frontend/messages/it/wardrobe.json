@@ -249,7 +249,9 @@
       "wearLogged": "Utilizzo registrato",
       "wearLogError": "Impossibile registrare l'utilizzo",
       "washed": "Capo segnato come lavato",
-      "logEarlierWear": "Registra un utilizzo in una data precedente"
+      "logEarlierWear": "Registra un utilizzo in una data precedente",
+      "imageCropped": "Immagine ritagliata",
+      "imageCropError": "Impossibile ritagliare l’immagine"
     },
     "brand": "Marca",
     "name": "Nome",
@@ -304,7 +306,9 @@
       "splitPhoto": "Dividi la foto",
       "suggestOutfit": "Crea outfit con questo capo",
       "toggleFavorite": "Aggiungi/rimuovi dai preferiti",
-      "undoBackgroundRemoval": "Annulla rimozione sfondo"
+      "undoBackgroundRemoval": "Ripristina l'originale",
+      "crop": "Ritaglia",
+      "photoTools": "Modifica foto"
     },
     "type": "Tipo",
     "unrecognizedType": "L’IA ha rilevato “{value}”, che non è un tipo supportato. Scegli il tipo più vicino qui sotto; puoi mantenere “{value}” come sottotipo.",
@@ -345,7 +349,12 @@
       "wearsSinceWash": "Utilizzi dal lavaggio: {current}/{max}",
       "wornCount": "{count, plural, one {Indossato # volta} other {Indossato # volte}}"
     },
-    "washInterval": "Intervallo lavaggio"
+    "washInterval": "Intervallo lavaggio",
+    "crop": {
+      "hint": "Trascina gli angoli finché il ritaglio è giusto.",
+      "permanent": "Ciò che tagli viene rimosso definitivamente.",
+      "undoable": "«Ripristina l’originale» riporta la foto intera."
+    }
   },
   "lightbox": {
     "openInWardrobe": "Apri nel guardaroba"
@@ -363,7 +372,8 @@
     "nameZA": "Nome Z–A",
     "newestFirst": "Più recenti prima",
     "oldestFirst": "Più vecchi prima",
-    "recentlyWorn": "Indossati di recente"
+    "recentlyWorn": "Indossati di recente",
+    "label": "Ordina"
   },
   "splitPhoto": {
     "addBox": "Aggiungi un riquadro",

@@ -67,6 +67,30 @@ def _flatten_to_rgb(image: Image.Image) -> Image.Image:
     return image
 
 
+def _pixel_box(
+    size: tuple[int, int],
+    left: float,
+    top: float,
+    width: float,
+    height: float,
+    padding: float = 0,
+) -> tuple[int, int, int, int]:
+    """A box in fractions of a photo as pixels, widened by `padding` of its longer side."""
+    full_w, full_h = size
+    x0, y0 = left * full_w, top * full_h
+    x1, y1 = x0 + width * full_w, y0 + height * full_h
+    pad = padding * max(x1 - x0, y1 - y0)
+    box = (
+        max(int(x0 - pad), 0),
+        max(int(y0 - pad), 0),
+        min(int(x1 + pad) + 1, full_w),
+        min(int(y1 + pad) + 1, full_h),
+    )
+    if box[2] - box[0] < 1 or box[3] - box[1] < 1:
+        raise CodedValueError("The box is outside the photo", code="BOX_OUTSIDE_PHOTO")
+    return box
+
+
 def _folder_of(image_path: str) -> str:
     return image_path.rsplit("/", 1)[0]
 
@@ -188,18 +212,7 @@ class ImageService:
             raise _missing_image(image_path)
         with Image.open(source) as opened:
             image = _flatten_to_rgb(opened)
-            full_w, full_h = image.size
-            x0, y0 = left * full_w, top * full_h
-            x1, y1 = x0 + width * full_w, y0 + height * full_h
-            pad = SPLIT_CROP_PADDING * max(x1 - x0, y1 - y0)
-            box = (
-                max(int(x0 - pad), 0),
-                max(int(y0 - pad), 0),
-                min(int(x1 + pad) + 1, full_w),
-                min(int(y1 + pad) + 1, full_h),
-            )
-            if box[2] - box[0] < 1 or box[3] - box[1] < 1:
-                raise CodedValueError("The box is outside the photo", code="BOX_OUTSIDE_PHOTO")
+            box = _pixel_box(image.size, left, top, width, height, padding=SPLIT_CROP_PADDING)
             output = BytesIO()
             image.crop(box).save(output, format="JPEG", quality=VARIANTS[0].quality, optimize=True)
             return output.getvalue()
@@ -343,3 +356,11 @@ class ImageService:
         angle = -90 if direction == "cw" else 90
         image = _flatten_to_rgb(Image.open(self._source(image_path)))
         return self._write_variants(image.rotate(angle, expand=True), _folder_of(image_path))
+
+    def crop_image(
+        self, image_path: str, left: float, top: float, width: float, height: float
+    ) -> dict[str, str]:
+        """Keep only a box (fractions 0-1 of the photo) and write every size under new names."""
+        image = _flatten_to_rgb(Image.open(self._source(image_path)))
+        box = _pixel_box(image.size, left, top, width, height)
+        return self._write_variants(image.crop(box), _folder_of(image_path))

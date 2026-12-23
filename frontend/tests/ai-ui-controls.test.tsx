@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import OutfitsPage from '@/app/dashboard/outfits/page'
@@ -61,11 +61,13 @@ describe.each([true, false])('AI controls with ai_ui_enabled=%s', (aiUiEnabled) 
   it('item detail dialog suggest, pairings and re-analyze buttons follow the switch', () => {
     renderWithAiUi(<ItemDetailDialog item={item} open onOpenChange={() => {}} />, aiUiEnabled)
 
-    expectShown(screen.queryByTitle('titles.suggestOutfit'))
-    expectShown(screen.queryByTitle('titles.findMatchingOutfits'))
-    expectShown(screen.queryByTitle('titles.reanalyzeWithAI'))
-    expectShown(screen.queryByTitle('titles.reanalyzeAndReplace'))
+    expectShown(screen.queryByRole('button', { name: 'titles.suggestOutfit' }))
+    expectShown(screen.queryByRole('button', { name: 'titles.findMatchingOutfits' }))
     expect(screen.getByRole('button', { name: 'actions.logWear' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByTitle('actions.editItem'))
+    expectShown(screen.queryByRole('button', { name: 'titles.reanalyzeWithAI' }))
+    expectShown(screen.queryByRole('button', { name: 'titles.reanalyzeAndReplace' }))
   })
 
   it('add item type field mentions AI detection only when the switch is on', () => {

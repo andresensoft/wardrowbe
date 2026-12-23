@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Bodoni_Moda, Instrument_Sans, Inter, Lora, Manrope, Marcellus, Newsreader, Outfit, Playfair_Display } from 'next/font/google';
+import { Bodoni_Moda, Figtree, Instrument_Sans, Inter, Lora, Manrope, Marcellus, Newsreader, Outfit, Playfair_Display } from 'next/font/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { cookies } from 'next/headers';
 import { getLocale, getMessages } from 'next-intl/server';
@@ -22,7 +22,15 @@ const playfair = Playfair_Display({
   display: 'swap',
   preload: false,
 });
-const bodoni = Bodoni_Moda({ subsets: ['latin', 'latin-ext'], variable: '--font-bodoni', display: 'swap', preload: false });
+const bodoni = Bodoni_Moda({
+  subsets: ['latin', 'latin-ext'],
+  axes: ['opsz'],
+  style: ['normal', 'italic'],
+  variable: '--font-bodoni',
+  display: 'swap',
+  preload: false,
+});
+const figtree = Figtree({ subsets: ['latin', 'latin-ext'], variable: '--font-figtree', display: 'swap', preload: false });
 const marcellus = Marcellus({
   subsets: ['latin', 'latin-ext'],
   weight: '400',
@@ -46,7 +54,7 @@ const instrument = Instrument_Sans({
   preload: false,
 });
 // On <html> because themes.css resolves the fonts there.
-const fontVariables = [inter, lora, manrope, playfair, bodoni, marcellus, outfit, newsreader, instrument]
+const fontVariables = [inter, lora, manrope, playfair, bodoni, marcellus, outfit, newsreader, instrument, figtree]
   .map((font) => font.variable)
   .join(' ');
 

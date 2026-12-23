@@ -158,5 +158,6 @@
   "AI_DISABLED": "Die KI ist ausgeschaltet.",
   "AI_TOO_MANY_IMAGES": "Pro Anfrage sind höchstens {max} Bilder möglich.",
   "PLUGIN_KEY_EXISTS": "Dieses Plugin hat schon einen Schlüssel.",
-  "PLUGIN_SWITCHED_OFF": "Schalte das Plugin zuerst ein."
+  "PLUGIN_SWITCHED_OFF": "Schalte das Plugin zuerst ein.",
+  "IMAGE_CROP_FAILED": "Das Foto konnte nicht zugeschnitten werden. Bitte versuche es erneut."
 }

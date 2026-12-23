@@ -8,6 +8,14 @@ export interface Box {
 
 export type Handle = 'nw' | 'ne' | 'sw' | 'se';
 
+/** Where the corner of a box that can be dragged sits. */
+export const BOX_HANDLES: { handle: Handle; className: string }[] = [
+  { handle: 'nw', className: '-left-2 -top-2 cursor-nwse-resize' },
+  { handle: 'ne', className: '-right-2 -top-2 cursor-nesw-resize' },
+  { handle: 'sw', className: '-bottom-2 -left-2 cursor-nesw-resize' },
+  { handle: 'se', className: '-bottom-2 -right-2 cursor-nwse-resize' },
+];
+
 /** Smallest side a box may have, as a share of the photo. Matches what the server accepts. */
 export const MIN_BOX_SIDE = 0.05;
 export const MAX_BOXES = 8;

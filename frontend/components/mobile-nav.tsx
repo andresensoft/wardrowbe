@@ -3,11 +3,9 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Shirt, Sparkles, LayoutGrid, Menu, Settings, UserRound, X, type LucideIcon } from 'lucide-react';
+import { Home, Shirt, LayoutGrid, Menu, Settings, UserRound, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { isAiRoute } from '@/lib/ai-routes';
 import type { Layout } from '@/lib/themes';
-import { useAiUiEnabled } from '@/lib/hooks/use-features';
 import { useTranslations } from 'next-intl';
 
 interface NavEntry {
@@ -179,7 +177,6 @@ const NAV_VIEWS: Record<Exclude<Layout['navigation'], 'profile'>, NavView> = {
 export function MobileNav({ view = 'tabs' }: { view?: Layout['navigation'] }) {
   const pathname = usePathname();
   const t = useTranslations('nav');
-  const aiUiEnabled = useAiUiEnabled();
 
   const isAt = (...routes: string[]) => routes.some((route) => pathname === route || pathname.startsWith(route + '/'));
 
@@ -192,7 +189,7 @@ export function MobileNav({ view = 'tabs' }: { view?: Layout['navigation'] }) {
         entries={[
           { name: t('home'), href: '/dashboard', icon: Home, isActive: isHome },
           { name: t('wardrobe'), href: '/dashboard/wardrobe', icon: Shirt, isActive: isWardrobe },
-          { name: t('outfits'), href: '/dashboard/outfits', icon: Sparkles, isActive: isOutfits },
+          { name: t('outfits'), href: '/dashboard/outfits', icon: LayoutGrid, isActive: isOutfits },
           {
             name: t('profile'),
             href: '/dashboard/profile',
@@ -205,17 +202,15 @@ export function MobileNav({ view = 'tabs' }: { view?: Layout['navigation'] }) {
     );
   }
 
-  const entries = [    { name: t('dashboard'), href: '/dashboard', icon: Home },
+  const entries = [
+    { name: t('dashboard'), href: '/dashboard', icon: Home },
     { name: t('wardrobe'), href: '/dashboard/wardrobe', icon: Shirt },
-    { name: t('suggest'), href: '/dashboard/suggest', icon: Sparkles },
     { name: t('outfits'), href: '/dashboard/outfits', icon: LayoutGrid },
     { name: t('settings'), href: '/dashboard/settings', icon: Settings },
-  ]
-    .filter((item) => aiUiEnabled || !isAiRoute(item.href))
-    .map((item) => ({
-      ...item,
-      isActive: item.href === '/dashboard' ? pathname === '/dashboard' : isAt(item.href),
-    }));
+  ].map((item) => ({
+    ...item,
+    isActive: item.href === '/dashboard' ? pathname === '/dashboard' : isAt(item.href),
+  }));
 
   const View = NAV_VIEWS[view];
   return <View entries={entries} />;

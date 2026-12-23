@@ -1,13 +1,13 @@
 {
   "default": "original",
-  "supported": ["original", "bordeaux", "sage", "midnight", "cherry", "sand", "sunshine", "cobalt"],
+  "supported": ["original", "bordeaux", "sage", "midnight", "cherry", "sand", "sunshine", "cobalt", "salon"],
   "designs": {
     "default": "standard",
     "supported": ["standard", "magazine", "boutique", "stack", "compact", "mosaic"]
   },
   "fonts": {
     "default": "clear",
-    "supported": ["clear", "modern", "soft", "classic", "elegant", "fashion", "book", "timeless"]
+    "supported": ["clear", "modern", "soft", "classic", "elegant", "fashion", "book", "timeless", "salon"]
   },
   "corners": {
     "default": "slight",
@@ -17,6 +17,7 @@
     "home": ["cards", "magazine", "boutique", "stack", "plan", "mosaic"],
     "closet": ["cards", "large", "rail", "grid", "list", "gallery"],
     "navigation": ["tabs", "text", "pill", "thumb", "profile"],
-    "outfits": ["cards", "gallery"]
+    "outfits": ["cards", "gallery"],
+    "motion": ["shuffle", "stream", "still"]
   }
 }

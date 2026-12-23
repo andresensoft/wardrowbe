@@ -165,7 +165,8 @@ export function AppearanceSettings() {
   });
 
   const layout = resolveLayout({ design, layout: ownLayout });
-  const hasOwnLayout = Object.keys(ownLayout).length > 0;
+  const { motion: ownMotion, ...ownAreas } = ownLayout;
+  const hasOwnLayout = Object.keys(ownAreas).length > 0;
   const designName = t(`designs.${design}`);
   const intended = STYLE_OF_DESIGN[design];
   const isIntended =
@@ -223,7 +224,7 @@ export function AppearanceSettings() {
               key={id}
               name={t(`designs.${id}`)}
               selected={design === id}
-              onClick={() => change({ theme_design: id, ...(hasOwnLayout && { theme_layout: null }) })}
+              onClick={() => change({ theme_design: id, ...(Object.keys(ownLayout).length > 0 && { theme_layout: null }) })}
             >
               <AppearancePreview
                 page={{ home: LAYOUT_OF_DESIGN[id].home }}
@@ -320,6 +321,21 @@ export function AppearanceSettings() {
               ))}
             </div>
           </Section>
+
+          {layout.home === 'mosaic' && (
+            <Section title={t('motion')} value={t(`motions.${layout.motion}`)} {...toggle('motion')}>
+              <div className="grid grid-cols-3 gap-2">
+                {THEME_LAYOUTS.motion.map((id) => (
+                  <OptionTile
+                    key={id}
+                    name={t(`motions.${id}`)}
+                    selected={layout.motion === id}
+                    onClick={() => pickView('motion', id)}
+                  />
+                ))}
+              </div>
+            </Section>
+          )}
         </div>
         {isIntended ? (
           <p className="text-sm text-muted-foreground">{t('styleIsIntended', { design: designName })}</p>
@@ -362,7 +378,7 @@ export function AppearanceSettings() {
                 <Button
                   variant="outline"
                   className="h-auto min-h-11 w-full whitespace-normal"
-                  onClick={() => change({ theme_layout: null })}
+                  onClick={() => change({ theme_layout: ownMotion ? { motion: ownMotion } : null })}
                 >
                   {t('areas.reset', { design: designName })}
                 </Button>
