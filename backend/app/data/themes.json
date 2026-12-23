@@ -3,7 +3,7 @@
   "supported": ["original", "bordeaux", "sage", "midnight", "cherry", "sand", "sunshine", "cobalt", "salon"],
   "designs": {
     "default": "standard",
-    "supported": ["standard", "magazine", "boutique", "stack", "compact", "mosaic"]
+    "supported": ["mosaic", "boutique", "magazine", "standard", "stack", "compact"]
   },
   "fonts": {
     "default": "clear",

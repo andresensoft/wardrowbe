@@ -41,7 +41,7 @@ export interface Style {
   corners: Corners;
 }
 
-/** The style each design was drawn with. Only a suggestion: a new design keeps the style in use. */
+/** The style each design was drawn with, which comes with it until the user picks another. */
 export const STYLE_OF_DESIGN: Record<Design, Style> = {
   standard: { color: 'original', font: 'clear', corners: 'slight' },
   magazine: { color: 'cherry', font: 'fashion', corners: 'square' },
@@ -245,4 +245,29 @@ export function applyAppearance(appearance: Appearance): void {
   for (const [name, value] of Object.entries(style)) root.style.setProperty(name, value);
 
   document.cookie = `${APPEARANCE_COOKIE}=${serializeAppearance(appearance)};path=/;max-age=${APPEARANCE_COOKIE_MAX_AGE};SameSite=Lax`;
+}
+
+/** A design just as it was drawn. The movement of the tiles is a matter of comfort, not of looks, so it stays. */
+export function designAsDrawn(design: Design, { motion }: Partial<Layout> = {}) {
+  const { color, font, corners } = STYLE_OF_DESIGN[design];
+  return {
+    theme_design: design,
+    color_theme: color,
+    accent_color: null,
+    theme_font: font,
+    theme_corners: corners,
+    theme_layout: motion ? { motion } : null,
+  };
+}
+
+/** Whether the user picked nothing apart from the design. */
+export function isAsDrawn({ design, color, font, corners, accent, layout }: Appearance): boolean {
+  const style = STYLE_OF_DESIGN[design];
+  return (
+    accent === null &&
+    color === style.color &&
+    font === style.font &&
+    corners === style.corners &&
+    Object.keys(layout).every((part) => part === 'motion')
+  );
 }

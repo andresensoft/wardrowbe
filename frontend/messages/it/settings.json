@@ -160,12 +160,7 @@
   },
   "appearance": {
     "accentCustom": "Colore di accento personalizzato",
-    "accentHint": "La luminosità viene regolata se necessario, così testo e pulsanti restano leggibili.",
-    "accentRemove": "Rimuovi",
     "areas": {
-      "label": "Aree",
-      "like": "Come {design}",
-      "mixed": "Misto",
       "navigation": {
         "pill": "Barra fluttuante",
         "profile": "Barra con profilo",
@@ -173,8 +168,6 @@
         "text": "Menu di testo in alto",
         "thumb": "Pulsante per il pollice"
       },
-      "otherPages": "Suggerimenti e altre pagine",
-      "otherPagesHint": "La loro disposizione è uguale in ogni design. Colore, carattere e angoli valgono anche lì.",
       "outfits": {
         "cards": "Schede grandi",
         "gallery": "Due colonne"
@@ -182,14 +175,12 @@
       "parts": {
         "closet": "Guardaroba",
         "home": "Pagina iniziale",
-        "navigation": "Navigazione sul telefono",
+        "navigation": "Menu sul telefono",
         "outfits": "Outfit"
       },
-      "reset": "Tutte le aree come {design}",
-      "title": "Disposizione per area"
+      "title": "Combina le pagine"
     },
     "color": "Colore",
-    "colorWithAccent": "{color}, accento personalizzato",
     "colors": {
       "bordeaux": "Bordeaux",
       "cherry": "Rosso ciliegia",
@@ -208,16 +199,9 @@
       "square": "Squadrati"
     },
     "corners": "Angoli",
-    "description": "Salvato nel tuo account e applicato subito",
+    "customColor": "Personalizzato",
+    "description": "Tocca quello che ti piace.",
     "design": "Design",
-    "designHints": {
-      "boutique": "Look e guardaroba sono appesi allo stand",
-      "compact": "Meteo, look e prossimi giorni a colpo d'occhio",
-      "magazine": "Un grande look, come in una rivista di moda",
-      "mosaic": "Riquadri che si muovono e si rinnovano",
-      "stack": "Scorri i look verso destra o sinistra",
-      "standard": "La disposizione abituale con schede e barra in basso"
-    },
     "designs": {
       "boutique": "Boutique",
       "compact": "Compatto",
@@ -225,6 +209,10 @@
       "mosaic": "Mosaico",
       "stack": "Mazzo di carte",
       "standard": "Standard"
+    },
+    "details": {
+      "title": "Dettagli",
+      "description": "Tutto è già abbinato. Qui cambi i singoli dettagli."
     },
     "font": "Carattere",
     "fonts": {
@@ -239,7 +227,6 @@
       "salon": "Salon"
     },
     "mode": "Modalità",
-    "modeHint": "La modalità viene ricordata solo su questo dispositivo.",
     "modes": {
       "dark": "Scuro",
       "light": "Chiaro",
@@ -251,14 +238,14 @@
       "still": "Disattivato",
       "stream": "Scorri"
     },
+    "replaced": "I tuoi colori e dettagli sono stati sostituiti.",
+    "reset": "Ripristina {design}",
     "sample": {
       "day": "Martedì",
       "look": "Al caldo in ufficio"
     },
-    "style": "Personalizza lo stile",
-    "styleIsIntended": "Colore, carattere e angoli sono quelli previsti per {design}.",
-    "styleReset": "Stile previsto per {design}",
-    "title": "Aspetto"
+    "title": "Aspetto",
+    "undo": "Annulla"
   },
   "body": {
     "bodyLabel": "Corpo",

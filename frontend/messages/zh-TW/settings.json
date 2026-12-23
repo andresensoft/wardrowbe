@@ -160,12 +160,7 @@
   },
   "appearance": {
     "accentCustom": "自訂強調色",
-    "accentHint": "必要時會調整亮度，確保文字和按鈕清晰可讀。",
-    "accentRemove": "移除",
     "areas": {
-      "label": "區域",
-      "like": "與{design}相同",
-      "mixed": "混合",
       "navigation": {
         "pill": "懸浮列",
         "profile": "附個人頁的底列",
@@ -173,8 +168,6 @@
         "text": "頂部文字選單",
         "thumb": "拇指按鈕"
       },
-      "otherPages": "建議和其他頁面",
-      "otherPagesHint": "它們的版面在每種設計中都相同。顏色、字型和圓角同樣適用。",
       "outfits": {
         "cards": "大卡片",
         "gallery": "兩欄"
@@ -182,14 +175,12 @@
       "parts": {
         "closet": "衣櫥",
         "home": "首頁",
-        "navigation": "手機導覽",
+        "navigation": "手機選單",
         "outfits": "穿搭"
       },
-      "reset": "所有區域與{design}相同",
-      "title": "各區域版面"
+      "title": "混搭頁面"
     },
     "color": "顏色",
-    "colorWithAccent": "{color}，自訂強調色",
     "colors": {
       "bordeaux": "波爾多紅",
       "cherry": "櫻桃紅",
@@ -208,16 +199,9 @@
       "square": "直角"
     },
     "corners": "圓角",
-    "description": "儲存到你的帳戶並立即套用",
+    "customColor": "自訂",
+    "description": "點按你喜歡的樣式。",
     "design": "設計",
-    "designHints": {
-      "boutique": "造型和衣櫥都掛在吊衣桿上",
-      "compact": "天氣、造型和未來幾天一目了然",
-      "magazine": "像時尚雜誌一樣的大幅造型",
-      "mosaic": "不斷移動、常看常新的磚塊",
-      "stack": "向右或向左滑動造型",
-      "standard": "熟悉的版面，卡片加底部列"
-    },
     "designs": {
       "boutique": "精品店",
       "compact": "緊湊",
@@ -225,6 +209,10 @@
       "mosaic": "馬賽克",
       "stack": "卡片堆",
       "standard": "標準"
+    },
+    "details": {
+      "title": "細節調整",
+      "description": "整體已經搭配好，可在這裡單獨修改。"
     },
     "font": "字型",
     "fonts": {
@@ -239,7 +227,6 @@
       "salon": "沙龍"
     },
     "mode": "模式",
-    "modeHint": "模式只會儲存在此裝置上。",
     "modes": {
       "dark": "深色",
       "light": "淺色",
@@ -251,14 +238,14 @@
       "still": "關閉",
       "stream": "捲動"
     },
+    "replaced": "你的自訂顏色和細節已被取代。",
+    "reset": "重設{design}",
     "sample": {
       "day": "星期二",
       "look": "溫暖通勤"
     },
-    "style": "調整風格",
-    "styleIsIntended": "顏色、字型和圓角均為{design}的預設。",
-    "styleReset": "恢復{design}的預設風格",
-    "title": "外觀"
+    "title": "外觀",
+    "undo": "復原"
   },
   "body": {
     "bodyLabel": "身體",

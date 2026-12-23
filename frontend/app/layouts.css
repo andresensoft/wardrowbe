@@ -235,7 +235,7 @@
 }
 
 /* The rest of the app in the same hand: a fine line inside every card, and titles as on a magazine cover. */
-[data-design='mosaic'] .rounded-lg.border.bg-card {
+[data-design='mosaic'] .rounded-lg.border.bg-card:not([data-preview] *) {
   outline: 1px solid hsl(var(--foreground) / 0.12);
   outline-offset: -6px;
 }

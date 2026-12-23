@@ -160,12 +160,7 @@
   },
   "appearance": {
     "accentCustom": "Custom accent color",
-    "accentHint": "Brightness is adjusted where needed so that text and buttons stay readable.",
-    "accentRemove": "Remove",
     "areas": {
-      "label": "Areas",
-      "like": "Like {design}",
-      "mixed": "Mixed",
       "navigation": {
         "pill": "Floating bar",
         "profile": "Bar with profile",
@@ -173,8 +168,6 @@
         "text": "Text menu at the top",
         "thumb": "Thumb button"
       },
-      "otherPages": "Suggestions and other pages",
-      "otherPagesHint": "Their layout is the same in every design. Color, font and corners apply there too.",
       "outfits": {
         "cards": "Large cards",
         "gallery": "Two columns"
@@ -182,14 +175,12 @@
       "parts": {
         "closet": "Wardrobe",
         "home": "Home page",
-        "navigation": "Navigation on phones",
+        "navigation": "Menu on phones",
         "outfits": "Outfits"
       },
-      "reset": "All areas like {design}",
-      "title": "Layout by area"
+      "title": "Mix pages"
     },
     "color": "Color",
-    "colorWithAccent": "{color}, custom accent",
     "colors": {
       "bordeaux": "Bordeaux",
       "cherry": "Cherry red",
@@ -208,16 +199,9 @@
       "square": "Square"
     },
     "corners": "Corners",
-    "description": "Saved to your account and applied right away",
+    "customColor": "Custom",
+    "description": "Tap what you like.",
     "design": "Design",
-    "designHints": {
-      "boutique": "Looks and wardrobe hang on the clothes rail",
-      "compact": "Weather, look and the next days at a glance",
-      "magazine": "One big look, as in a fashion magazine",
-      "mosaic": "Tiles that move and keep showing something new",
-      "stack": "Swipe looks to the right or left",
-      "standard": "The familiar layout with cards and a bar at the bottom"
-    },
     "designs": {
       "boutique": "Boutique",
       "compact": "Compact",
@@ -225,6 +209,10 @@
       "mosaic": "Mosaic",
       "stack": "Card stack",
       "standard": "Standard"
+    },
+    "details": {
+      "title": "Fine-tuning",
+      "description": "Everything already goes together. Change single things here."
     },
     "font": "Font",
     "fonts": {
@@ -239,7 +227,6 @@
       "salon": "Salon"
     },
     "mode": "Mode",
-    "modeHint": "The mode is remembered on this device only.",
     "modes": {
       "dark": "Dark",
       "light": "Light",
@@ -251,14 +238,14 @@
       "still": "Off",
       "stream": "Flow"
     },
+    "replaced": "Your own colors and fine-tuning were replaced.",
+    "reset": "Reset {design}",
     "sample": {
       "day": "Tuesday",
       "look": "Warm for work"
     },
-    "style": "Adjust the style",
-    "styleIsIntended": "Color, font and corners are as intended for {design}.",
-    "styleReset": "Style as intended for {design}",
-    "title": "Appearance"
+    "title": "Appearance",
+    "undo": "Undo"
   },
   "body": {
     "bodyLabel": "Body",

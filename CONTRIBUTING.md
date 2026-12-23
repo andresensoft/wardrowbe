@@ -217,7 +217,7 @@ style and the corners. Their ids live in `backend/app/data/themes.json`; after a
   `frontend/tests/themes.test.ts` fails when a variable is missing or a text colour is too faint.
 - **Font style** and **corners**: add a block to the same file.
 - **Design**: add its views to `LAYOUT_OF_DESIGN` and the style it was drawn with to `STYLE_OF_DESIGN`
-  in `frontend/lib/themes.ts`.
+  in `frontend/lib/themes.ts`. Picking a design brings that style with it; the user can change it after.
 
 Components should use the semantic Tailwind classes (`bg-card`, `text-primary`, `rounded-lg`,
 `font-heading` and so on) so that every combination reaches them.

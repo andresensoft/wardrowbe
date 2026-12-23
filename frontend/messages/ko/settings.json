@@ -160,12 +160,7 @@
   },
   "appearance": {
     "accentCustom": "사용자 지정 강조 색상",
-    "accentHint": "글자와 버튼이 잘 보이도록 필요하면 밝기를 조정해요.",
-    "accentRemove": "제거",
     "areas": {
-      "label": "영역",
-      "like": "{design}과(와) 같게",
-      "mixed": "혼합",
       "navigation": {
         "pill": "플로팅 바",
         "profile": "프로필이 있는 바",
@@ -173,8 +168,6 @@
         "text": "상단 텍스트 메뉴",
         "thumb": "엄지 버튼"
       },
-      "otherPages": "추천 및 다른 페이지",
-      "otherPagesHint": "레이아웃은 모든 디자인에서 같아요. 색상, 글꼴, 모서리는 여기에도 적용돼요.",
       "outfits": {
         "cards": "큰 카드",
         "gallery": "두 열"
@@ -182,14 +175,12 @@
       "parts": {
         "closet": "옷장",
         "home": "홈 화면",
-        "navigation": "휴대폰 내비게이션",
+        "navigation": "휴대폰 메뉴",
         "outfits": "코디"
       },
-      "reset": "모든 영역을 {design}에 맞추기",
-      "title": "영역별 레이아웃"
+      "title": "페이지 섞기"
     },
     "color": "색상",
-    "colorWithAccent": "{color}, 사용자 지정 강조",
     "colors": {
       "bordeaux": "보르도",
       "cherry": "체리 레드",
@@ -208,16 +199,9 @@
       "square": "각진"
     },
     "corners": "모서리",
-    "description": "계정에 저장되고 바로 적용돼요",
+    "customColor": "사용자 지정",
+    "description": "마음에 드는 것을 누르세요.",
     "design": "디자인",
-    "designHints": {
-      "boutique": "룩과 옷장이 행거에 걸려 있어요",
-      "compact": "날씨, 룩, 다음 며칠을 한눈에 보여줘요",
-      "magazine": "패션 잡지처럼 룩을 크게 보여줘요",
-      "mosaic": "움직이며 계속 새로워지는 타일",
-      "stack": "룩을 오른쪽이나 왼쪽으로 밀어요",
-      "standard": "카드와 하단 바가 있는 익숙한 레이아웃이에요"
-    },
     "designs": {
       "boutique": "부티크",
       "compact": "콤팩트",
@@ -225,6 +209,10 @@
       "mosaic": "모자이크",
       "stack": "카드 더미",
       "standard": "기본"
+    },
+    "details": {
+      "title": "세부 조정",
+      "description": "이미 모두 어울리게 맞춰져 있습니다. 여기에서 하나씩 바꿀 수 있습니다."
     },
     "font": "글꼴",
     "fonts": {
@@ -239,7 +227,6 @@
       "salon": "살롱"
     },
     "mode": "모드",
-    "modeHint": "모드는 이 기기에만 저장돼요.",
     "modes": {
       "dark": "다크",
       "light": "라이트",
@@ -251,14 +238,14 @@
       "still": "끄기",
       "stream": "흐르기"
     },
+    "replaced": "직접 고른 색상과 세부 조정이 바뀌었습니다.",
+    "reset": "{design} 초기화",
     "sample": {
       "day": "화요일",
       "look": "따뜻한 출근룩"
     },
-    "style": "스타일 조정",
-    "styleIsIntended": "색상, 글꼴, 모서리가 {design} 기본값이에요.",
-    "styleReset": "{design} 기본 스타일로",
-    "title": "화면 스타일"
+    "title": "화면 스타일",
+    "undo": "실행 취소"
   },
   "body": {
     "bodyLabel": "신체",

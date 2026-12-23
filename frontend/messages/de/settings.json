@@ -160,12 +160,7 @@
   },
   "appearance": {
     "accentCustom": "Eigene Akzentfarbe",
-    "accentHint": "Die Helligkeit wird bei Bedarf angepasst, damit Text und Buttons lesbar bleiben.",
-    "accentRemove": "Entfernen",
     "areas": {
-      "label": "Bereiche",
-      "like": "Wie {design}",
-      "mixed": "Gemischt",
       "navigation": {
         "pill": "Schwebende Leiste",
         "profile": "Leiste mit Profil",
@@ -173,8 +168,6 @@
         "text": "Textmenü oben",
         "thumb": "Daumenknopf"
       },
-      "otherPages": "Vorschläge und übrige Seiten",
-      "otherPagesHint": "Der Aufbau ist in jedem Design gleich. Farbe, Schrift und Ecken gelten auch dort.",
       "outfits": {
         "cards": "Große Karten",
         "gallery": "Zwei Spalten"
@@ -182,14 +175,12 @@
       "parts": {
         "closet": "Kleiderschrank",
         "home": "Startseite",
-        "navigation": "Navigation am Handy",
+        "navigation": "Menü am Handy",
         "outfits": "Outfits"
       },
-      "reset": "Alle Bereiche wie {design}",
-      "title": "Aufbau je Bereich"
+      "title": "Seiten mischen"
     },
     "color": "Farbe",
-    "colorWithAccent": "{color}, eigener Akzent",
     "colors": {
       "bordeaux": "Bordeaux",
       "cherry": "Kirschrot",
@@ -208,16 +199,9 @@
       "square": "Eckig"
     },
     "corners": "Ecken",
-    "description": "Wird in deinem Konto gespeichert und sofort angewendet",
+    "customColor": "Eigene",
+    "description": "Tippe an, was dir gefällt.",
     "design": "Design",
-    "designHints": {
-      "boutique": "Looks und Schrank hängen an der Kleiderstange",
-      "compact": "Wetter, Look und nächste Tage auf einen Blick",
-      "magazine": "Ein großer Look wie in der Modezeitschrift",
-      "mosaic": "Kacheln, die sich bewegen und immer Neues zeigen",
-      "stack": "Looks nach rechts oder links wischen",
-      "standard": "Vertrauter Aufbau mit Karten und Leiste unten"
-    },
     "designs": {
       "boutique": "Boutique",
       "compact": "Kompakt",
@@ -225,6 +209,10 @@
       "mosaic": "Mosaik",
       "stack": "Kartenstapel",
       "standard": "Standard"
+    },
+    "details": {
+      "title": "Feinheiten",
+      "description": "Alles passt schon zusammen. Hier änderst du Einzelnes."
     },
     "font": "Schrift",
     "fonts": {
@@ -239,7 +227,6 @@
       "salon": "Salon"
     },
     "mode": "Helligkeit",
-    "modeHint": "Gilt nur auf diesem Gerät.",
     "modes": {
       "dark": "Dunkel",
       "light": "Hell",
@@ -251,14 +238,14 @@
       "still": "Aus",
       "stream": "Durchlaufen"
     },
+    "replaced": "Eigene Farben und Feinheiten ersetzt.",
+    "reset": "{design} zurücksetzen",
     "sample": {
       "day": "Dienstag",
       "look": "Warm ins Büro"
     },
-    "style": "Stil anpassen",
-    "styleIsIntended": "Farbe, Schrift und Ecken sind so, wie sie für {design} vorgesehen sind.",
-    "styleReset": "Stil wie für {design} vorgesehen",
-    "title": "Aussehen"
+    "title": "Aussehen",
+    "undo": "Rückgängig"
   },
   "body": {
     "bodyLabel": "Körper",

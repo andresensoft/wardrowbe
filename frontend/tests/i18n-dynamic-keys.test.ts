@@ -70,7 +70,6 @@ const DYNAMIC_KEYS: Array<[string, readonly string[]]> = [
   ['outfits.calendar.weekDays', CALENDAR_WEEKDAYS],
   ['wardrobe.sort', WARDROBE_SORTS],
   ['settings.appearance.designs', THEME_DESIGN_CHOICES],
-  ['settings.appearance.designHints', THEME_DESIGN_CHOICES],
   ['settings.appearance.colors', SUPPORTED_THEMES],
   ['settings.appearance.fonts', THEME_FONT_CHOICES],
   ['settings.appearance.cornerNames', THEME_CORNERS_CHOICES],

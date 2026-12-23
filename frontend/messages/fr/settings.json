@@ -160,12 +160,7 @@
   },
   "appearance": {
     "accentCustom": "Couleur d'accent personnalisée",
-    "accentHint": "La luminosité est ajustée si nécessaire pour que le texte et les boutons restent lisibles.",
-    "accentRemove": "Supprimer",
     "areas": {
-      "label": "Zones",
-      "like": "Comme {design}",
-      "mixed": "Mélangé",
       "navigation": {
         "pill": "Barre flottante",
         "profile": "Barre avec profil",
@@ -173,8 +168,6 @@
         "text": "Menu texte en haut",
         "thumb": "Bouton au pouce"
       },
-      "otherPages": "Suggestions et autres pages",
-      "otherPagesHint": "Leur disposition est la même dans chaque design. La couleur, la police et les coins s'y appliquent aussi.",
       "outfits": {
         "cards": "Grandes cartes",
         "gallery": "Deux colonnes"
@@ -182,14 +175,12 @@
       "parts": {
         "closet": "Garde-robe",
         "home": "Page d'accueil",
-        "navigation": "Navigation sur téléphone",
+        "navigation": "Menu sur téléphone",
         "outfits": "Tenues"
       },
-      "reset": "Toutes les zones comme {design}",
-      "title": "Disposition par zone"
+      "title": "Mélanger les pages"
     },
     "color": "Couleur",
-    "colorWithAccent": "{color}, accent personnalisé",
     "colors": {
       "bordeaux": "Bordeaux",
       "cherry": "Rouge cerise",
@@ -208,16 +199,9 @@
       "square": "Carrés"
     },
     "corners": "Coins",
-    "description": "Enregistré dans votre compte et appliqué immédiatement",
+    "customColor": "Personnalisée",
+    "description": "Touchez ce qui vous plaît.",
     "design": "Design",
-    "designHints": {
-      "boutique": "Les tenues et la garde-robe sont suspendues au portant",
-      "compact": "Météo, tenue et prochains jours en un coup d'œil",
-      "magazine": "Une grande tenue, comme dans un magazine de mode",
-      "mosaic": "Des tuiles qui bougent et se renouvellent",
-      "stack": "Fais glisser les tenues vers la droite ou la gauche",
-      "standard": "La disposition habituelle avec des cartes et une barre en bas"
-    },
     "designs": {
       "boutique": "Boutique",
       "compact": "Compact",
@@ -225,6 +209,10 @@
       "mosaic": "Mosaïque",
       "stack": "Pile de cartes",
       "standard": "Standard"
+    },
+    "details": {
+      "title": "Détails",
+      "description": "Tout est déjà assorti. Changez ici un détail à la fois."
     },
     "font": "Police",
     "fonts": {
@@ -239,7 +227,6 @@
       "salon": "Salon"
     },
     "mode": "Mode",
-    "modeHint": "Le mode est mémorisé uniquement sur cet appareil.",
     "modes": {
       "dark": "Sombre",
       "light": "Clair",
@@ -251,14 +238,14 @@
       "still": "Désactivé",
       "stream": "Défiler"
     },
+    "replaced": "Vos couleurs et réglages ont été remplacés.",
+    "reset": "Réinitialiser {design}",
     "sample": {
       "day": "Mardi",
       "look": "Au chaud au bureau"
     },
-    "style": "Ajuster le style",
-    "styleIsIntended": "La couleur, la police et les coins sont ceux prévus pour {design}.",
-    "styleReset": "Style prévu pour {design}",
-    "title": "Apparence"
+    "title": "Apparence",
+    "undo": "Annuler"
   },
   "body": {
     "bodyLabel": "Corps",

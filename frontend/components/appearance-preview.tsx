@@ -1,9 +1,8 @@
-import { isArched } from '@/lib/mosaic';
 import { cn } from '@/lib/utils';
-import type { Layout } from '@/lib/themes';
+import { LAYOUT_OF_DESIGN, STYLE_OF_DESIGN, type Design, type Layout } from '@/lib/themes';
 
 // Small pictures of the app for the appearance settings. They are drawn at the size of a phone and
-// scaled down, in the colours, font and corners in use, so that each one shows what a tap would give.
+// scaled down, each in the style of its design, so that it shows what a tap would give.
 
 const PHONE_WIDTH = 372;
 
@@ -52,7 +51,6 @@ const GARMENTS = {
 type GarmentName = keyof typeof GARMENTS;
 
 const LOOK: GarmentName[] = ['coat', 'sweater', 'skirt', 'boots'];
-const CLOSET: GarmentName[] = ['coat', 'sweater', 'skirt', 'boots', 'cardigan', 'jeans'];
 
 function Garment({ name, className }: { name: GarmentName; className?: string }) {
   const { color, shape, shade, seam } = GARMENTS[name];
@@ -70,7 +68,7 @@ const Bar = ({ className }: { className?: string }) => (
 );
 
 const Title = ({ children, className }: { children: React.ReactNode; className?: string }) => (
-  <span className={cn('block font-heading text-[34px] font-bold leading-tight text-heading', className)}>
+  <span className={cn('block whitespace-nowrap font-heading text-[34px] font-bold leading-tight text-heading', className)}>
     {children}
   </span>
 );
@@ -87,7 +85,6 @@ const Hanging = ({ name, className }: { name: GarmentName; className?: string })
 interface SampleText {
   look: string;
   day: string;
-  closet: string;
 }
 
 type Sketch = (props: { text: SampleText }) => React.ReactElement;
@@ -232,160 +229,46 @@ const ArchTile = ({ garment }: { garment: GarmentName }) => (
   </span>
 );
 
-const CLOSET_SKETCHES: Record<Layout['closet'], () => React.ReactElement> = {
-  cards: () => (
-    <span className="grid grid-cols-2 gap-4 px-5">
-      {CLOSET.map((name) => (
-        <span key={name} className="block overflow-hidden rounded-lg border bg-card">
-          <span className="block h-36 bg-muted p-3">
-            <Garment name={name} />
-          </span>
-          <Bar className="m-4 w-2/3" />
-        </span>
-      ))}
-    </span>
-  ),
-  large: () => (
-    <span className="magazine-tiles grid grid-cols-2">
-      {CLOSET.map((name, index) => (
-        <span key={name} className={cn('block h-44 rounded-lg bg-card p-4', index === 0 && 'col-span-2 h-72')}>
-          <Garment name={name} />
-        </span>
-      ))}
-    </span>
-  ),
-  rail: () => (
-    <span className="block space-y-8">
-      {[CLOSET.slice(0, 3), CLOSET.slice(3).reverse()].map((garments) => (
-        <span key={garments[0]} className="relative block">
-          <span className="brass-rail absolute inset-x-0 top-4" />
-          <span className="flex justify-around px-3">
-            {garments.map((name) => (
-              <Hanging key={name} name={name} className="w-[30%]" />
-            ))}
-          </span>
-        </span>
-      ))}
-    </span>
-  ),
-  grid: () => (
-    <span className="grid grid-cols-3 gap-2.5 px-5">
-      {[...CLOSET, ...CLOSET.slice(0, 3).reverse()].map((name, index) => (
-        <span key={index} className="block aspect-[3/4] rounded-lg bg-card p-2">
-          <Garment name={name} />
-        </span>
-      ))}
-    </span>
-  ),
-  gallery: () => (
-    <span className="grid grid-cols-2 gap-3 px-4">
-      {CLOSET.map((name, index) => (
-        <span key={name} className="block overflow-hidden rounded-lg bg-card p-2">
-          <span className={cn('block h-36 bg-muted p-4', isArched(index) && 'rounded-t-full')}>
-            <Garment name={name} />
-          </span>
-          <span className="flex items-center justify-between px-1 pt-2.5">
-            <Bar className="w-16" />
-            <span className={cn('h-3.5 w-3.5 rounded-full border-2 border-primary', index === 0 && 'bg-primary')} />
-          </span>
-        </span>
-      ))}
-    </span>
-  ),
-  list: () => (
-    <span className="mx-4 block divide-y rounded-lg border bg-card px-4">
-      {[...CLOSET, ...CLOSET.slice(0, 2)].map((name, index) => (
-        <span key={index} className="flex items-center gap-4 py-2">
-          <span className="h-12 w-12 rounded-md bg-accent p-1">
-            <Garment name={name} />
-          </span>
-          <Bar className="w-1/2" />
-        </span>
-      ))}
-    </span>
-  ),
-};
+/** The menu on top, the only one that the cut-off picture of a page shows. */
+const TextNavigation = () => (
+  <span className="flex gap-6 px-5 pt-6">
+    {[0, 1, 2, 3].map((entry) => (
+      <span key={entry} className={cn('border-b-4 pb-3', entry === 0 ? 'border-primary' : 'border-transparent')}>
+        <Bar className="w-14" />
+      </span>
+    ))}
+  </span>
+);
 
-const NAVIGATION_ENTRIES = [0, 1, 2, 3];
-
-const NAVIGATION_SKETCHES: Record<Layout['navigation'], () => React.ReactElement> = {
-  tabs: () => (
-    <span className="absolute inset-x-0 bottom-0 flex h-20 items-center justify-around border-t bg-background">
-      {NAVIGATION_ENTRIES.map((entry) => (
-        <span key={entry} className={cn('h-7 w-7 rounded-md', entry === 0 ? 'bg-primary' : 'bg-muted-foreground/40')} />
-      ))}
-    </span>
-  ),
-  text: () => (
-    <span className="flex gap-6 px-5 pt-6">
-      {NAVIGATION_ENTRIES.map((entry) => (
-        <span key={entry} className={cn('border-b-4 pb-3', entry === 0 ? 'border-primary' : 'border-transparent')}>
-          <Bar className="w-14" />
-        </span>
-      ))}
-    </span>
-  ),
-  pill: () => (
-    <span className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-1 rounded-control bg-foreground p-1.5">
-      {NAVIGATION_ENTRIES.map((entry) => (
-        <span key={entry} className={cn('flex h-12 w-14 items-center justify-center rounded-lg', entry === 0 && 'bg-primary')}>
-          <span className={cn('h-5 w-5 rounded-sm', entry === 0 ? 'bg-primary-foreground' : 'bg-background')} />
-        </span>
-      ))}
-    </span>
-  ),
-  profile: () => (
-    <span className="absolute inset-x-0 bottom-0 flex h-20 items-center justify-around border-t bg-card">
-      {NAVIGATION_ENTRIES.map((entry) => (
-        <span key={entry} className="relative flex h-full w-14 items-center justify-center">
-          {entry === 0 && <span className="absolute inset-x-1 top-0 h-1 bg-primary" />}
-          <span className={cn('h-7 w-7 rounded-full border-[3px]', entry === 0 ? 'border-primary bg-primary' : 'border-muted-foreground/60')} />
-        </span>
-      ))}
-    </span>
-  ),
-  thumb: () => (
-    <span className="absolute bottom-5 right-5 flex h-16 w-16 flex-col items-center justify-center gap-2 rounded-control bg-foreground">
-      <span className="h-1 w-6 bg-background" />
-      <span className="h-1 w-6 bg-background" />
-    </span>
-  ),
-};
-
-/** One page of the app as a picture, `width` pixels wide. Without `navigation` it shows the page alone. */
+/** The home page of a design as a picture, in the style it was drawn with. */
 export function AppearancePreview({
-  page,
-  navigation,
+  design,
   text,
   width,
   height,
 }: {
-  page: { home: Layout['home'] } | { closet: Layout['closet'] };
-  navigation?: Layout['navigation'];
+  design: Design;
   text: SampleText;
   width: number;
   height: number;
 }) {
   const scale = width / PHONE_WIDTH;
-  const Navigation = navigation && NAVIGATION_SKETCHES[navigation];
-  const Home = 'home' in page ? HOME_SKETCHES[page.home] : null;
-  const Closet = 'closet' in page ? CLOSET_SKETCHES[page.closet] : null;
+  const { home, navigation } = LAYOUT_OF_DESIGN[design];
+  const { color, font, corners } = STYLE_OF_DESIGN[design];
+  const Home = HOME_SKETCHES[home];
   return (
-    <span className="pointer-events-none block overflow-hidden" style={{ width, height }} aria-hidden="true">
+    <span className="pointer-events-none block overflow-hidden" style={{ height }} aria-hidden="true">
       <span
-        className="relative block origin-top-left overflow-hidden bg-background text-left text-foreground"
+        data-preview
+        data-color-theme={color}
+        data-font={font}
+        data-corners={corners}
+        className="relative block origin-top-left overflow-hidden bg-background text-left font-sans text-foreground"
         style={{ width: PHONE_WIDTH, height: height / scale, transform: `scale(${scale})` }}
         dir="ltr"
       >
-        {navigation === 'text' && Navigation && <Navigation />}
-        {Home && <Home text={text} />}
-        {Closet && (
-          <>
-            <Title className="p-5">{text.closet}</Title>
-            <Closet />
-          </>
-        )}
-        {navigation !== 'text' && Navigation && <Navigation />}
+        {navigation === 'text' && <TextNavigation />}
+        <Home text={text} />
       </span>
     </span>
   );
