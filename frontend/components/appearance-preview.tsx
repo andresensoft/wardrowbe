@@ -115,7 +115,7 @@ const HOME_SKETCHES: Record<Layout['home'], Sketch> = {
   ),
   magazine: ({ text }) => (
     <span className="block pt-3">
-      <Title className="px-5 pb-4 text-5xl">{text.look}</Title>
+      <Title className="px-5 pb-4 text-[43px]">{text.look}</Title>
       <span className="magazine-frame grid h-[430px] grid-cols-2 gap-2 bg-primary p-4">
         {LOOK.map((name) => (
           <Garment key={name} name={name} className="min-h-0" />

@@ -26,7 +26,7 @@ const FIRST_ACCENT = '#b0306a';
 /** Width of a picture before it has been measured. */
 const TILE_WIDTH = 111;
 const TILE_HEIGHT = 102;
-const UNDO_MS = 8000;
+const UNDO_MS = 15000;
 
 /** The width of the first child, which all children of a grid share. */
 function useTileWidth() {
@@ -71,6 +71,8 @@ export function AppearanceSettings() {
     };
     toast(t('replaced'), {
       duration: UNDO_MS,
+      // The button of a toast is too small for a finger.
+      actionButtonStyle: { height: 44, paddingInline: 14 },
       action: { label: t('undo'), onClick: () => change(before) },
     });
   };

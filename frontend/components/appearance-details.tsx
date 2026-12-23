@@ -23,11 +23,13 @@ function PictureOption({
   name,
   selected,
   onClick,
+  className,
   children,
 }: {
   name: string;
   selected: boolean;
   onClick: () => void;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -40,7 +42,8 @@ function PictureOption({
       className={cn(
         'flex h-14 min-w-0 items-center justify-center overflow-hidden rounded-md border bg-card',
         FOCUS_RING,
-        selected && 'border-primary ring-2 ring-primary'
+        selected && 'border-primary ring-2 ring-primary',
+        className
       )}
     >
       {children}
@@ -68,7 +71,7 @@ export function AppearanceDetails() {
         <Select value={layout[part]} onValueChange={(view) => pickView(part, view as Layout[Part])}>
           <SelectTrigger
             aria-label={name}
-            className="h-11 w-auto min-w-0 gap-2 border-0 bg-transparent px-2 text-right text-base"
+            className="h-auto min-h-11 w-auto min-w-0 gap-2 border-0 bg-transparent px-2 text-right text-base [&>span]:line-clamp-none"
           >
             <SelectValue />
           </SelectTrigger>
@@ -106,7 +109,7 @@ export function AppearanceDetails() {
         </div>
       </Choice>
 
-      <Choice title={t('corners')} value={t(`cornerNames.${corners}`)}>
+      <Choice title={t('corners')}>
         <div className="grid grid-cols-4 gap-2">
           {THEME_CORNERS_CHOICES.map((id) => (
             <PictureOption
@@ -114,13 +117,16 @@ export function AppearanceDetails() {
               name={t(`cornerNames.${id}`)}
               selected={corners === id}
               onClick={() => change({ theme_corners: id })}
+              className="h-auto min-h-20 flex-col justify-start gap-2 px-1 pb-2 pt-3"
             >
+              {/* Drawn larger than life, or two of them would look the same. */}
               <span
                 data-corners={id}
-                className="h-7 w-9 border-l-[3px] border-t-[3px] border-foreground"
-                style={{ borderTopLeftRadius: 'var(--radius)' }}
+                className="h-8 w-10 shrink-0 border-l-[3px] border-t-[3px] border-foreground"
+                style={{ borderTopLeftRadius: 'calc(var(--radius) * 1.6)' }}
                 aria-hidden="true"
               />
+              <span className="text-xs leading-tight">{t(`cornerNames.${id}`)}</span>
             </PictureOption>
           ))}
         </div>
