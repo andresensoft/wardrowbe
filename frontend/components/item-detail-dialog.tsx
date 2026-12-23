@@ -452,7 +452,7 @@ export function ItemDetailDialog({ item, open, onOpenChange }: ItemDetailDialogP
         <DialogContent className="sm:max-w-2xl max-h-[90vh] flex flex-col p-0 overflow-hidden [&>button]:hidden">
           {/* Header - sticky */}
           <DialogHeader className="flex flex-row items-center gap-2 space-y-0 p-4 border-b flex-shrink-0">
-            <DialogTitle className="min-w-0 flex-1 truncate text-left text-xl">
+            <DialogTitle className="min-w-0 flex-1 line-clamp-3 break-words text-left text-xl leading-tight">
               {item.name || (typeInfo ? typeInfo.label : item.type)}
             </DialogTitle>
             <Button

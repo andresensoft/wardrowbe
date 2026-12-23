@@ -39,7 +39,7 @@ export function TileSheet({
   return (
     <DialogPrimitive.Root open onOpenChange={(open) => !open && onClose()}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-[60] hidden bg-black/60 sm:block" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-50 hidden bg-black/60 sm:block" />
         <DialogPrimitive.Content
           ref={grow}
           aria-describedby={undefined}
@@ -47,7 +47,7 @@ export function TileSheet({
             event.preventDefault();
             origin?.focus({ preventScroll: true });
           }}
-          className="fixed inset-0 z-[60] mx-auto overflow-y-auto overscroll-contain bg-background focus:outline-none sm:inset-y-6 sm:max-w-xl sm:rounded-lg"
+          className="fixed inset-0 z-50 mx-auto overflow-y-auto overscroll-contain bg-background focus:outline-none sm:inset-y-6 sm:max-w-xl sm:rounded-lg"
         >
           <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
           {/* Takes no room of its own, so that the page starts at the very top. */}

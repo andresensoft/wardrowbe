@@ -27,6 +27,7 @@ import { useLayout } from '@/lib/hooks/use-layout';
 import { useOutfits, type Outfit } from '@/lib/hooks/use-outfits';
 import { useTypeLabel, useWeatherConditionLabel } from '@/lib/hooks/use-translated-constants';
 import { useWeather } from '@/lib/hooks/use-weather';
+import { ItemLink } from '@/lib/item-dialog-context';
 import type { MosaicContents, Shape } from '@/lib/mosaic';
 import { displayValue } from '@/lib/temperature';
 import type { CurrentWeather } from '@/lib/types';
@@ -168,9 +169,9 @@ function LookPieces({ look }: { look: Outfit }) {
   return (
     <div className="grid grid-cols-2 gap-0.5">
       {items.map((item, index) => (
-        <Link
+        <ItemLink
           key={item.id}
-          href={`/dashboard/wardrobe?item=${item.id}`}
+          itemId={item.id}
           className={cn(
             'relative block bg-white focus-visible:z-[1]',
             FOCUS,
@@ -178,7 +179,7 @@ function LookPieces({ look }: { look: Outfit }) {
           )}
         >
           <ItemImage item={item} large />
-        </Link>
+        </ItemLink>
       ))}
     </div>
   );
@@ -324,13 +325,13 @@ export function MosaicHome({ looks }: { looks: HomeLooks }) {
     const piece = pieces.get(key);
     if (piece) {
       return (
-        <Link href={`/dashboard/wardrobe?item=${piece.item.id}`} className={cn(tile, 'bg-card text-card-foreground')}>
+        <ItemLink itemId={piece.item.id} className={cn(tile, 'bg-card text-card-foreground')}>
           <PieceFace
             item={piece.item}
             shape={shape}
             label={piece.isFavorite ? t('favoritePiece') : t('fromWardrobe')}
           />
-        </Link>
+        </ItemLink>
       );
     }
     switch (key) {
