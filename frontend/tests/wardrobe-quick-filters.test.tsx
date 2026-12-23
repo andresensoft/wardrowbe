@@ -158,4 +158,19 @@ describe('quick filters in the wardrobe', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Needs wash' })).toBeInTheDocument()
   })
+
+  it('goes to the last page when the address names one that does not exist', async () => {
+    nav.params = new URLSearchParams('page=9')
+    vi.mocked(api.get).mockImplementation(async (path, options) => {
+      if (path !== '/items') return path === '/items/types' || path === '/plugins/quick-filters' ? [] : {}
+      const page = Number((options as { params: Params }).params.page)
+      const item = { id: 'i1', name: 'Blue one', type: 'sweater', status: 'ready', tags: {}, colors: [] }
+      return { items: page <= 5 ? [item] : [], total: 87, page, page_size: 20, has_more: page < 5 }
+    })
+    render(<WardrobePage />, { wrapper })
+
+    await screen.findAllByText('Blue one')
+    expect(itemCalls().map((params) => params.page)).toEqual(['9', '5'])
+    expect(nav.replace).toHaveBeenLastCalledWith('/dashboard/wardrobe?page=5', { scroll: false })
+  })
 })

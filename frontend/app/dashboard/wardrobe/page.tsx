@@ -224,6 +224,12 @@ export default function WardrobePage() {
   const items = data?.items || [];
   const total = data?.total || 0;
 
+  // An old address, or deleting the last items of the last page, can leave the page number too high.
+  const lastPage = Math.max(1, Math.ceil(total / pageSize));
+  useEffect(() => {
+    if (data && data.items.length === 0 && page > lastPage) setPage(lastPage);
+  }, [data, page, lastPage]);
+
   // Get selected item: try from list first, then fetch individually (for deep-link from outfit pages)
   const listItem = detailItemId ? items.find((i) => i.id === detailItemId) || null : null;
   const { data: fetchedItem } = useItem(detailItemId && !listItem ? detailItemId : '');
