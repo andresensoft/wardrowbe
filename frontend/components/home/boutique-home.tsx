@@ -10,7 +10,7 @@ import {
   LookDate,
   NoLooks,
   WeatherLine,
-  lookReason,
+  reasonBelowName,
   useLookName,
   useWearLabel,
 } from '@/components/home/look-parts';
@@ -83,9 +83,9 @@ export function BoutiqueHome({ looks }: { looks: HomeLooks }) {
           <ChosenBadge />
         )}
       </div>
-      {lookReason(current) && (
+      {reasonBelowName(current) && (
         <p className="mx-auto max-w-prose bg-background px-4 pt-4 text-center text-sm text-muted-foreground">
-          {lookReason(current)}
+          {reasonBelowName(current)}
         </p>
       )}
     </div>

@@ -452,16 +452,20 @@ html.dark[data-accent] {
 :root,
 [data-corners='slight'] {
   --radius: 0.5rem;
+  --pill-radius: 9999px;
 }
 
 [data-corners='square'] {
   --radius: 0rem;
+  --pill-radius: 0rem;
 }
 
 [data-corners='round'] {
   --radius: 0.75rem;
+  --pill-radius: 9999px;
 }
 
 [data-corners='extra'] {
   --radius: 1.5rem;
+  --pill-radius: 9999px;
 }

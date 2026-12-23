@@ -152,7 +152,7 @@ function ProfileNav({ entries }: { entries: NavEntry[] }) {
             href={item.href}
             aria-current={current(item)}
             className={cn(
-              'relative flex min-w-0 flex-col items-center justify-center gap-1 px-1 text-xs',
+              'relative flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[clamp(0.625rem,3.3vw,0.75rem)]',
               item.isActive
                 ? 'text-primary before:absolute before:top-[-1px] before:h-0.5 before:w-11 before:bg-current'
                 : 'text-muted-foreground hover:text-foreground'

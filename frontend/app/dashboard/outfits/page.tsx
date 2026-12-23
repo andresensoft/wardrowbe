@@ -445,7 +445,7 @@ function OutfitsPageContent() {
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <div
-            className="inline-flex rounded-full border-2 border-muted overflow-hidden"
+            className="inline-flex rounded-pill border-2 border-muted overflow-hidden"
             role="group"
             aria-label={t('viewToggle')}
           >
@@ -521,7 +521,7 @@ function OutfitsPageContent() {
               type="button"
               onClick={() => handleChipClick(c)}
               className={cn(
-                'inline-flex shrink-0 items-center rounded-full border-2 px-4 py-1.5 text-sm font-medium transition-all',
+                'inline-flex shrink-0 items-center rounded-pill border-2 px-4 py-1.5 text-sm font-medium transition-all',
                 chip === c
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'border-muted bg-background hover:border-muted-foreground/50',
@@ -556,7 +556,7 @@ function OutfitsPageContent() {
               onClick={() => setNotWorn((value) => !value)}
               aria-pressed={notWorn}
               className={cn(
-                'inline-flex h-9 items-center rounded-full border-2 px-3 text-sm font-medium transition-colors',
+                'inline-flex h-9 items-center rounded-pill border-2 px-3 text-sm font-medium transition-colors',
                 notWorn
                   ? 'border-primary bg-primary/10 text-primary'
                   : 'border-muted bg-background text-muted-foreground hover:border-muted-foreground/50 hover:text-foreground',

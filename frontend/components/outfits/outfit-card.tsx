@@ -204,7 +204,7 @@ export function OutfitCard({ outfit, onClick, selectMode, selected, onSelect, ga
           {badge && !gallery && (
             <div
               className={cn(
-                'absolute top-2 right-2 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium',
+                'absolute top-2 right-2 inline-flex items-center gap-1 rounded-pill border px-2 py-0.5 text-[10px] font-medium',
                 badge.className
               )}
             >

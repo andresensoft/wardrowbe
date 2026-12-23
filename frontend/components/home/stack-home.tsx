@@ -10,7 +10,7 @@ import {
   LookDate,
   NoLooks,
   WeatherLine,
-  lookReason,
+  reasonBelowName,
   useLookName,
 } from '@/components/home/look-parts';
 import type { HomeLooks } from '@/lib/hooks/use-home-looks';
@@ -53,7 +53,7 @@ function LookCard({ look, today, depth, offset, isDragging, ...handlers }: {
       <LookBoard look={look} large={isTop} className="min-h-0 flex-1 overflow-hidden rounded-lg" />
       <h2 className="mt-3 truncate text-xl font-bold">{nameOf(look)}</h2>
       <LookDate look={look} today={today} />
-      {lookReason(look) && <p className="line-clamp-2 text-sm text-muted-foreground">{lookReason(look)}</p>}
+      {reasonBelowName(look) && <p className="line-clamp-2 text-sm text-muted-foreground">{reasonBelowName(look)}</p>}
       {isTop && (
         <>
           <span

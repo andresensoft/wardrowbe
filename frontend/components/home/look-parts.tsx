@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { inGroupOrder } from '@/lib/garment-groups';
 import { useAiUiEnabled } from '@/lib/hooks/use-features';
 import type { HomeLooks } from '@/lib/hooks/use-home-looks';
+import { useOutfitTitle } from '@/lib/hooks/use-outfit-title';
 import type { Outfit, OutfitItem } from '@/lib/hooks/use-outfits';
 import { usePreferences } from '@/lib/hooks/use-preferences';
 import { useOccasionLabel, useTypeLabel, useWeatherConditionLabel } from '@/lib/hooks/use-translated-constants';
@@ -18,13 +19,16 @@ import { cn, formatDate, formatRelativeDate } from '@/lib/utils';
 
 export const HOME_TITLE = 'text-balance font-heading font-bold leading-[1.05] tracking-tight text-heading';
 
-export function useLookName() {
-  const t = useTranslations('dashboard');
-  const occasionLabel = useOccasionLabel();
-  return (look: Outfit) => look.name || t('nextScheduled.occasionOutfit', { occasion: occasionLabel(look.occasion) });
-}
+/** What a look is called, as on the outfits page. */
+export const useLookName = useOutfitTitle;
 
 export const lookReason = (look: Outfit) => look.reasoning || look.highlights?.[0] || look.style_notes;
+
+/** What to say below the name of a look, which is its reason already when it has no name of its own. */
+export function reasonBelowName({ name, reasoning, highlights, style_notes }: Outfit) {
+  const isInName = !name && (reasoning || highlights?.[0]);
+  return [reasoning, highlights?.[0], style_notes].filter(Boolean)[isInName ? 1 : 0];
+}
 
 /** A piece of a look or of the wardrobe. */
 export type PhotoItem = Pick<OutfitItem, 'id' | 'type'> &

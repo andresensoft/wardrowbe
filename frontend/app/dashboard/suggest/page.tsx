@@ -918,7 +918,7 @@ function SuggestContent() {
                 type="button"
                 variant={filterType === cat.value ? 'default' : 'outline'}
                 size="sm"
-                className="text-xs h-7 px-2.5 rounded-full flex-shrink-0"
+                className="text-xs h-7 px-2.5 rounded-pill flex-shrink-0"
                 onClick={() => setFilterType(cat.value)}
               >
                 {cat.label}

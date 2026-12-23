@@ -90,6 +90,8 @@ module.exports = {
       borderRadius: {
         // For floating controls: a pill with very round corners, a box with square ones.
         control: 'calc(var(--radius) * 1.4)',
+        // For small labels and switches, which are round unless the corners are square.
+        pill: 'var(--pill-radius)',
         lg: 'var(--radius)',
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',

@@ -10,7 +10,7 @@ import {
   ItemImage,
   LookDate,
   WeatherFigures,
-  lookReason,
+  reasonBelowName,
   useLookName,
   useTempUnit,
   useWearLabel,
@@ -89,7 +89,7 @@ function LookFace({ look, shape, label, isNew }: { look: Outfit; shape: Shape; l
 function Caption({ name, label, inline }: { name: string; label: string; inline?: boolean }) {
   return (
     <span className={cn('block shrink-0 px-3 pb-3 pt-2 leading-tight', inline && 'flex items-baseline gap-2')}>
-      <span className={cn(NAME, 'min-w-0 text-lg leading-[1.1]', inline ? 'truncate' : 'line-clamp-2 hyphens-auto break-words')}>
+      <span className={cn(NAME, 'min-w-0 text-lg leading-[1.1]', inline ? 'truncate' : 'line-clamp-3 hyphens-auto break-words')}>
         {name}
       </span>
       <span className={cn('text-xs text-muted-foreground', inline ? 'shrink-0' : 'mt-0.5 block')}>{label}</span>
@@ -113,7 +113,7 @@ function PieceFace({ item, shape, label }: { item: PhotoItem; shape: Shape; labe
         <ItemImage item={item} large />
       </span>
       <span className={cn('min-w-0 leading-tight', isWide ? 'flex-1' : 'w-full shrink-0 px-3 pb-3 pt-1.5 text-center')}>
-        <span className={cn(NAME, 'block leading-[1.15]', isWide ? 'line-clamp-3 text-2xl' : 'truncate text-[1.05rem]')}>
+        <span className={cn(NAME, 'block leading-[1.15]', isWide ? 'line-clamp-3 text-2xl' : 'line-clamp-2 hyphens-auto break-words text-[clamp(0.95rem,4.4vw,1.05rem)]')}>
           {item.name || typeLabel(item.type)}
         </span>
         <span className={cn('mt-0.5 block text-xs text-muted-foreground', shape === 'small' && 'sr-only')}>{label}</span>
@@ -138,12 +138,12 @@ function WeatherFace({ weather, shape }: { weather: CurrentWeather; shape: Shape
   return (
     <span className="flex flex-1 flex-col justify-between p-4">
       <span className="flex items-start justify-between">
-        <span className={cn('font-heading leading-none', shape === 'small' ? 'text-5xl' : 'text-7xl')}>
+        <span className={cn('font-heading leading-none', shape === 'tall' ? 'text-7xl' : 'text-5xl')}>
           {displayValue(weather.temperature, unit)}°
         </span>
         <WeatherIcon weather={weather} />
       </span>
-      <span className={cn('leading-snug', shape === 'small' ? 'text-sm' : 'text-base')}>
+      <span className={cn('leading-snug', shape === 'tall' ? 'text-base' : 'text-sm')}>
         <span className="line-clamp-2 break-words">{conditionLabel(weather.condition)}</span>
         {high != null && low != null && (
           <span className="block whitespace-nowrap">
@@ -196,7 +196,7 @@ function LookPage({ look, looks, onDone }: { look: Outfit; looks: HomeLooks; onD
           <h2 className="break-words text-3xl">{nameOf(look)}</h2>
           <LookDate look={look} today={looks.today} />
         </div>
-        {lookReason(look) && <p className="max-w-prose leading-relaxed">{lookReason(look)}</p>}
+        {reasonBelowName(look) && <p className="max-w-prose leading-relaxed">{reasonBelowName(look)}</p>}
         <div className="flex flex-wrap gap-2.5">
           {label ? (
             <Button
@@ -294,7 +294,9 @@ export function MosaicHome({ looks }: { looks: HomeLooks }) {
     const tile = cn(className, FOCUS);
     const newLook = newLooks.get(key);
     if (newLook) {
-      const label = newLook.status === 'accepted' ? t('wearing') : t('newLook');
+      // Suggestions wait until they are answered, so the ones of earlier days are no longer new.
+      const isNew = newLook.status !== 'accepted' && (!newLook.scheduled_for || newLook.scheduled_for >= today);
+      const label = newLook.status === 'accepted' ? t('wearing') : isNew ? t('newLook') : t('suggestion');
       return (
         <button
           type="button"
@@ -302,7 +304,7 @@ export function MosaicHome({ looks }: { looks: HomeLooks }) {
           aria-label={`${label}: ${nameOf(newLook)}`}
           onClick={open({ kind: 'look' }, newLook)}
         >
-          <LookFace look={newLook} shape={shape} label={label} isNew={newLook.status !== 'accepted'} />
+          <LookFace look={newLook} shape={shape} label={label} isNew={isNew} />
         </button>
       );
     }
@@ -402,7 +404,7 @@ export function MosaicHome({ looks }: { looks: HomeLooks }) {
           <LookPieces look={openSaved} />
           <div className="space-y-4 px-4 pb-8 pt-6">
             <h2 className="break-words text-3xl">{nameOf(openSaved)}</h2>
-            {lookReason(openSaved) && <p className="max-w-prose leading-relaxed">{lookReason(openSaved)}</p>}
+            {reasonBelowName(openSaved) && <p className="max-w-prose leading-relaxed">{reasonBelowName(openSaved)}</p>}
             <Button size="lg" variant="secondary" className="w-full" asChild>
               <Link href="/dashboard/outfits?filter=my-looks">{t('saved')}</Link>
             </Button>

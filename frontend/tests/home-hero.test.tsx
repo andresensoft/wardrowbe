@@ -217,6 +217,23 @@ describe('mosaic home', () => {
     expect(await screen.findByRole('dialog', { name: 'Look b' })).toBeInTheDocument();
   });
 
+  it('calls a look what the outfits page calls it, and says so only once', async () => {
+    pending = [look('a', { name: null, reasoning: 'Grey with a white accent', highlights: ['Warm enough'] })];
+    renderHero('mosaic');
+    fireEvent.click(await screen.findByRole('button', { name: 'newLook: Grey with a white accent' }));
+    const page = await screen.findByRole('dialog', { name: 'Grey with a white accent' });
+    // Once for screen readers as the title of the page, and once to be seen.
+    expect(within(page).getAllByText('Grey with a white accent')).toHaveLength(2);
+    expect(within(page).getByText('Warm enough')).toBeInTheDocument();
+  });
+
+  it('does not call a suggestion of an earlier day new', async () => {
+    pending = [look('a', { scheduled_for: '2020-01-01' })];
+    renderHero('mosaic');
+    expect(await screen.findByRole('button', { name: 'suggestion: Look a' })).toBeInTheDocument();
+    expect(screen.queryByText('new')).not.toBeInTheDocument();
+  });
+
   it('gives the focus back to the tile', async () => {
     renderHero('mosaic');
     const page = await openNew();

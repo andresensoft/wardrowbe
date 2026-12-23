@@ -82,7 +82,7 @@ export function OccasionChips({ selected, onSelect, extraOccasions = [] }: Occas
             onClick={() => onSelect(occasion.value)}
             data-selected={selected === occasion.value}
             className={cn(
-              'inline-flex items-center gap-2 px-4 py-2.5 rounded-full border-2 transition-all',
+              'inline-flex items-center gap-2 px-4 py-2.5 rounded-pill border-2 transition-all',
               'border-muted bg-background',
               config.color,
               'focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/50'
