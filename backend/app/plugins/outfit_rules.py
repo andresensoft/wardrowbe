@@ -43,6 +43,7 @@ Answer = TypeVar("Answer", bound=BaseModel)
 class PrepareAnswer(BaseModel):
     exclude_item_ids: list[UUID] = []
     note: Annotated[str, StringConstraints(strip_whitespace=True, max_length=MAX_NOTE_LENGTH)] = ""
+    essentials_only: bool = False
 
 
 class OutfitVerdict(BaseModel):
@@ -100,6 +101,12 @@ class OutfitRules:
     plugins: list[PluginConfig]
     context: dict
     required: set[UUID]
+    # Whether a plugin asked in `prepare` for looks that need no footwear.
+    essentials_only: bool = False
+
+    @property
+    def optional_regions(self) -> frozenset[str]:
+        return frozenset({"feet"}) if self.essentials_only else frozenset()
 
     @classmethod
     def for_user(
@@ -152,6 +159,7 @@ class OutfitRules:
             *(_ask(p, "outfit.prepare", data, PrepareAnswer) for p in plugins)
         )
 
+        self.essentials_only = any(answer and answer.essentials_only for answer in answers)
         notes = []
         for plugin, answer in zip(plugins, answers, strict=True):
             if answer is None:
@@ -163,7 +171,8 @@ class OutfitRules:
             left = [item for item in items if item.id not in excluded]
             if len(left) == len(items):
                 continue
-            if len(left) < 2 or _dressable(left) != _dressable(items):
+            lost = _dressable(items) - _dressable(left)
+            if len(left) < 2 or lost - self.optional_regions:
                 logger.warning(
                     "Plugin %s excluded too much to dress in, ignoring its exclusions", plugin.name
                 )
@@ -234,7 +243,7 @@ class OutfitRules:
         if (
             lost_required
             or not has_wearable_piece(changed, item_types)
-            or missing_regions(changed, item_types)
+            or missing_regions(changed, item_types, self.optional_regions)
         ):
             logger.warning("Plugin %s left an outfit incomplete, dropping it", plugin.name)
             return None

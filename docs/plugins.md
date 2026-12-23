@@ -115,10 +115,16 @@ Names, email addresses, locations, body measurements and photos are never sent w
 Called before the AI chooses. All fields of the answer are optional:
 
 ```json
-{ "exclude_item_ids": ["…"], "note": "It is cold: choose long sleeves." }
+{
+  "exclude_item_ids": ["…"],
+  "note": "It is cold: choose long sleeves.",
+  "essentials_only": true
+}
 ```
 
 `note` goes to the AI and may have up to 6000 characters. Keep it short all the same: it is part of every request to the AI. An AI can overlook a note, so use `outfit.check` for a rule that must hold.
+
+With `essentials_only` a look needs no more than a top and a bottom, or a one-piece garment. Without it, Wardrowbe asks the AI for complete looks and adds shoes to one that has none, as soon as there are shoes in the wardrobe. The AI may still pick shoes or a jacket where they suit the look. One plugin that sets it is enough.
 
 A plugin's exclusions are ignored when they would leave too little for a complete outfit. Several plugins are asked at the same time.
 

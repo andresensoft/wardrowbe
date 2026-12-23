@@ -271,6 +271,15 @@ class TestPrepare:
         assert left == items
 
     @pytest.mark.asyncio
+    async def test_shoes_can_only_be_left_out_when_they_are_optional(self):
+        shoes, jeans, tee = _item("sneakers"), _item("jeans"), _item("t-shirt")
+        excluded = {"exclude_item_ids": [str(shoes.id)]}
+        for essentials_only, expected in ((False, [shoes, jeans, tee]), (True, [jeans, tee])):
+            with _answers({**excluded, "essentials_only": essentials_only}):
+                left, _ = await _rules(_plugin()).prepare([shoes, jeans, tee])
+            assert left == expected
+
+    @pytest.mark.asyncio
     @pytest.mark.parametrize(
         "answer",
         [
@@ -336,6 +345,15 @@ class TestCheck:
         assert await self._check({"remove_item_ids": [self.jeans]}) is None
 
     @pytest.mark.asyncio
+    async def test_shoes_can_be_taken_out_when_they_are_optional(self):
+        verdict = {"index": 0, "remove_item_ids": [str(self.sneakers)]}
+        for essentials_only, expected in ((False, None), (True, [self.sweater, self.jeans])):
+            rules = _rules(_plugin())
+            rules.essentials_only = essentials_only
+            with _answers({"outfits": [verdict]}):
+                assert await rules.check([self.outfit], self.items) == [expected]
+
+    @pytest.mark.asyncio
     async def test_an_outfit_can_be_rejected(self):
         assert await self._check({"reject": True}) is None
 
@@ -366,7 +384,7 @@ class TestSuggestions:
     """The hooks inside generate_recommendations, against the database."""
 
     async def _suggest(
-        self, db, user, options, prepare=None, check=None, cached=None, texts=None, **kwargs
+        self, db, user, options, prepare=None, check=None, texts=None, content=None, **kwargs
     ):
         kinds = ("sweater", "jeans", "sneakers", "t-shirt")
         self.items = [
@@ -385,7 +403,9 @@ class TestSuggestions:
             reply = {"outfit.prepare": prepare, "outfit.check": check}[hook]
             return json.dumps(reply(data, by_kind) if reply else {}, default=str).encode()
 
-        content = json.dumps({"outfits": [{"items": o, "headline": f"AI {o}"} for o in options]})
+        content = content or json.dumps(
+            {"outfits": [{"items": o, "headline": f"AI {o}"} for o in options]}
+        )
         self.ai = MagicMock()
         answers = [content, texts or "{}"]
         self.ai.generate_text = AsyncMock(
@@ -472,6 +492,34 @@ class TestSuggestions:
         )
         assert (
             "ADDITIONAL RULES:\n- Long sleeves {please}." in self.ai.generate_text.call_args[0][0]
+        )
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("single_outfit", [False, True])
+    async def test_shoes_are_added_to_a_look_without_any(
+        self, db_session, test_user, single_outfit
+    ):
+        assert await self._suggest_without_shoes(db_session, test_user, single_outfit) == [
+            {"t-shirt", "jeans", "sneakers"}
+        ]
+        assert "ONE footwear" in self.ai.generate_text.call_args[0][0]
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("single_outfit", [False, True])
+    async def test_no_shoes_are_added_when_a_plugin_wants_the_essentials_only(
+        self, db_session, test_user, single_outfit
+    ):
+        assert await self._suggest_without_shoes(
+            db_session, test_user, single_outfit, prepare=lambda *_: {"essentials_only": True}
+        ) == [{"t-shirt", "jeans"}]
+        prompt = self.ai.generate_text.call_args[0][0]
+        assert "does not have to be complete" in prompt
+        assert "ONE footwear" not in prompt and "<<" not in prompt
+
+    async def _suggest_without_shoes(self, db, user, single_outfit, **kwargs):
+        content = json.dumps({"items": [4, 2], "headline": "AI"}) if single_outfit else None
+        return await self._suggest(
+            db, user, [[4, 2]], content=content, single_outfit=single_outfit, **kwargs
         )
 
     @pytest.mark.asyncio

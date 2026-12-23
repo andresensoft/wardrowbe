@@ -188,12 +188,13 @@ def fill_best_partial(
     partials: list[tuple[dict, list[UUID]]],
     ranked_ids: list[UUID],
     item_type_map: dict[UUID, str],
+    optional: frozenset[str] = frozenset(),
 ) -> tuple[dict, list[UUID]] | None:
     filled = [
-        (outfit_data, item_ids, fill_missing_regions(item_ids, ranked_ids, item_type_map))
+        (outfit_data, item_ids, fill_missing_regions(item_ids, ranked_ids, item_type_map, optional))
         for outfit_data, item_ids in partials
     ]
-    completed = [f for f in filled if not missing_regions(f[2], item_type_map)]
+    completed = [f for f in filled if not missing_regions(f[2], item_type_map, optional)]
     if not completed:
         return None
     # Prefer the option the fill changes least, because the AI's own picks are better
@@ -215,7 +216,32 @@ class RecommendationContext:
     include_items: list[UUID]
 
 
+# What the prompt says instead when a plugin asks for the essentials only.
+ESSENTIALS_ONLY = {
+    "creating complete outfits.": "creating outfits that look good together.",
+    " + ONE footwear (<<FOOTWEAR_TYPES>>)": "",
+    " + ONE footwear; the suit": "; the suit",
+    "- For cold or rainy weather, add outerwear (jacket/coat) if available\n": (
+        "- OPTIONAL: footwear (<<FOOTWEAR_TYPES>>) and outerwear (jacket/coat), only where they "
+        "clearly make the look better\n"
+        "- The look does not have to be complete: a top and a bottom, or a one-piece garment, are "
+        "enough. Never add footwear, socks, a layer or a jacket just because the weather or a free "
+        "slot suggests it\n"
+    ),
+    "Each must be a complete look.": "Each must look good as it is; fewer pieces are fine.",
+}
+
+
+def essentials_only(template: str) -> str:
+    for text, instead in ESSENTIALS_ONLY.items():
+        if text not in template:
+            raise ValueError(f"The recommendation prompt no longer says {text!r}")
+        template = template.replace(text, instead)
+    return template
+
+
 RECOMMENDATION_PROMPT = render_outfit_prompt(load_prompt("recommendation"))
+ESSENTIALS_PROMPT = render_outfit_prompt(essentials_only(load_prompt("recommendation")))
 OUTFIT_TEXTS_PROMPT = load_prompt("outfit_texts")
 
 
@@ -965,6 +991,8 @@ class RecommendationService:
         candidates, plugin_notes = await rules.prepare(candidates)
         if rules.plugins:
             context["plugin_notes"] = plugin_notes
+            context["essentials_only"] = rules.essentials_only
+        optional = rules.optional_regions
 
         mandatory_ids = set(include_items) if include_items else None
         item_type_map = {item.id: (item.type or "").lower() for item in candidates}
@@ -972,7 +1000,7 @@ class RecommendationService:
             requested = deduplicate_by_body_slot(
                 list(include_items), item_type_map, mandatory_item_ids=mandatory_ids
             )
-            if not can_complete_outfit(requested, item_type_map):
+            if not can_complete_outfit(requested, item_type_map, optional):
                 raise CodedValueError(
                     "The selected items cannot make a complete outfit with the rest of your "
                     "wardrobe.",
@@ -1024,7 +1052,7 @@ class RecommendationService:
                     cached, number_map, item_type_map, mandatory_ids, hot_day
                 )
                 if not has_wearable_piece(item_ids, item_type_map) or missing_regions(
-                    item_ids, item_type_map
+                    item_ids, item_type_map, optional
                 ):
                     logger.info("Cached suggestion is empty or incomplete now, skipping")
                     continue
@@ -1087,7 +1115,8 @@ class RecommendationService:
         if plugin_notes:
             preferences_text += f"\nADDITIONAL RULES:\n{plugin_notes}"
 
-        prompt = RECOMMENDATION_PROMPT.format(
+        template = ESSENTIALS_PROMPT if rules.essentials_only else RECOMMENDATION_PROMPT
+        prompt = template.format(
             occasion=occasion,
             time_of_day=time_of_day,
             temperature=weather.temperature,
@@ -1139,11 +1168,13 @@ class RecommendationService:
                     raise AIRecommendationError(
                         "AI did not select any valid items", code="RECOMMENDATION_EMPTY"
                     )
-                if missing_regions(item_ids, item_type_map):
+                if missing_regions(item_ids, item_type_map, optional):
                     ranking = rank_by_fit(
                         candidates, weather, occasion, current_season, preferences, learned_prefs
                     )
-                    completed = fill_best_partial([(outfit_data, item_ids)], ranking, item_type_map)
+                    completed = fill_best_partial(
+                        [(outfit_data, item_ids)], ranking, item_type_map, optional
+                    )
                     if completed is None:
                         raise AIRecommendationError(
                             INCOMPLETE_OUTFIT_ERROR, code="OUTFIT_INCOMPLETE"
@@ -1179,7 +1210,7 @@ class RecommendationService:
                 item_ids = resolve_outfit_items(
                     od, number_map, item_type_map, mandatory_ids, hot_day
                 )
-                missing = missing_regions(item_ids, item_type_map)
+                missing = missing_regions(item_ids, item_type_map, optional)
                 if not has_wearable_piece(item_ids, item_type_map):
                     logger.warning("AI outfit option has nothing left to wear, skipping")
                 elif missing:
@@ -1206,7 +1237,7 @@ class RecommendationService:
                 ranking = rank_by_fit(
                     candidates, weather, occasion, current_season, preferences, learned_prefs
                 )
-                completed = fill_best_partial(partials, ranking, item_type_map)
+                completed = fill_best_partial(partials, ranking, item_type_map, optional)
                 if completed is not None:
                     outfit_data, item_ids = completed
                     [checked_ids] = await rules.check([item_ids], ranked)

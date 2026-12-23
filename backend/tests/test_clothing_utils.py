@@ -674,6 +674,16 @@ def test_a_sweater_alone_dresses_the_upper_body():
     assert missing_regions(outfit, item_type_map | wardrobe) == []
 
 
+def test_an_optional_region_is_neither_missing_nor_filled():
+    (tee, coat), outfit_types = _typed("t-shirt", "coat")
+    (jeans, boots), ranked_types = _typed("jeans", "boots")
+    types, feet = outfit_types | ranked_types, frozenset({"feet"})
+    assert missing_regions([tee, jeans], types) == ["feet"]
+    assert missing_regions([tee, jeans], types, feet) == []
+    assert fill_missing_regions([tee, coat], [jeans, boots], types, feet) == [tee, coat, jeans]
+    assert can_complete_outfit([tee], {tee: "t-shirt", jeans: "jeans", boots: "boots"}, feet)
+
+
 def test_fill_never_puts_a_dress_under_a_sweater():
     (sweater, boots), outfit_types = _typed("sweater", "boots")
     ranked, ranked_types = _typed("dress", "jeans")

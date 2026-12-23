@@ -125,11 +125,15 @@ def has_wearable_piece(item_ids: list[UUID], item_type_map: dict[UUID, str]) -> 
     return bool(covered_regions(item_ids, item_type_map))
 
 
-def missing_regions(item_ids: list[UUID], item_type_map: dict[UUID, str]) -> list[str]:
+def missing_regions(
+    item_ids: list[UUID],
+    item_type_map: dict[UUID, str],
+    optional: frozenset[str] = frozenset(),
+) -> list[str]:
     """`item_type_map` must cover every candidate, because it decides which regions the
-    wardrobe can fill at all."""
+    wardrobe can fill at all. A region in `optional` may stay bare."""
     worn = covered_regions(item_ids, item_type_map)
-    available = covered_regions(list(item_type_map), item_type_map)
+    available = covered_regions(list(item_type_map), item_type_map) - optional
     return [region for region in REGION_SLOTS if region in available and region not in worn]
 
 
@@ -205,7 +209,11 @@ def _best_fill(
     )
 
 
-def can_complete_outfit(item_ids: list[UUID], item_type_map: dict[UUID, str]) -> bool:
+def can_complete_outfit(
+    item_ids: list[UUID],
+    item_type_map: dict[UUID, str],
+    optional: frozenset[str] = frozenset(),
+) -> bool:
     # Looser than the fill, because an AI answer may add a piece that also covers a region
     # already dressed (a hoodie over a dress); only free slots limit it. Items of one type
     # share slots and regions, so searching types keeps this cheap on a large wardrobe.
@@ -222,15 +230,18 @@ def can_complete_outfit(item_ids: list[UUID], item_type_map: dict[UUID, str]) ->
         )
 
     claimed = frozenset().union(*(_slots_for_type(item_type_map.get(iid, "")) for iid in item_ids))
-    return reachable(frozenset(missing_regions(item_ids, item_type_map)), claimed)
+    return reachable(frozenset(missing_regions(item_ids, item_type_map, optional)), claimed)
 
 
 def fill_missing_regions(
-    item_ids: list[UUID], ranked_candidate_ids: list[UUID], item_type_map: dict[UUID, str]
+    item_ids: list[UUID],
+    ranked_candidate_ids: list[UUID],
+    item_type_map: dict[UUID, str],
+    optional: frozenset[str] = frozenset(),
 ) -> list[UUID]:
     claimed = frozenset().union(*(_slots_for_type(item_type_map.get(iid, "")) for iid in item_ids))
     plan = _best_fill(
-        frozenset(missing_regions(item_ids, item_type_map)),
+        frozenset(missing_regions(item_ids, item_type_map, optional)),
         {iid: n for n, iid in enumerate(ranked_candidate_ids)},
         item_type_map,
         frozenset(item_ids),
