@@ -90,7 +90,7 @@ function LookFace({ look, shape, label, isNew }: { look: Outfit; shape: Shape; l
 function Caption({ name, label, inline }: { name: string; label: string; inline?: boolean }) {
   return (
     <span className={cn('block shrink-0 px-3 pb-3 pt-2 leading-tight', inline && 'flex items-baseline gap-2')}>
-      <span className={cn(NAME, 'min-w-0 text-lg leading-[1.1]', inline ? 'truncate' : 'line-clamp-3 hyphens-auto break-words')}>
+      <span className={cn(NAME, 'min-w-0 text-lg leading-[1.1]', inline ? 'line-clamp-2' : 'line-clamp-3 hyphens-auto break-words')}>
         {name}
       </span>
       <span className={cn('text-xs text-muted-foreground', inline ? 'shrink-0' : 'mt-0.5 block')}>{label}</span>
