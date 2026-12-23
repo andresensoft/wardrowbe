@@ -38,7 +38,8 @@ import { useTranslations } from 'next-intl';
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 // A rail holds one kind of garment, so a short page would leave most rails nearly empty.
-const RAIL_PAGE_SIZE = 100;
+// A quick filter is for looking at everything of one kind, so it should rarely need a second page.
+const LONG_PAGE_SIZE = 100;
 
 const SORT_OPTIONS = [
   { value: 'created_at', order: 'desc' as const },
@@ -122,7 +123,7 @@ export default function WardrobePage() {
     const raw = Number(searchParams.get('page'));
     return Number.isInteger(raw) && raw > 0 ? raw : 1;
   });
-  const defaultPageSize = closet === 'rail' ? RAIL_PAGE_SIZE : DEFAULT_PAGE_SIZE;
+  const defaultPageSize = closet === 'rail' || quickFilterId ? LONG_PAGE_SIZE : DEFAULT_PAGE_SIZE;
   const [pickedPageSize, setPageSize] = useState<number | null>(() => {
     const raw = Number(searchParams.get('pageSize'));
     return PAGE_SIZE_OPTIONS.includes(raw) ? raw : null;

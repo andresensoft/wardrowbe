@@ -99,13 +99,14 @@ describe('quick filters in the wardrobe', () => {
 
     fireEvent.click(within(row).getByRole('button', { name: 'Sweaters' }))
     await screen.findByText('3 items in “Sweaters”')
-    expect(itemCalls().at(-1)).toMatchObject({ types: 'sweater,cardigan' })
+    expect(itemCalls().at(-1)).toMatchObject({ types: 'sweater,cardigan', page_size: '100' })
     expect(itemCalls().at(-1)).not.toHaveProperty('name_contains')
     expect(within(row).getByRole('button', { name: 'Basics' })).toHaveAttribute('aria-pressed', 'false')
     expect(nav.replace).toHaveBeenLastCalledWith('/dashboard/wardrobe?quick=quick.sweaters', { scroll: false })
 
     fireEvent.click(within(row).getByRole('button', { name: 'Sweaters' }))
     await screen.findByText('9 items in your wardrobe')
+    expect(itemCalls()[0]).toMatchObject({ page_size: '20' })
   })
 
   it('opens the other filters in a window that knows the chosen button', async () => {
