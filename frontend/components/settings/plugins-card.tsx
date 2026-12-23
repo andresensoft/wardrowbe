@@ -36,7 +36,12 @@ function formatMoment(value: string, locale: string): string {
 }
 
 // What the plugin's subscriptions and API keys add up to, as described in docs/plugins.md.
-export function pluginAccess({ hooks, events, scopes }: Pick<Plugin, 'hooks' | 'events' | 'scopes'>) {
+export function pluginAccess({
+  hooks,
+  events,
+  scopes,
+  quick_filters,
+}: Pick<Plugin, 'hooks' | 'events' | 'scopes' | 'quick_filters'>) {
   const pick = (entries: Array<[boolean, string]>) =>
     entries.filter(([applies]) => applies).map(([, key]) => key);
   const readsItems = ['items:read', 'items:write'].some((scope) => scopes.includes(scope));
@@ -47,6 +52,7 @@ export function pluginAccess({ hooks, events, scopes }: Pick<Plugin, 'hooks' | '
   return {
     may: pick([
       [doesAiWork, 'answerAi'],
+      [quick_filters.length > 0, 'quickFilters'],
       [hooks.includes('outfit.prepare'), 'exclude'],
       [hooks.includes('outfit.prepare'), 'note'],
       [hooks.includes('outfit.check'), 'change'],
@@ -104,16 +110,16 @@ function PluginStatus({ plugin }: { plugin: Plugin }) {
       </p>
     );
   }
-  if (plugin.status === null) {
-    return <p className="text-sm text-muted-foreground">{t('plugins.statusUnknown')}</p>;
-  }
-  if (plugin.status === 'ok') {
+  if (plugin.status === 'ok' || !plugin.has_service) {
     return (
       <p className="flex items-center gap-2 text-sm font-medium text-green-700 dark:text-green-400">
         <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-        {t('plugins.statusOk')}
+        {t(plugin.has_service ? 'plugins.statusOk' : 'plugins.statusInApp')}
       </p>
     );
+  }
+  if (plugin.status === null) {
+    return <p className="text-sm text-muted-foreground">{t('plugins.statusUnknown')}</p>;
   }
   return (
     <p className="flex items-center gap-2 text-sm font-medium text-orange-800 dark:text-orange-300">
@@ -186,7 +192,8 @@ function PluginRow({ plugin }: { plugin: Plugin }) {
   const failing = plugin.enabled && (plugin.status === 'unreachable' || plugin.status === 'error');
   let note: string | null = null;
   if (!plugin.enabled) {
-    note = plugin.off_note ?? t(hasRules ? 'plugins.offRules' : 'plugins.offOther');
+    const offKey = plugin.has_service ? 'plugins.offOther' : 'plugins.offQuickFilters';
+    note = plugin.off_note ?? t(hasRules ? 'plugins.offRules' : offKey);
   } else if (failing) {
     note = plugin.failure_note ?? t(hasRules ? 'plugins.failRules' : 'plugins.failOther');
   }
@@ -248,7 +255,7 @@ function PluginRow({ plugin }: { plugin: Plugin }) {
           ))}
         </div>
       )}
-      <PluginKey plugin={plugin} />
+      {plugin.has_service && <PluginKey plugin={plugin} />}
       <button
         type="button"
         className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-4 text-left text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -272,13 +279,14 @@ function PluginRow({ plugin }: { plugin: Plugin }) {
           ) : (
             <AccessList title={t('plugins.may')} entries={[t('plugins.mayNothing')]} />
           )}
+          {!plugin.has_service && <p className="text-muted-foreground">{t('plugins.inAppHint')}</p>}
           <AccessList
             title={t('plugins.sees')}
             entries={access.sees.map((key) => t(`plugins.data.${key}`))}
           />
           <AccessList
             title={t('plugins.doesNotSee')}
-            entries={access.doesNotSee.map((key) => t(`plugins.data.${key}`))}
+            entries={plugin.has_service ? access.doesNotSee.map((key) => t(`plugins.data.${key}`)) : []}
             denied
           />
           {plugin.last_called_at && (
@@ -298,7 +306,7 @@ export function PluginsCard() {
   const { data: plugins, isError } = usePlugins();
   const check = useCheckPlugins();
 
-  const active = plugins?.filter((p) => p.enabled && p.status === 'ok').length ?? 0;
+  const active = plugins?.filter((p) => p.enabled && (p.status === 'ok' || !p.has_service)).length ?? 0;
   const lastCheck = plugins
     ?.filter((p) => p.enabled && p.checked_at)
     .map((p) => p.checked_at as string)

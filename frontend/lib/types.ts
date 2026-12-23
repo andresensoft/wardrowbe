@@ -132,7 +132,10 @@ export interface TaggingProgress {
 
 export interface ItemFilter {
   type?: string;
+  types?: string[];
   subtype?: string;
+  name_contains?: string;
+  name_excludes?: string;
   colors?: string[];
   status?: string;
   favorite?: boolean;

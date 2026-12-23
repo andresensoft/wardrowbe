@@ -125,6 +125,17 @@
   },
   "clearFilters": "フィルターをクリア",
   "filtersToggle": "{count, plural, =0 {フィルター} other {フィルター（#件適用中）}}",
+  "quickFilters": "クイックフィルター",
+  "moreFilters": {
+    "title": "その他のフィルター",
+    "type": "種類",
+    "typeIn": "「{name}」の種類",
+    "favoritesOnly": "お気に入りのみ",
+    "perPage": "1ページの件数",
+    "reset": "リセット",
+    "show": "{count, plural, =0 {該当なし} other {#件を表示}}",
+    "close": "閉じる"
+  },
   "colorEyedropper": {
     "buttonTitle": "画像から色を選択",
     "description": "画像の任意の場所をクリックして色を取得",
@@ -223,6 +234,8 @@
     "tops": "トップス"
   },
   "itemCount": "{count, plural, one {ワードローブに# 件のアイテム} other {ワードローブに# 件のアイテム}}",
+  "itemCountIn": "{count, plural, other {「{name}」に#件のアイテム}}",
+  "itemCountFound": "{count, plural, other {#件のアイテムが見つかりました}}",
   "itemDetail": {
     "actions": {
       "backgroundRemoveError": "背景の削除に失敗しました",

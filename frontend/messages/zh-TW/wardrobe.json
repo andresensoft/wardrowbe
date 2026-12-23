@@ -125,6 +125,17 @@
   },
   "clearFilters": "清除篩選",
   "filtersToggle": "{count, plural, =0 {篩選} other {篩選，已套用 # 項}}",
+  "quickFilters": "快速篩選",
+  "moreFilters": {
+    "title": "更多篩選",
+    "type": "類型",
+    "typeIn": "「{name}」中的類型",
+    "favoritesOnly": "僅看收藏",
+    "perPage": "每頁件數",
+    "reset": "重設",
+    "show": "{count, plural, =0 {找不到單品} other {查看 # 件單品}}",
+    "close": "關閉"
+  },
   "colorEyedropper": {
     "buttonTitle": "從圖片取色",
     "description": "點擊圖片任意位置取色",
@@ -223,6 +234,8 @@
     "tops": "上衣"
   },
   "itemCount": "{count, plural, one {衣櫥中有 # 件單品} other {衣櫥中有 # 件單品}}",
+  "itemCountIn": "{count, plural, other {「{name}」中有 # 件單品}}",
+  "itemCountFound": "{count, plural, other {找到 # 件單品}}",
   "itemDetail": {
     "actions": {
       "backgroundRemoveError": "移除背景失敗",

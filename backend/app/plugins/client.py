@@ -24,6 +24,7 @@ class PluginError(Exception):
 # The Standard Webhooks scheme (standardwebhooks.com), so that a plugin author can verify a
 # request with an existing library.
 def signature_headers(plugin: PluginConfig, message_id: str, body: bytes) -> dict[str, str]:
+    assert plugin.secret is not None
     timestamp = str(int(time.time()))
     key = signing_key(plugin.secret.get_secret_value())
     signed = f"{message_id}.{timestamp}.".encode() + body
@@ -38,6 +39,7 @@ def signature_headers(plugin: PluginConfig, message_id: str, body: bytes) -> dic
 async def _post(
     plugin: PluginConfig, headers: dict[str, str], body: bytes, timeout: float
 ) -> bytes:
+    assert plugin.url is not None
     # No redirects and no proxy from the environment: the wardrobe data goes to the address the
     # operator wrote down and nowhere else.
     async with (
@@ -61,6 +63,8 @@ async def call_plugin(
     message_id: str | None = None,
     timeout: float | None = None,
 ) -> bytes:
+    if not plugin.has_service:
+        raise PluginError("the plugin has no service")
     timeout = timeout or TIMEOUT_SECONDS
     message_id = message_id or str(uuid4())
     body = json.dumps({"version": API_VERSION, "type": message_type, "data": data}).encode()

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { Plus, Search, Heart, Grid3X3, Loader2, AlertCircle, Droplets, ArrowUpDown, SlidersHorizontal, X, Download, ChevronRight, Sparkles, LayoutGrid, List as ListIcon } from 'lucide-react';
@@ -19,11 +19,15 @@ import { ExportDialog } from '@/components/export-dialog';
 import { AnalysisQueuePanel } from '@/components/analysis-queue-panel';
 import { useAiUiEnabled } from '@/lib/hooks/use-features';
 import { ClosetView } from '@/components/closet/closet-view';
+import { FilterSheet } from '@/components/closet/filter-sheet';
+import { QuickFilterBar } from '@/components/closet/quick-filter-bar';
 import { ItemCardSkeleton } from '@/components/closet/item-card';
 import { ItemDetailDialog } from '@/components/item-detail-dialog';
 import { BulkActionToolbar, BulkSelection } from '@/components/bulk-action-toolbar';
 import { useItems, useItem, useReanalyzeItem, useCancelAnalysis, useBulkDeleteItems, useBulkReanalyzeItems, useBulkCancelAnalysis, useBulkRotateItems, useBulkRemoveBackgroundItems, useRemoveBackground, useTaggingProgress, usePhotoJobRefresh, BulkItemFilters, BulkOperationParams, deriveQueueSummary } from '@/lib/hooks/use-items';
 import { useLayout } from '@/lib/hooks/use-layout';
+import { useQuickFilters, useRecountQuickFilters } from '@/lib/hooks/use-plugins';
+import { quickFilterFields } from '@/lib/quick-filters';
 import { useUserTimezone } from '@/lib/hooks/use-user';
 import { usePreferences } from '@/lib/hooks/use-preferences';
 import { useClothingTypes } from '@/lib/hooks/use-translated-constants';
@@ -96,6 +100,12 @@ export default function WardrobePage() {
   const [detailItemId, setDetailItemId] = useState<string | null>(null);
   const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
   const [typeFilter, setTypeFilter] = useState<string>(() => searchParams.get('type') ?? 'all');
+  const { data: quickFilters, isPending: quickFiltersPending } = useQuickFilters();
+  const [quickFilterId, setQuickFilterId] = useState(() => searchParams.get('quick'));
+  const quickFilter = quickFilters?.find((filter) => filter.id === quickFilterId);
+  const offeredQuickFilters =
+    quickFilters?.filter((filter) => filter.count > 0 || filter.id === quickFilterId) ?? [];
+  const hasQuickFilters = offeredQuickFilters.length > 0;
   const [sortIndex, setSortIndex] = useState(() => {
     const raw = Number(searchParams.get('sort'));
     return Number.isInteger(raw) && raw >= 0 && raw < SORT_OPTIONS.length ? raw : 0;
@@ -107,6 +117,7 @@ export default function WardrobePage() {
     searchParams.get('favorite') === 'true' ? true : undefined
   );
   const [showFilters, setShowFilters] = useState(false);
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
   const [page, setPage] = useState(() => {
     const raw = Number(searchParams.get('page'));
     return Number.isInteger(raw) && raw > 0 ? raw : 1;
@@ -146,6 +157,11 @@ export default function WardrobePage() {
     }
   }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The plugin that brought the button may be switched off by now.
+  useEffect(() => {
+    if (quickFilterId && !quickFiltersPending && !quickFilter) setQuickFilterId(null);
+  }, [quickFilterId, quickFiltersPending, quickFilter]);
+
   // Keep filters/page/sort in the URL so a refresh or shared link preserves them
   useEffect(() => {
     const params = new URLSearchParams(searchParams.toString());
@@ -153,6 +169,7 @@ export default function WardrobePage() {
     params.delete('add');
 
     if (search) params.set('search', search); else params.delete('search');
+    if (quickFilterId) params.set('quick', quickFilterId); else params.delete('quick');
     if (typeFilter !== 'all') params.set('type', typeFilter); else params.delete('type');
     if (sortIndex !== 0) params.set('sort', String(sortIndex)); else params.delete('sort');
     if (needsWash) params.set('needsWash', 'true'); else params.delete('needsWash');
@@ -164,12 +181,13 @@ export default function WardrobePage() {
     if (next !== searchParams.toString()) {
       router.replace(next ? `/dashboard/wardrobe?${next}` : '/dashboard/wardrobe', { scroll: false });
     }
-  }, [search, typeFilter, sortIndex, needsWash, favoriteFilter, page, pageSize, defaultPageSize, searchParams, router]);
+  }, [search, quickFilterId, typeFilter, sortIndex, needsWash, favoriteFilter, page, pageSize, defaultPageSize, searchParams, router]);
 
   const sortOption = SORT_OPTIONS[sortIndex];
 
   const listFilters: BulkItemFilters = {
     search: search || undefined,
+    ...quickFilterFields(quickFilter),
     type: typeFilter !== 'all' ? typeFilter : undefined,
     needs_wash: needsWash,
     favorite: favoriteFilter,
@@ -184,7 +202,12 @@ export default function WardrobePage() {
   ].filter(Boolean).length;
 
   // Fetch items with automatic polling (faster when items are processing)
-  const { data, isLoading, error } = useItems(filters, page, pageSize);
+  // An address can name a button whose meaning is not loaded yet. Until then everything would match.
+  const quickFilterUnknown = quickFilterId !== null && !quickFilter;
+  const { data, isLoading: itemsLoading, error } = useItems(filters, page, pageSize, {
+    enabled: !quickFilterUnknown,
+  });
+  const isLoading = itemsLoading || quickFilterUnknown;
   const { data: taggingProgress } = useTaggingProgress();
   const reanalyze = useReanalyzeItem();
   const cancelAnalysis = useCancelAnalysis();
@@ -225,7 +248,9 @@ export default function WardrobePage() {
   // Clear selection when filters change (but not page - allow cross-page selection)
   useEffect(() => {
     setSelection({ mode: 'none', selectedIds: new Set(), excludedIds: new Set() });
-  }, [search, typeFilter, needsWash, favoriteFilter, sortIndex]);
+  }, [search, quickFilterId, typeFilter, needsWash, favoriteFilter, sortIndex]);
+
+  useRecountQuickFilters(queuedCount + analyzingCount);
 
   const handleRetry = (itemId: string) => {
     reanalyze.mutate(itemId, {
@@ -412,6 +437,48 @@ export default function WardrobePage() {
     setPage(newPage);
   };
 
+  const pickQuickFilter = (id: string | null) => {
+    setQuickFilterId(id);
+    setTypeFilter('all');
+    setPage(1);
+  };
+
+  const resetMoreFilters = () => {
+    setTypeFilter('all');
+    setNeedsWash(undefined);
+    setFavoriteFilter(undefined);
+    setPage(1);
+  };
+
+  const isFiltered = Boolean(search || quickFilterId) || activeFilterCount > 0;
+  let countLine = t('itemCount', { count: total });
+  if (hasQuickFilters && isFiltered) {
+    // Blank while the next result loads, instead of a zero that is not true.
+    if (!data) countLine = '\u00a0';
+    else if (quickFilter) countLine = t('itemCountIn', { count: total, name: quickFilter.title });
+    else countLine = t('itemCountFound', { count: total });
+  }
+
+  const filterButton = (
+    <Button
+      ref={filterButtonRef}
+      variant={(showFilters && !hasQuickFilters) || activeFilterCount > 0 ? 'default' : 'outline'}
+      size="icon"
+      className={cn('relative shrink-0', hasQuickFilters && 'h-11 w-11')}
+      onClick={() => setShowFilters((v) => !v)}
+      aria-label={t('filtersToggle', { count: activeFilterCount })}
+      aria-haspopup={hasQuickFilters ? 'dialog' : undefined}
+      aria-expanded={showFilters}
+    >
+      <SlidersHorizontal className="h-4 w-4" />
+      {activeFilterCount > 0 && (
+        <span className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+          {activeFilterCount}
+        </span>
+      )}
+    </Button>
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -440,9 +507,7 @@ export default function WardrobePage() {
             </div>
           </div>
           {!isGallery && (
-            <p className="text-sm text-muted-foreground">
-              {t('itemCount', { count: total })}
-            </p>
+            <p className="text-sm text-muted-foreground">{countLine}</p>
           )}
           {(queuedCount > 0 || analyzingCount > 0 || errorCount > 0) && (
             <div className="flex items-center gap-2 mt-2">
@@ -545,23 +610,19 @@ export default function WardrobePage() {
                 ))}
               </SelectContent>
             </Select>
-            <Button
-              variant={showFilters || activeFilterCount > 0 ? 'default' : 'outline'}
-              size="icon"
-              className="shrink-0 relative"
-              onClick={() => setShowFilters((v) => !v)}
-              aria-label={t('filtersToggle', { count: activeFilterCount })}
-              aria-expanded={showFilters}
-            >
-              <SlidersHorizontal className="h-4 w-4" />
-              {activeFilterCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 h-4 w-4 rounded-full bg-primary text-[10px] font-bold text-primary-foreground flex items-center justify-center">
-                  {activeFilterCount}
-                </span>
-              )}
-            </Button>
+            {!hasQuickFilters && filterButton}
           </div>
         </div>
+
+        {hasQuickFilters && (
+          <QuickFilterBar
+            filters={offeredQuickFilters}
+            activeId={quickFilterId}
+            onPick={pickQuickFilter}
+          >
+            {filterButton}
+          </QuickFilterBar>
+        )}
 
         {aiUiEnabled && (
           <Button size="lg" className="w-full justify-between sm:w-auto" asChild>
@@ -577,7 +638,7 @@ export default function WardrobePage() {
 
         {isGallery && (
           <div className="flex items-center justify-between gap-3">
-            <p>{t('itemCount', { count: total })}</p>
+            <p>{countLine}</p>
             <div className="flex overflow-hidden rounded-md border" role="group" aria-label={t('view.label')}>
               {([
                 { list: false, icon: LayoutGrid, label: t('view.grid') },
@@ -602,7 +663,37 @@ export default function WardrobePage() {
         )}
 
         {/* Expandable filter row */}
-        {showFilters && (
+        {showFilters && hasQuickFilters && (
+          <FilterSheet
+            opener={filterButtonRef}
+            onClose={() => setShowFilters(false)}
+            quickFilter={quickFilter}
+            type={typeFilter === 'all' ? null : typeFilter}
+            onType={(type) => {
+              setTypeFilter(type ?? 'all');
+              setPage(1);
+            }}
+            favorite={favoriteFilter === true}
+            onFavorite={(on) => {
+              setFavoriteFilter(on || undefined);
+              setPage(1);
+            }}
+            needsWash={needsWash === true}
+            onNeedsWash={(on) => {
+              setNeedsWash(on || undefined);
+              setPage(1);
+            }}
+            pageSize={pageSize}
+            pageSizes={PAGE_SIZE_OPTIONS}
+            onPageSize={(size) => {
+              setPageSize(size);
+              setPage(1);
+            }}
+            total={data?.total}
+            onReset={resetMoreFilters}
+          />
+        )}
+        {showFilters && !hasQuickFilters && (
           <div className="flex flex-wrap gap-2 items-center p-3 rounded-lg border bg-muted/30">
             <Select
               value={typeFilter}
@@ -674,12 +765,7 @@ export default function WardrobePage() {
                 variant="ghost"
                 size="sm"
                 className="h-8 text-xs gap-1 ml-auto"
-                onClick={() => {
-                  setTypeFilter('all');
-                  setNeedsWash(undefined);
-                  setFavoriteFilter(undefined);
-                  setPage(1);
-                }}
+                onClick={resetMoreFilters}
               >
                 <X className="h-3 w-3" />
                 {t('clearFilters')}
@@ -709,7 +795,7 @@ export default function WardrobePage() {
           ))}
         </div>
       ) : items.length === 0 ? (
-        search || typeFilter !== 'all' || needsWash !== undefined || favoriteFilter !== undefined ? (
+        isFiltered ? (
           <div className="text-center py-8">
             <p className="text-muted-foreground">
               {t('errors.noItemsFound')}
@@ -719,10 +805,8 @@ export default function WardrobePage() {
               className="mt-4"
               onClick={() => {
                 setSearch('');
-                setTypeFilter('all');
-                setNeedsWash(undefined);
-                setFavoriteFilter(undefined);
-                setPage(1);
+                setQuickFilterId(null);
+                resetMoreFilters();
               }}
             >
               {t('errors.clearFilters')}

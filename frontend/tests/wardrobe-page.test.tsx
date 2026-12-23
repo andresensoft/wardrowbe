@@ -38,6 +38,10 @@ vi.mock('@/lib/hooks/use-items', async (importOriginal) => {
   }
 })
 
+vi.mock('@/lib/hooks/use-plugins', () => ({
+  useQuickFilters: () => ({ data: [], isPending: false }),
+  useRecountQuickFilters: () => undefined,
+}))
 vi.mock('@/lib/hooks/use-user', () => ({ useUserTimezone: () => 'UTC' }))
 vi.mock('@/lib/hooks/use-layout', () => ({
   useLayout: () => ({ home: 'cards', closet: listed.closet, navigation: 'tabs' }),

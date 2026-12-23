@@ -125,6 +125,17 @@
   },
   "clearFilters": "Clear filters",
   "filtersToggle": "{count, plural, =0 {Filters} one {Filters, # active} other {Filters, # active}}",
+  "quickFilters": "Quick filters",
+  "moreFilters": {
+    "title": "More filters",
+    "type": "Type",
+    "typeIn": "Type in “{name}”",
+    "favoritesOnly": "Favorites only",
+    "perPage": "Items per page",
+    "reset": "Reset",
+    "show": "{count, plural, =0 {Nothing found} one {Show # item} other {Show # items}}",
+    "close": "Close"
+  },
   "colorEyedropper": {
     "buttonTitle": "Pick color from image",
     "description": "Click anywhere on the image to sample a color",
@@ -223,6 +234,8 @@
     "tops": "Tops"
   },
   "itemCount": "{count, plural, one {# item in your wardrobe} other {# items in your wardrobe}}",
+  "itemCountIn": "{count, plural, one {# item in “{name}”} other {# items in “{name}”}}",
+  "itemCountFound": "{count, plural, one {# item found} other {# items found}}",
   "itemDetail": {
     "actions": {
       "backgroundRemoveError": "Failed to remove background",

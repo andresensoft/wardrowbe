@@ -89,12 +89,14 @@
     "none": "Ancora nessun plugin",
     "noneHint": "Chi gestisce il server può configurarne. Appariranno poi qui.",
     "statusOk": "Raggiungibile",
+    "statusInApp": "Funziona nell’app",
     "statusUnreachable": "Non raggiungibile da {time}",
     "statusError": "Risponde con un errore da {time}",
     "statusUnknown": "Non ancora verificato",
     "statusOff": "Disattivato",
     "offRules": "I nuovi suggerimenti arrivano senza queste regole.",
     "offOther": "Non riceve più nulla e non può accedere al tuo guardaroba.",
+    "offQuickFilters": "Il guardaroba non mostra più i filtri rapidi.",
     "failRules": "I suggerimenti continuano, ma per ora senza queste regole.",
     "failOther": "Le sue attività sono in sospeso. L’app continua a funzionare.",
     "details": "Cosa può fare questo plugin?",
@@ -102,6 +104,7 @@
     "sees": "Può vedere",
     "doesNotSee": "Non riceve",
     "mayNothing": "Non modificare nulla nell’app",
+    "inAppHint": "Non riceve dati e non ha bisogno di una chiave, perché è l’app a filtrare.",
     "lastCalled": "Ultimo utilizzo: {time}",
     "noKey": "Nessuna chiave API è assegnata a questo plugin. Se ne usa una, assegnala qui sotto in “Chiavi API”.",
     "switchError": "Impossibile cambiare lo stato del plugin",
@@ -125,7 +128,8 @@
       "change": "Modificare o rifiutare gli outfit suggeriti",
       "editItems": "Modificare i capi",
       "removeBackground": "Far rimuovere lo sfondo delle foto",
-      "answerAi": "Analizzare le foto e suggerire outfit al posto dell’IA dell’app"
+      "answerAi": "Analizzare le foto e suggerire outfit al posto dell’IA dell’app",
+      "quickFilters": "Mostrare filtri rapidi nel guardaroba"
     },
     "settingError": "Impossibile salvare la scelta",
     "key": {

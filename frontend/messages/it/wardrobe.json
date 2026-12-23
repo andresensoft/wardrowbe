@@ -125,6 +125,17 @@
   },
   "clearFilters": "Cancella filtri",
   "filtersToggle": "{count, plural, =0 {Filtri} one {Filtri, # attivo} other {Filtri, # attivi}}",
+  "quickFilters": "Filtri rapidi",
+  "moreFilters": {
+    "title": "Altri filtri",
+    "type": "Tipo",
+    "typeIn": "Tipo in “{name}”",
+    "favoritesOnly": "Solo preferiti",
+    "perPage": "Capi per pagina",
+    "reset": "Reimposta",
+    "show": "{count, plural, =0 {Nessun risultato} one {Mostra # capo} other {Mostra # capi}}",
+    "close": "Chiudi"
+  },
   "colorEyedropper": {
     "buttonTitle": "Scegli colore dall'immagine",
     "description": "Clicca ovunque sull'immagine per campionare un colore",
@@ -223,6 +234,8 @@
     "tops": "Maglie e camicie"
   },
   "itemCount": "{count, plural, one {# capo nel tuo guardaroba} other {# capi nel tuo guardaroba}}",
+  "itemCountIn": "{count, plural, one {# capo in “{name}”} other {# capi in “{name}”}}",
+  "itemCountFound": "{count, plural, one {# capo trovato} other {# capi trovati}}",
   "itemDetail": {
     "actions": {
       "backgroundRemoveError": "Rimozione sfondo fallita",

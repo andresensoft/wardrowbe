@@ -89,12 +89,14 @@
     "none": "No plugins yet",
     "noneHint": "Whoever runs the server can set some up. They will then appear here.",
     "statusOk": "Reachable",
+    "statusInApp": "Runs inside the app",
     "statusUnreachable": "Not reachable since {time}",
     "statusError": "Answering with an error since {time}",
     "statusUnknown": "Not checked yet",
     "statusOff": "Switched off",
     "offRules": "New suggestions come without these rules.",
     "offOther": "It is no longer told anything and cannot reach your wardrobe.",
+    "offQuickFilters": "The wardrobe no longer shows its quick filters.",
     "failRules": "Suggestions keep coming, but without these rules for now.",
     "failOther": "Its tasks are on hold for now. The app keeps working.",
     "details": "What can this plugin do?",
@@ -102,6 +104,7 @@
     "sees": "Gets to see",
     "doesNotSee": "Does not get",
     "mayNothing": "Change nothing in the app",
+    "inAppHint": "It receives no data and needs no key, because the app does the filtering itself.",
     "lastCalled": "Last used: {time}",
     "noKey": "No API key is assigned to this plugin. If it uses one, assign it below under “API Keys”.",
     "switchError": "Could not switch the plugin",
@@ -125,7 +128,8 @@
       "change": "Change or reject suggested outfits",
       "editItems": "Edit items",
       "removeBackground": "Have photo backgrounds removed",
-      "answerAi": "Read photos and suggest outfits in place of the app’s own AI"
+      "answerAi": "Read photos and suggest outfits in place of the app’s own AI",
+      "quickFilters": "Show quick filters in the wardrobe"
     },
     "settingError": "Could not save the choice",
     "key": {

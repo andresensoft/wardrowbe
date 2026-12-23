@@ -1,10 +1,13 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { queryKeys } from '@/lib/hooks/query-keys';
 
+// The type counts and the buttons above the wardrobe count items by type and name.
 // Analytics counts items by status, type, colour and wears and lists them with name and
 // thumbnail, so any item change makes it stale.
 export function invalidateItemListCaches(queryClient: QueryClient) {
   queryClient.invalidateQueries({ queryKey: queryKeys.items.all });
+  queryClient.invalidateQueries({ queryKey: queryKeys.itemTypes });
+  queryClient.invalidateQueries({ queryKey: queryKeys.quickFilters });
   queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
 }
 
@@ -17,7 +20,6 @@ export function invalidateItemCaches(queryClient: QueryClient, itemId: string) {
 // (both cascade), and pairings are outfits.
 export function invalidateDeletedItemCaches(queryClient: QueryClient) {
   invalidateItemListCaches(queryClient);
-  queryClient.invalidateQueries({ queryKey: queryKeys.itemTypes });
   queryClient.invalidateQueries({ queryKey: queryKeys.outfits.all });
   queryClient.invalidateQueries({ queryKey: queryKeys.everyOutfit });
   queryClient.invalidateQueries({ queryKey: queryKeys.calendarOutfits.all });

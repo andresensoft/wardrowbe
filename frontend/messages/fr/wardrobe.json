@@ -125,6 +125,17 @@
   },
   "clearFilters": "Effacer les filtres",
   "filtersToggle": "{count, plural, =0 {Filtres} one {Filtres, # actif} other {Filtres, # actifs}}",
+  "quickFilters": "Filtres rapides",
+  "moreFilters": {
+    "title": "Autres filtres",
+    "type": "Type",
+    "typeIn": "Type dans « {name} »",
+    "favoritesOnly": "Favoris uniquement",
+    "perPage": "Articles par page",
+    "reset": "Réinitialiser",
+    "show": "{count, plural, =0 {Aucun résultat} one {Voir # article} other {Voir # articles}}",
+    "close": "Fermer"
+  },
   "colorEyedropper": {
     "buttonTitle": "Choisir une couleur depuis l'image",
     "description": "Cliquez n'importe où sur l'image pour prélever une couleur",
@@ -223,6 +234,8 @@
     "tops": "Hauts"
   },
   "itemCount": "{count, plural, one {# article dans votre garde-robe} other {# articles dans votre garde-robe}}",
+  "itemCountIn": "{count, plural, one {# article dans « {name} »} other {# articles dans « {name} »}}",
+  "itemCountFound": "{count, plural, one {# article trouvé} other {# articles trouvés}}",
   "itemDetail": {
     "actions": {
       "backgroundRemoveError": "Échec de la suppression de l'arrière-plan",

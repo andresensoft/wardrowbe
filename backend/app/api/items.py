@@ -62,6 +62,7 @@ from app.schemas.item import (
     ItemCreate,
     ItemExportRequest,
     ItemFilter,
+    ItemFilterFields,
     ItemImageResponse,
     ItemListResponse,
     ItemResponse,
@@ -180,7 +181,10 @@ async def list_items(
     current_user: Annotated[User, Depends(get_current_user)],
     pagination: Annotated[PaginationParams, Depends()],
     type: str | None = None,
+    types: str | None = None,
     subtype: str | None = None,
+    name_contains: Annotated[str | None, Query(max_length=100)] = None,
+    name_excludes: Annotated[str | None, Query(max_length=100)] = None,
     colors: str | None = None,
     status: str | None = None,
     tagging_status: str | None = None,
@@ -195,7 +199,10 @@ async def list_items(
 
     filters = ItemFilter(
         type=type,
+        types=types.split(",") if types else None,
         subtype=subtype,
+        name_contains=name_contains,
+        name_excludes=name_excludes,
         colors=color_list,
         status=status or None,
         tagging_status=tagging_status or None,
@@ -1116,9 +1123,16 @@ async def bulk_remove_background_items(
 async def get_item_types(
     db: DbSession,
     current_user: Annotated[User, Depends(get_current_user)],
+    types: str | None = None,
+    name_contains: Annotated[str | None, Query(max_length=100)] = None,
+    name_excludes: Annotated[str | None, Query(max_length=100)] = None,
 ) -> list[dict]:
-    item_service = ItemService(db)
-    return await item_service.get_item_types(current_user.id)
+    filters = ItemFilterFields(
+        types=types.split(",") if types else None,
+        name_contains=name_contains,
+        name_excludes=name_excludes,
+    )
+    return await ItemService(db).get_item_types(current_user.id, filters)
 
 
 @router.get("/colors")

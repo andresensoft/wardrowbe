@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from 'next-auth/react';
 import { api } from '@/lib/api';
@@ -26,8 +27,12 @@ export interface Plugin {
   title: string;
   description: string | null;
   enabled: boolean;
+  // False for a plugin that is only an entry in the server's file, so there is nothing to reach.
+  has_service: boolean;
   hooks: string[];
   events: string[];
+  // The titles of the buttons it adds above the wardrobe.
+  quick_filters: string[];
   scopes: string[];
   keys: PluginKey[];
   // Empty when the plugin needs no key, null when whoever runs the server did not say.
@@ -40,6 +45,40 @@ export interface Plugin {
   settings: PluginSetting[];
   off_note: string | null;
   failure_note: string | null;
+}
+
+/** A button above the wardrobe that a plugin brings along. */
+export interface QuickFilter {
+  id: string;
+  title: string;
+  types: string[];
+  name_contains: string | null;
+  name_excludes: string | null;
+  count: number;
+}
+
+export function useQuickFilters() {
+  const { data: session, status } = useSession();
+  return useQuery({
+    queryKey: queryKeys.quickFilters,
+    queryFn: () => {
+      applySessionToken(session);
+      return api.get<QuickFilter[]>('/plugins/quick-filters');
+    },
+    enabled: status !== 'loading',
+  });
+}
+
+/** An item gets its type and name from the analysis, so the buttons are counted again after each. */
+export function useRecountQuickFilters(itemsInAnalysis: number) {
+  const queryClient = useQueryClient();
+  const previous = useRef(itemsInAnalysis);
+  useEffect(() => {
+    if (itemsInAnalysis < previous.current) {
+      queryClient.invalidateQueries({ queryKey: queryKeys.quickFilters });
+    }
+    previous.current = itemsInAnalysis;
+  }, [itemsInAnalysis, queryClient]);
 }
 
 export function usePlugins() {
@@ -85,6 +124,7 @@ export function useUpdatePlugin() {
       queryClient.setQueryData<Plugin[]>(queryKeys.plugins, (old) =>
         old?.map((p) => (p.name === plugin.name ? plugin : p))
       );
+      queryClient.invalidateQueries({ queryKey: queryKeys.quickFilters });
     },
   });
 }

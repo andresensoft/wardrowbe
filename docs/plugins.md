@@ -38,6 +38,12 @@ Keep the `AI_*` settings of the app: that endpoint steps in whenever Claude give
 
 To offer other models, change the `options` in `plugins.json`. The value is the model id of the Claude API. The plugin needs a model that supports `effort`, which Haiku 4.5, for example, does not.
 
+## Add quick filters to the wardrobe
+
+[`examples/plugins/quick-filters`](../examples/plugins/quick-filters/plugins.example.json) puts a row of buttons such as "Sweaters" and "Trousers" next to the filter button of the wardrobe. One tap shows only those pieces, a second tap shows everything again. The remaining filters move into a window of their own.
+
+This plugin is nothing but an entry in `plugins.json`: the app does the filtering, so there is no container to run, no `url` and no `secret`. Copy the entry into your file, translate the titles if you like, and restart `backend` and `worker`.
+
 ## Configuration
 
 | Field | Meaning |
@@ -45,8 +51,9 @@ To offer other models, change the `options` in `plugins.json`. The value is the 
 | `name` | Lowercase letters, digits and dashes. Used in the logs |
 | `title` | Optional name shown in the settings, up to 60 characters. Without it `name` is shown |
 | `description` | Optional sentence shown below the title, up to 200 characters |
-| `url` | Where Wardrowbe sends every request. Redirects are not followed |
+| `url` | Where Wardrowbe sends every request. Redirects are not followed. Leave it out together with `secret` when the plugin only has `quick_filters` |
 | `secret` | `whsec_` and at least 24 base64-encoded bytes, used to sign requests |
+| `quick_filters` | Optional list of up to 10 buttons above the wardrobe, see below |
 | `hooks` | Any of `outfit.prepare`, `outfit.check` and `ai.complete` |
 | `events` | Any of the events below |
 | `users` | Optional list of account ids or email addresses. Without it the plugin applies to everyone |
@@ -72,6 +79,22 @@ Each entry in `settings` becomes a list to choose from in the settings overview:
 ```
 
 `hint` is shown next to the chosen option, `description` in the open list. Both are optional. The choices of the account are sent with `ai.complete`. An account that has not chosen, or whose choice is no longer offered, gets the default.
+
+Each entry in `quick_filters` becomes a button above the wardrobe, in the order of the file:
+
+```json
+{ "key": "basics", "title": "Basics", "types": ["t-shirt", "top"], "name_contains": "basic" }
+```
+
+| Field | Meaning |
+| --- | --- |
+| `key` | Lowercase letters, digits and underscores, starting with a letter. Used in the address of the page |
+| `title` | What the button says, up to 30 characters |
+| `types` | Item types to show, as listed in `backend/app/data/garment_vocabulary.json` |
+| `name_contains` | Only items with this text in their name. Upper and lower case do not matter |
+| `name_excludes` | Only items without this text in their name |
+
+Give at least one of the last three. An item has to meet all that are given. A button without any matching item is hidden and appears by itself with the first one.
 
 An unreadable or invalid file stops the backend and the worker at startup, with the reason in the log.
 

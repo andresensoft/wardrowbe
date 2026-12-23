@@ -17,7 +17,9 @@ from app.plugins.client import PluginError, call_plugin
 from app.plugins.config import PluginConfig, SettingOption, SuggestedScope, get_plugins
 from app.plugins.health import PluginStatus, read_health
 from app.schemas.api_key import ApiKeyCreateRequest, PluginKeyRequest
+from app.schemas.item import ItemFilterFields
 from app.services.api_key_service import ApiKeyService
+from app.services.item_service import ItemService
 from app.services.suggestion_cache import clear_suggestions
 from app.utils.auth import get_current_user
 from app.utils.errors import CodedHTTPException
@@ -51,8 +53,12 @@ class PluginResponse(BaseModel):
     title: str
     description: str | None
     enabled: bool
+    # False for a plugin that is only an entry in the file, so there is nothing to reach.
+    has_service: bool
     hooks: list[str]
     events: list[str]
+    # The names of the buttons it adds above the wardrobe.
+    quick_filters: list[str]
     # What this user's working API keys for the plugin allow, together.
     scopes: list[str]
     keys: list[PluginKeyResponse]
@@ -65,6 +71,15 @@ class PluginResponse(BaseModel):
     settings: list[PluginSettingResponse]
     off_note: str | None
     failure_note: str | None
+
+
+class QuickFilterResponse(BaseModel):
+    id: str
+    title: str
+    types: list[str]
+    name_contains: str | None
+    name_excludes: str | None
+    count: int
 
 
 class PluginKeyCreated(BaseModel):
@@ -135,7 +150,7 @@ async def _overview(
         health, last_call = await read_health(plugin.name, user.id)
         stale = health is None or datetime.now(UTC) - health.checked_at >= max_age
         # A plugin that is switched off is left alone, even by the check.
-        if stale and plugin.name not in user.disabled_plugins:
+        if stale and plugin.has_service and plugin.name not in user.disabled_plugins:
             await _ping(plugin)
             health, last_call = await read_health(plugin.name, user.id)
         return health, last_call
@@ -150,8 +165,10 @@ async def _overview(
             title=plugin.title or plugin.name,
             description=plugin.description,
             enabled=plugin.name not in user.disabled_plugins,
+            has_service=plugin.has_service,
             hooks=sorted(plugin.hooks),
             events=sorted(plugin.events),
+            quick_filters=[quick_filter.title for quick_filter in plugin.quick_filters],
             scopes=sorted({s for key in keys.get(plugin.name, ()) for s in key.scopes}),
             keys=[PluginKeyResponse.model_validate(key) for key in keys.get(plugin.name, ())],
             key_scopes=None if plugin.key_scopes is None else list(plugin.key_scopes),
@@ -180,6 +197,41 @@ async def check_plugins(
     db: DbSession, current_user: Annotated[User, Depends(get_current_user)]
 ) -> list[PluginResponse]:
     return await _overview(db, current_user, _available(current_user), timedelta(0))
+
+
+@router.get("/quick-filters", response_model=list[QuickFilterResponse])
+async def list_quick_filters(
+    db: DbSession, current_user: Annotated[User, Depends(get_current_user)]
+) -> list[QuickFilterResponse]:
+    """The buttons the switched-on plugins add above the wardrobe, in the order of the file."""
+    offered = [
+        (plugin, quick_filter)
+        for plugin in get_plugins()
+        if plugin.applies_to(current_user.id, current_user.email, current_user.disabled_plugins)
+        for quick_filter in plugin.quick_filters
+    ]
+    counts = await ItemService(db).count_matching(
+        current_user.id,
+        [
+            ItemFilterFields(
+                types=list(quick_filter.types) or None,
+                name_contains=quick_filter.name_contains,
+                name_excludes=quick_filter.name_excludes,
+            )
+            for _, quick_filter in offered
+        ],
+    )
+    return [
+        QuickFilterResponse(
+            id=f"{plugin.name}.{quick_filter.key}",
+            title=quick_filter.title,
+            types=list(quick_filter.types),
+            name_contains=quick_filter.name_contains,
+            name_excludes=quick_filter.name_excludes,
+            count=count,
+        )
+        for (plugin, quick_filter), count in zip(offered, counts, strict=True)
+    ]
 
 
 @router.patch("/{name}", response_model=PluginResponse)

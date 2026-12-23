@@ -125,6 +125,17 @@
   },
   "clearFilters": "필터 초기화",
   "filtersToggle": "{count, plural, =0 {필터} other {필터, #개 적용됨}}",
+  "quickFilters": "빠른 필터",
+  "moreFilters": {
+    "title": "추가 필터",
+    "type": "종류",
+    "typeIn": "‘{name}’의 종류",
+    "favoritesOnly": "즐겨찾기만",
+    "perPage": "페이지당 아이템 수",
+    "reset": "초기화",
+    "show": "{count, plural, =0 {결과 없음} other {아이템 #개 보기}}",
+    "close": "닫기"
+  },
   "colorEyedropper": {
     "buttonTitle": "이미지에서 색상 추출",
     "description": "이미지 아무 곳이나 클릭하여 색상을 추출하세요",
@@ -223,6 +234,8 @@
     "tops": "상의"
   },
   "itemCount": "{count, plural, other {옷장에 아이템 #개}}",
+  "itemCountIn": "{count, plural, other {‘{name}’에 아이템 #개}}",
+  "itemCountFound": "{count, plural, other {아이템 #개 찾음}}",
   "itemDetail": {
     "actions": {
       "backgroundRemoveError": "배경 제거 실패",

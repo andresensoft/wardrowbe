@@ -89,12 +89,14 @@
     "none": "Noch keine Plugins",
     "noneHint": "Wer den Server betreut, kann welche einrichten. Danach erscheinen sie hier.",
     "statusOk": "Erreichbar",
+    "statusInApp": "Läuft in der App",
     "statusUnreachable": "Nicht erreichbar seit {time}",
     "statusError": "Antwortet mit einem Fehler seit {time}",
     "statusUnknown": "Noch nicht geprüft",
     "statusOff": "Ausgeschaltet",
     "offRules": "Neue Vorschläge kommen ohne diese Regeln.",
     "offOther": "Es erfährt nichts mehr und kommt nicht an deinen Kleiderschrank.",
+    "offQuickFilters": "Im Kleiderschrank fehlen dann die Schnellfilter.",
     "failRules": "Vorschläge kommen weiter, aber gerade ohne diese Regeln.",
     "failOther": "Seine Aufgaben bleiben gerade liegen. Die App funktioniert weiter.",
     "details": "Was darf dieses Plugin?",
@@ -102,6 +104,7 @@
     "sees": "Bekommt zu sehen",
     "doesNotSee": "Bekommt nicht",
     "mayNothing": "Nichts in der App ändern",
+    "inAppHint": "Es bekommt keine Daten und braucht keinen Schlüssel, weil die App selbst filtert.",
     "lastCalled": "Zuletzt benutzt: {time}",
     "noKey": "Diesem Plugin ist kein API-Schlüssel zugeordnet. Falls es einen benutzt, ordne ihn unten unter „API-Schlüssel“ zu.",
     "switchError": "Das Plugin konnte nicht umgeschaltet werden",
@@ -125,7 +128,8 @@
       "change": "Vorgeschlagene Outfits ändern oder ablehnen",
       "editItems": "Kleidungsstücke bearbeiten",
       "removeBackground": "Fotos freistellen lassen",
-      "answerAi": "Fotos erkennen und Outfits vorschlagen, anstelle der eingestellten KI"
+      "answerAi": "Fotos erkennen und Outfits vorschlagen, anstelle der eingestellten KI",
+      "quickFilters": "Schnellfilter im Kleiderschrank zeigen"
     },
     "settingError": "Die Auswahl konnte nicht gespeichert werden",
     "key": {

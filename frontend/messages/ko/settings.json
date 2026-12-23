@@ -89,12 +89,14 @@
     "none": "아직 플러그인이 없습니다",
     "noneHint": "서버 관리자가 설정하면 여기에 표시됩니다.",
     "statusOk": "연결됨",
+    "statusInApp": "앱 안에서 실행됨",
     "statusUnreachable": "{time}부터 연결할 수 없음",
     "statusError": "{time}부터 오류로 응답 중",
     "statusUnknown": "아직 확인하지 않음",
     "statusOff": "꺼짐",
     "offRules": "새 추천에는 이 규칙이 적용되지 않습니다.",
     "offOther": "더 이상 알림을 받지 않으며 옷장에 접근할 수 없습니다.",
+    "offQuickFilters": "옷장에 빠른 필터가 더 이상 표시되지 않습니다.",
     "failRules": "추천은 계속되지만 지금은 이 규칙이 적용되지 않습니다.",
     "failOther": "이 플러그인의 작업이 멈춰 있습니다. 앱은 계속 작동합니다.",
     "details": "이 플러그인은 무엇을 할 수 있나요?",
@@ -102,6 +104,7 @@
     "sees": "볼 수 있는 정보",
     "doesNotSee": "받지 않는 정보",
     "mayNothing": "앱에서 아무것도 변경할 수 없음",
+    "inAppHint": "앱이 직접 필터링하므로 데이터를 받지 않으며 키도 필요하지 않습니다.",
     "lastCalled": "마지막 사용: {time}",
     "noKey": "이 플러그인에 지정된 API 키가 없습니다. 키를 사용한다면 아래 ‘API 키’에서 지정하세요.",
     "switchError": "플러그인을 전환하지 못했습니다",
@@ -125,7 +128,8 @@
       "change": "추천 코디 변경 또는 거부",
       "editItems": "항목 편집",
       "removeBackground": "사진 배경 제거",
-      "answerAi": "앱의 AI 대신 사진 분석 및 코디 추천"
+      "answerAi": "앱의 AI 대신 사진 분석 및 코디 추천",
+      "quickFilters": "옷장에 빠른 필터 표시"
     },
     "settingError": "선택을 저장하지 못했습니다",
     "key": {

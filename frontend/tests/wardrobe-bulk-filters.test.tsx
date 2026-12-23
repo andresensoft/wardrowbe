@@ -45,7 +45,7 @@ describe('wardrobe select-all', () => {
           has_more: true,
         }
       }
-      return path === '/items/types' ? [] : {}
+      return path === '/items/types' || path === '/plugins/quick-filters' ? [] : {}
     })
     vi.mocked(api.post).mockResolvedValue({ queued: 29, failed: 0, has_more: false })
 

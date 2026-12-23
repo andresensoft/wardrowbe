@@ -255,7 +255,10 @@ class ItemListResponse(BaseModel):
 
 class ItemFilterFields(BaseModel):
     type: str | None = None
+    types: list[str] | None = None
     subtype: str | None = None
+    name_contains: str | None = Field(None, max_length=100)
+    name_excludes: str | None = Field(None, max_length=100)
     colors: ColorList | None = None
     status: ItemStatus | None = None
     tagging_status: TaggingStatus | None = None

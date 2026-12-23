@@ -29,6 +29,7 @@ export const queryKeys = {
   family: ['family'] as const,
   apiKeys: ['api-keys'] as const,
   plugins: ['plugins'] as const,
+  quickFilters: ['quick-filters'] as const,
 
   items: {
     all: ITEMS,
@@ -38,6 +39,7 @@ export const queryKeys = {
   item: (itemId: string) => [...ITEM, itemId] as const,
   everyItem: ITEM,
   itemTypes: ['item-types'] as const,
+  itemTypesWithin: (filter: ItemFilter) => ['item-types', filter] as const,
   colorDistribution: ['color-distribution'] as const,
   taggingProgress: ['tagging-progress'] as const,
   washHistory: (itemId: string) => ['wash-history', itemId] as const,

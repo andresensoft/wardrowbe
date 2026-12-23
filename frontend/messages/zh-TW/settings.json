@@ -89,12 +89,14 @@
     "none": "尚無外掛",
     "noneHint": "伺服器管理員可以進行設定，之後會顯示在這裡。",
     "statusOk": "可連線",
+    "statusInApp": "在應用程式內執行",
     "statusUnreachable": "自 {time} 起無法連線",
     "statusError": "自 {time} 起回傳錯誤",
     "statusUnknown": "尚未檢查",
     "statusOff": "已關閉",
     "offRules": "新的推薦將不再套用這些規則。",
     "offOther": "它不再收到任何通知，也無法存取你的衣櫥。",
+    "offQuickFilters": "衣櫥不再顯示快速篩選。",
     "failRules": "推薦仍會繼續，但暫時不套用這些規則。",
     "failOther": "它的工作暫時擱置，應用程式仍可正常使用。",
     "details": "這個外掛能做什麼？",
@@ -102,6 +104,7 @@
     "sees": "可以看到",
     "doesNotSee": "不會取得",
     "mayNothing": "不能變更應用程式中的任何內容",
+    "inAppHint": "篩選由應用程式本身完成，因此它不會收到任何資料，也不需要金鑰。",
     "lastCalled": "最後使用：{time}",
     "noKey": "此外掛沒有關聯的 API 金鑰。如果它使用金鑰，請在下方「API 金鑰」中關聯。",
     "switchError": "無法切換外掛",
@@ -125,7 +128,8 @@
       "change": "變更或拒絕推薦的穿搭",
       "editItems": "編輯項目",
       "removeBackground": "移除照片背景",
-      "answerAi": "代替應用程式內建的 AI 辨識照片並推薦穿搭"
+      "answerAi": "代替應用程式內建的 AI 辨識照片並推薦穿搭",
+      "quickFilters": "在衣櫥中顯示快速篩選"
     },
     "settingError": "無法儲存選擇",
     "key": {

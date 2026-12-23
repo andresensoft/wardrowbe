@@ -89,12 +89,14 @@
     "none": "暂无插件",
     "noneHint": "服务器管理员可以进行设置，之后会显示在这里。",
     "statusOk": "可连接",
+    "statusInApp": "在应用内运行",
     "statusUnreachable": "自 {time} 起无法连接",
     "statusError": "自 {time} 起返回错误",
     "statusUnknown": "尚未检查",
     "statusOff": "已关闭",
     "offRules": "新的推荐将不再应用这些规则。",
     "offOther": "它不再收到任何通知，也无法访问你的衣橱。",
+    "offQuickFilters": "衣橱不再显示快速筛选。",
     "failRules": "推荐仍会继续，但暂时不应用这些规则。",
     "failOther": "它的任务暂时搁置，应用仍可正常使用。",
     "details": "这个插件能做什么？",
@@ -102,6 +104,7 @@
     "sees": "可以看到",
     "doesNotSee": "不会获得",
     "mayNothing": "不能更改应用中的任何内容",
+    "inAppHint": "筛选由应用自身完成，因此它不会收到任何数据，也不需要密钥。",
     "lastCalled": "最后使用：{time}",
     "noKey": "此插件没有关联的 API 密钥。如果它使用密钥，请在下方“API 密钥”中关联。",
     "switchError": "无法切换插件",
@@ -125,7 +128,8 @@
       "change": "更改或拒绝推荐的穿搭",
       "editItems": "编辑物品",
       "removeBackground": "移除照片背景",
-      "answerAi": "代替应用自带的 AI 识别照片并推荐穿搭"
+      "answerAi": "代替应用自带的 AI 识别照片并推荐穿搭",
+      "quickFilters": "在衣橱中显示快速筛选"
     },
     "settingError": "无法保存选择",
     "key": {

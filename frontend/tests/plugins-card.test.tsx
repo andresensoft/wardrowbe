@@ -16,8 +16,10 @@ function plugin(overrides: Partial<Plugin> = {}): Plugin {
     title: 'Outfit rules',
     description: null,
     enabled: true,
+    has_service: true,
     hooks: ['outfit.prepare', 'outfit.check'],
     events: [],
+    quick_filters: [],
     scopes: [],
     keys: [],
     key_scopes: [],
@@ -47,6 +49,21 @@ describe('PluginsCard', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(global.fetch).mockReset()
+  })
+
+  it('shows a plugin without a service as running in the app, with nothing to reach or to share', async () => {
+    show(
+      response([
+        plugin({ name: 'buttons', has_service: false, hooks: [], quick_filters: ['Tops'], status: null }),
+      ])
+    )
+    expect(await screen.findByText('plugins.statusInApp')).toBeInTheDocument()
+    expect(screen.queryByText('plugins.key.notNeeded')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'plugins.details' }))
+    expect(screen.getByText('plugins.abilities.quickFilters')).toBeInTheDocument()
+    expect(screen.getByText('plugins.inAppHint')).toBeInTheDocument()
+    expect(screen.queryByText('plugins.doesNotSee')).not.toBeInTheDocument()
   })
 
   it('explains the empty state', async () => {
@@ -239,6 +256,7 @@ describe('pluginAccess', () => {
   it('adds what the API keys allow', () => {
     const access = pluginAccess({
       hooks: [],
+      quick_filters: [],
       events: ['item.created'],
       scopes: ['items:write', 'images:read', 'images:process'],
     })

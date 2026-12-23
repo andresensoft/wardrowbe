@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
+from app.models.item import ClothingItem, ItemStatus
 from app.models.user import User
 from app.plugins.config import PluginConfig
 from app.plugins.outfit_rules import OutfitRules
@@ -379,3 +380,99 @@ class TestKeyButton:
         assert (
             await client.patch(url, headers=headers, json={"scopes": ["ai:use"]})
         ).status_code == 401
+
+
+QUICK = [
+    {"key": "basics", "title": "Basics", "types": ["t-shirt", "top"], "name_contains": "basic"},
+    {"key": "tops", "title": "Tops", "types": ["t-shirt", "top"], "name_excludes": "basic"},
+    {"key": "shoes", "title": "Shoes", "types": ["boots"]},
+]
+
+
+class TestQuickFilters:
+    async def _add_items(self, db_session, user_id, *items: tuple[str, str | None]):
+        for item_type, name in items:
+            db_session.add(
+                ClothingItem(
+                    user_id=user_id,
+                    type=item_type,
+                    name=name,
+                    image_path=f"{item_type}-{name}.jpg",
+                    status=ItemStatus.ready,
+                )
+            )
+        await db_session.commit()
+
+    @pytest.mark.asyncio
+    async def test_it_needs_a_login(self, client):
+        assert (await client.get("/api/v1/plugins/quick-filters")).status_code == 401
+
+    @pytest.mark.asyncio
+    async def test_buttons_come_with_counts_and_find_the_same_items_in_the_list(
+        self, client, auth_headers, db_session, test_user, install
+    ):
+        [name] = install({"name": "buttons", "url": None, "secret": None, "quick_filters": QUICK})
+        await self._add_items(
+            db_session,
+            test_user.id,
+            ("t-shirt", "Weißes Basic-Top"),
+            ("top", "BASIC schwarz"),
+            ("t-shirt", "Band-Shirt"),
+            ("top", None),
+            ("jeans", "Basic Jeans"),
+        )
+        response = await client.get("/api/v1/plugins/quick-filters", headers=auth_headers)
+        buttons = {b["id"]: b for b in response.json()}
+        assert list(buttons) == [f"{name}.basics", f"{name}.tops", f"{name}.shoes"]
+        assert [b["count"] for b in buttons.values()] == [2, 2, 0]
+
+        def params(button):
+            chosen = {k: button[k] for k in ("name_contains", "name_excludes") if button[k]}
+            return {"types": ",".join(button["types"]), **chosen}
+
+        for button in buttons.values():
+            listed = await client.get("/api/v1/items", headers=auth_headers, params=params(button))
+            assert listed.json()["total"] == button["count"]
+
+        types = await client.get(
+            "/api/v1/items/types", headers=auth_headers, params=params(buttons[f"{name}.basics"])
+        )
+        assert sorted(t["type"] for t in types.json()) == ["t-shirt", "top"]
+
+    @pytest.mark.asyncio
+    async def test_a_name_is_matched_literally(self, client, auth_headers, db_session, test_user):
+        await self._add_items(db_session, test_user.id, ("top", "100% Seide"), ("top", "100 Teile"))
+        response = await client.get(
+            "/api/v1/items", headers=auth_headers, params={"name_contains": "100%"}
+        )
+        assert [i["name"] for i in response.json()["items"]] == ["100% Seide"]
+
+    @pytest.mark.asyncio
+    async def test_a_bulk_action_reaches_only_the_items_of_the_button(
+        self, client, auth_headers, db_session, test_user
+    ):
+        await self._add_items(
+            db_session, test_user.id, ("t-shirt", "Basic"), ("t-shirt", "Band"), ("jeans", "Basic")
+        )
+        response = await client.post(
+            "/api/v1/items/bulk/delete",
+            headers=auth_headers,
+            json={"select_all": True, "filters": {"types": ["t-shirt"], "name_contains": "basic"}},
+        )
+        assert response.json()["deleted"] == 1
+        left = await client.get("/api/v1/items", headers=auth_headers)
+        assert sorted(i["name"] for i in left.json()["items"]) == ["Band", "Basic"]
+
+    @pytest.mark.asyncio
+    async def test_switched_off_the_buttons_are_gone_and_nothing_is_ever_called(
+        self, client, auth_headers, install
+    ):
+        [name] = install({"name": "buttons", "url": None, "secret": None, "quick_filters": QUICK})
+        [plugin] = (await client.post("/api/v1/plugins/check", headers=auth_headers)).json()
+        assert plugin["has_service"] is False
+        assert plugin["quick_filters"] == ["Basics", "Tops", "Shoes"]
+        assert plugin["status"] is plugin["checked_at"] is None
+
+        assert (await _switch(client, auth_headers, name, False)).status_code == 200
+        response = await client.get("/api/v1/plugins/quick-filters", headers=auth_headers)
+        assert response.json() == []

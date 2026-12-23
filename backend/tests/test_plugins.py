@@ -142,6 +142,7 @@ class TestConfig:
         [
             ("plugins.example.json", "layer-rules"),
             ("claude-ai/plugins.example.json", "claude-ai"),
+            ("quick-filters/plugins.example.json", "quick-filters"),
         ],
     )
     def test_the_shipped_examples_are_valid_once_they_have_a_secret(self, plugins_file, path, name):
@@ -164,6 +165,10 @@ class TestConfig:
             {"settings": [_setting(default="gone")]},
             {"settings": [_setting(options=[_option("one"), _option("one")])]},
             {"settings": [_setting(), _setting()]},
+            {"url": None},
+            {"quick_filters": [{"key": "a", "title": "A"}]},
+            {"quick_filters": [{"key": "a", "title": "A", "types": ["spacesuit"]}]},
+            {"quick_filters": [{"key": "a", "title": "A", "name_contains": "x"}] * 2},
         ],
     )
     def test_a_bad_entry_stops_startup_without_printing_the_secret(self, plugins_file, change):
@@ -172,6 +177,21 @@ class TestConfig:
         with pytest.raises(RuntimeError, match="PLUGINS_FILE is invalid") as error:
             get_plugins()
         assert entry["secret"] not in str(error.value)
+
+    @pytest.mark.parametrize(
+        "change",
+        [{}, {"hooks": ["outfit.check"]}, {"events": ["item.created"]}, {"settings": [_setting()]}],
+    )
+    def test_a_plugin_without_a_service_can_only_bring_quick_filters(self, plugins_file, change):
+        filters = {"quick_filters": [{"key": "a", "title": "A", "types": ["jeans"]}]}
+        plugins_file({"plugins": [{"name": "buttons", **filters}]})
+        [plugin] = get_plugins()
+        assert not plugin.has_service
+
+        get_plugins.cache_clear()
+        plugins_file({"plugins": [{"name": "buttons", **(change and filters), **change}]})
+        with pytest.raises(RuntimeError, match="PLUGINS_FILE is invalid"):
+            get_plugins()
 
     def test_two_plugins_cannot_share_a_name(self, plugins_file):
         entry = {"name": "rules", "url": "http://plugin.test/", "secret": SECRET}

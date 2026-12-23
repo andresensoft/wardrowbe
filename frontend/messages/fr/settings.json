@@ -89,12 +89,14 @@
     "none": "Aucun plugin pour le moment",
     "noneHint": "La personne qui gère le serveur peut en installer. Ils apparaîtront ensuite ici.",
     "statusOk": "Joignable",
+    "statusInApp": "Fonctionne dans l’application",
     "statusUnreachable": "Injoignable depuis {time}",
     "statusError": "Répond par une erreur depuis {time}",
     "statusUnknown": "Pas encore vérifié",
     "statusOff": "Désactivé",
     "offRules": "Les nouvelles suggestions ne tiennent plus compte de ces règles.",
     "offOther": "Il ne reçoit plus rien et n’a plus accès à votre garde-robe.",
+    "offQuickFilters": "La garde-robe n’affiche plus ses filtres rapides.",
     "failRules": "Les suggestions continuent, mais sans ces règles pour l’instant.",
     "failOther": "Ses tâches sont en attente. L’application continue de fonctionner.",
     "details": "Que peut faire ce plugin ?",
@@ -102,6 +104,7 @@
     "sees": "Peut voir",
     "doesNotSee": "Ne reçoit pas",
     "mayNothing": "Ne rien modifier dans l’application",
+    "inAppHint": "Il ne reçoit aucune donnée et n’a pas besoin de clé, car l’application filtre elle-même.",
     "lastCalled": "Dernière utilisation : {time}",
     "noKey": "Aucune clé API n’est associée à ce plugin. S’il en utilise une, associez-la ci-dessous dans « Clés API ».",
     "switchError": "Impossible de changer l’état du plugin",
@@ -125,7 +128,8 @@
       "change": "Modifier ou refuser les tenues suggérées",
       "editItems": "Modifier les articles",
       "removeBackground": "Faire supprimer l’arrière-plan des photos",
-      "answerAi": "Analyser les photos et suggérer des tenues à la place de l’IA de l’application"
+      "answerAi": "Analyser les photos et suggérer des tenues à la place de l’IA de l’application",
+      "quickFilters": "Afficher des filtres rapides dans la garde-robe"
     },
     "settingError": "Impossible d’enregistrer ce choix",
     "key": {

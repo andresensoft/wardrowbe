@@ -1,0 +1,49 @@
+{
+  "plugins": [
+    {
+      "name": "quick-filters",
+      "title": "Quick filters",
+      "description": "Buttons above the wardrobe for the pieces you look for most",
+      "off_note": "The wardrobe shows its usual filters again.",
+      "quick_filters": [
+        {
+          "key": "basics",
+          "title": "Basics",
+          "types": ["shirt", "t-shirt", "top", "tank-top", "camisole", "bodysuit"],
+          "name_contains": "basic"
+        },
+        {
+          "key": "tops",
+          "title": "Tops",
+          "types": ["shirt", "t-shirt", "top", "polo", "blouse", "tank-top", "camisole", "bodysuit"],
+          "name_excludes": "basic"
+        },
+        {
+          "key": "sweaters",
+          "title": "Sweaters",
+          "types": ["sweater", "sweatshirt", "hoodie", "cardigan"]
+        },
+        {
+          "key": "trousers",
+          "title": "Trousers",
+          "types": ["pants", "jeans", "shorts", "leggings", "overalls"]
+        },
+        {
+          "key": "dresses",
+          "title": "Dresses & skirts",
+          "types": ["dress", "jumpsuit", "skirt"]
+        },
+        {
+          "key": "jackets",
+          "title": "Jackets",
+          "types": ["jacket", "coat", "blazer", "vest", "poncho"]
+        },
+        {
+          "key": "shoes",
+          "title": "Shoes",
+          "types": ["shoes", "sneakers", "boots", "sandals", "heels", "flats"]
+        }
+      ]
+    }
+  ]
+}

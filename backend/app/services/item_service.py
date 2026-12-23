@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID, uuid4
 
-from sqlalchemy import ColumnElement, and_, case, func, literal, or_, select, text, update
+from sqlalchemy import ColumnElement, and_, case, func, literal, not_, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import attributes, selectinload
 
@@ -159,6 +159,14 @@ class ItemService:
 
         if filters.type:
             clauses.append(ClothingItem.type == filters.type)
+        if filters.types:
+            clauses.append(ClothingItem.type.in_(filters.types))
+        if filters.name_contains:
+            clauses.append(ClothingItem.name.icontains(filters.name_contains, autoescape=True))
+        if filters.name_excludes:
+            # Many items have no name, and those do not contain the word either.
+            name = func.coalesce(ClothingItem.name, "")
+            clauses.append(not_(name.icontains(filters.name_excludes, autoescape=True)))
         if filters.subtype:
             clauses.append(ClothingItem.subtype == filters.subtype)
         if filters.status:
@@ -875,15 +883,26 @@ class ItemService:
             "most_common_occasion": most_common_occasion,
         }
 
-    async def get_item_types(self, user_id: UUID) -> list[dict]:
+    async def count_matching(self, user_id: UUID, filters: list[ItemFilterFields]) -> list[int]:
+        """How many items each of the filters finds, in one query."""
+        if not filters:
+            return []
+        result = await self.db.execute(
+            select(
+                *(
+                    func.count(ClothingItem.id).filter(*self._build_filter_clauses(user_id, f))
+                    for f in filters
+                )
+            ).where(ClothingItem.user_id == user_id)
+        )
+        return list(result.one())
+
+    async def get_item_types(
+        self, user_id: UUID, filters: ItemFilterFields | None = None
+    ) -> list[dict]:
         result = await self.db.execute(
             select(ClothingItem.type, func.count(ClothingItem.id).label("count"))
-            .where(
-                and_(
-                    ClothingItem.user_id == user_id,
-                    ClothingItem.is_archived == False,  # noqa: E712
-                )
-            )
+            .where(*self._build_filter_clauses(user_id, filters or ItemFilterFields()))
             .group_by(ClothingItem.type)
             .order_by(func.count(ClothingItem.id).desc())
         )

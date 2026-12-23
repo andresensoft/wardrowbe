@@ -70,11 +70,10 @@ async function invalidatedKeys<V>(
   return spy.mock.calls.map(([filters]) => filters?.queryKey)
 }
 
-const ITEM_LIST = [['items'], ['analytics']]
+const ITEM_LIST = [['items'], ['item-types'], ['quick-filters'], ['analytics']]
 const ITEM_ONLY = [...ITEM_LIST, ['item', 'i1']]
 const ITEM_DELETED = [
   ...ITEM_LIST,
-  ['item-types'],
   ['outfits'],
   ['outfit'],
   ['calendarOutfits'],

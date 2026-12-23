@@ -47,18 +47,24 @@ import { fetchBulkUploadLimit } from '@/lib/hooks/use-features';
 // chunk over that limit fails as a whole with a 400.
 const BULK_UPLOAD_CHUNK_SIZE = 20;
 
+function filterParams(filters: ItemFilter): Record<string, string> {
+  const params: Record<string, string> = {};
+  for (const [key, value] of Object.entries(filters)) {
+    if (value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length)) continue;
+    params[key] = Array.isArray(value) ? value.join(',') : String(value);
+  }
+  return params;
+}
+
 function itemListQuery(filters: ItemFilter, page: number, pageSize: number) {
   return {
     queryKey: queryKeys.items.list(filters, page, pageSize),
     queryFn: async () => {
-      const params: Record<string, string> = {
+      const params = {
         page: String(page),
         page_size: String(pageSize),
+        ...filterParams(filters),
       };
-      for (const [key, value] of Object.entries(filters)) {
-        if (value === undefined || value === null || value === '' || (Array.isArray(value) && !value.length)) continue;
-        params[key] = Array.isArray(value) ? value.join(',') : String(value);
-      }
 
       return api.get<ItemListResponse>('/items', { params });
     },
@@ -71,13 +77,18 @@ function itemListQuery(filters: ItemFilter, page: number, pageSize: number) {
   };
 }
 
-export function useItems(filters: ItemFilter = {}, page = 1, pageSize = DEFAULT_PAGE_SIZE) {
+export function useItems(
+  filters: ItemFilter = {},
+  page = 1,
+  pageSize = DEFAULT_PAGE_SIZE,
+  { enabled = true }: { enabled?: boolean } = {}
+) {
   const { status } = useSession();
   useSetTokenIfAvailable();
 
   return useQuery({
     ...itemListQuery(filters, page, pageSize),
-    enabled: status !== 'loading',
+    enabled: enabled && status !== 'loading',
   });
 }
 
@@ -602,13 +613,14 @@ export function useCropImage() {
   });
 }
 
-export function useItemTypes() {
+export function useItemTypes(filter: Pick<ItemFilter, 'types' | 'name_contains' | 'name_excludes'> = {}) {
   const { status } = useSession();
   useSetTokenIfAvailable();
 
   return useQuery({
-    queryKey: queryKeys.itemTypes,
-    queryFn: () => api.get<Array<{ type: string; count: number }>>('/items/types'),
+    queryKey: queryKeys.itemTypesWithin(filter),
+    queryFn: () =>
+      api.get<Array<{ type: string; count: number }>>('/items/types', { params: filterParams(filter) }),
     enabled: status !== 'loading',
   });
 }
